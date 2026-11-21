@@ -160,3 +160,33 @@ and consumers must deduplicate because brokers deliver at least once.
 - [ ] Every unchecked cast is isolated, commented and justified.
 - [ ] Domain distinctions that must never mix (currencies, id kinds) are encoded in types where they are static.
 - [ ] Runtime checks exist at the deserialisation boundary for anything typed only by convention.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module05.practice`.
+
+### Exercise 1 - Composable validators (`practice.Exercise1Validator`)
+**Scenario.** Payment request validation rules are reused across many DTOs. Generic validators should compose, accumulate all
+errors, and be reusable for subtypes.
+**Requirements.**
+1. `Validator<T>` returns `List<String>` errors (empty = valid).
+2. `and(Validator<? super T>)` accumulates errors from both.
+3. `on(field, getter, Validator<? super F>)` lifts a field validator and prefixes messages with the field name.
+4. Generic building blocks: `notNull()` as `Validator<Object>`, `maxLength(n)` as `Validator<CharSequence>`, both usable on String fields.
+**Hints.** Validators *consume* values, so use `? super` (PECS). Getters *produce* values, so use `? extends`.
+**Acceptance tests.** `PracticeTest#exercise1_composeWithWildcards`, `#exercise1_superTypeValidatorReusedForSubtype`.
+**Stretch.** Return a sealed `Result<T, List<String>>` (module05 `result.Result`) instead of a raw list.
+
+### Exercise 2 - Keyset pagination (`practice.Exercise2Page`)
+**Scenario.** The transaction history API pages with an opaque cursor so pages do not shift when new transactions arrive (as they
+do with OFFSET).
+**Requirements.**
+1. `Page<T>(items, Optional<String> nextCursor)` is immutable.
+2. `map(Function<? super T, ? extends R>)` converts items and keeps the cursor.
+3. `paginate(all, key, encode, decode, cursor, size)` is generic over any `T` and any `K extends Comparable<? super K>`.
+4. Items strictly after the cursor key, in key order. `nextCursor` is empty on the last page; `size < 1` is rejected.
+**Hints.** The recursive bound lets `K` be a type whose `compareTo` is inherited. Encode cursors (Base64) so clients treat them as opaque.
+**Acceptance tests.** `PracticeTest#exercise2_keysetPagesAreStableUnderInserts`, `#exercise2_mapKeepsCursorAndPageIsImmutable`.
+**Stretch.** Use a composite key `(timestamp, id)` record implementing `Comparable` so equal timestamps page correctly.

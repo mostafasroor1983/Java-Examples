@@ -185,3 +185,32 @@ place: a partition owner per card (single writer), or a database conditional upd
 - [ ] Multi-field state is published as one immutable snapshot.
 - [ ] CAS loops are side-effect free and covered by a contention test with an invariant check.
 - [ ] Limits that span nodes are enforced by a single authority, not per-JVM counters.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module10.practice`.
+
+### Exercise 1 - Versioned risk configuration (`practice.Exercise1VersionedConfig`)
+**Scenario.** Two risk officers edit card limits at the same time. Last-writer-wins would silently discard one officer's change.
+**Requirements.**
+1. Readers get one immutable, consistent `Snapshot(version, limits)` via a single volatile read.
+2. `update(expectedVersion, newLimits)` succeeds only if the version is still current; otherwise it returns empty (conflict).
+3. Under 16 concurrent writers, the final counter equals the number of successful updates (no lost updates), and version = wins + 1.
+4. Negative limits are rejected; snapshots are unmodifiable.
+**Hints.** `AtomicReference.compareAndSet(seenSnapshot, next)` compares references, so CAS on the exact object you validated.
+**Acceptance tests.** `PracticeTest#exercise1_staleWriterIsRejected`, `#exercise1_concurrentWritersExactlyOneWinsPerVersion`.
+**Stretch.** Keep the last N snapshots for audit ("who changed what, when") without breaking lock-freedom.
+
+### Exercise 2 - Striped counter (`practice.Exercise2StripedCounter`)
+**Scenario.** A request counter incremented by every thread becomes a CAS hot spot. Build a mini `LongAdder` to understand how
+striping and padding work.
+**Requirements.**
+1. Increments spread across power-of-two stripes; `sum()` adds the cells.
+2. Cells padded 64 bytes apart (no false sharing).
+3. Exact once writers finish: 16 x 50,000 = 800,000, equal to `LongAdder`.
+4. Document why `sum()` is not an atomic snapshot (fine for metrics, wrong for balances).
+**Hints.** One `AtomicLongArray` with index `stripe * 8`.
+**Acceptance tests.** `PracticeTest#exercise2_stripedCounterIsExactAfterWritersFinish`.
+**Stretch.** Measure against `AtomicLong` with JMH and explain the result (module14).

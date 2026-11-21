@@ -1,0 +1,44 @@
+package module06.practice;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
+/**
+ * Exercise 1 (groupingBy + teeing + exact BigDecimal sums) - monthly cash-flow report. Reference solution.
+ *
+ * <p>For each month: total inflow (positive amounts), total outflow (absolute value of negative amounts) and net.
+ * One pass per month group with {@code Collectors.teeing} (Java 12) feeding two filtered summing collectors; months
+ * ordered chronologically via a {@link TreeMap} factory. Money is summed with {@code BigDecimal::add}, never double.
+ */
+public final class Exercise1MonthlyCashflow {
+    private Exercise1MonthlyCashflow() {
+    }
+
+    public record Txn(LocalDate date, BigDecimal amount) { }
+
+    public record Cashflow(BigDecimal inflow, BigDecimal outflow) {
+        public BigDecimal net() {
+            return inflow.subtract(outflow);
+        }
+    }
+
+    public static Map<YearMonth, Cashflow> byMonth(List<Txn> txns) {
+        return txns.stream().collect(Collectors.groupingBy(t -> YearMonth.from(t.date()), TreeMap::new,
+                Collectors.teeing(
+                        Collectors.filtering(t -> t.amount().signum() > 0,
+                                Collectors.reducing(BigDecimal.ZERO, Txn::amount, BigDecimal::add)),
+                        Collectors.filtering(t -> t.amount().signum() < 0,
+                                Collectors.reducing(BigDecimal.ZERO, t -> t.amount().negate(), BigDecimal::add)),
+                        Cashflow::new)));
+    }
+
+    /** Months whose net is negative, in order: input for an "you spent more than you earned" nudge. */
+    public static List<YearMonth> negativeMonths(List<Txn> txns) {
+        return byMonth(txns).entrySet().stream().filter(e -> e.getValue().net().signum() < 0).map(Map.Entry::getKey).toList();
+    }
+}

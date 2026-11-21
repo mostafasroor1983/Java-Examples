@@ -169,3 +169,32 @@ the customer, log them minimally, and restrict access by role.
 - [ ] Output ordering is deterministic for anything a human or auditor compares.
 - [ ] No hidden side effects; no parallel streams without a benchmark and a dedicated pool.
 - [ ] Large datasets are processed in streaming fashion from the DB, not materialised in memory.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module06.practice`.
+
+### Exercise 1 - Monthly cash-flow report (`practice.Exercise1MonthlyCashflow`)
+**Scenario.** A budgeting screen shows, per month, money in, money out and net, and nudges the customer for months where they spent
+more than they earned.
+**Requirements.**
+1. Group by `YearMonth`, chronologically ordered.
+2. Inflow = sum of positive amounts; outflow = sum of absolute negative amounts; net = inflow - outflow.
+3. Exact `BigDecimal` arithmetic (`3000.10 - 3500.10 == -500.00`).
+4. `negativeMonths` lists months with a negative net.
+**Hints.** `groupingBy(key, TreeMap::new, teeing(filtering(..., reducing(...)), filtering(..., reducing(...)), Cashflow::new))`.
+**Acceptance tests.** `PracticeTest#exercise1_inflowOutflowNetPerMonthInOrder`, `#exercise1_monthWithOnlyOutflowHasZeroInflow`.
+**Stretch.** Add a rolling 3-month average net with a loop (and explain why a loop is clearer there).
+
+### Exercise 2 - Duplicate payment detector (`practice.Exercise2DuplicatePaymentDetector`)
+**Scenario.** Customers double-tap "pay", or clients retry without an idempotency key. Operations wants a daily report of likely
+duplicates to refund proactively.
+**Requirements.**
+1. Duplicates share account, merchant and amount **by value** (`3.5` equals `3.50`).
+2. They occur within a time window (boundary inclusive); each pair of time-neighbours is reported.
+3. Deterministic output order; a non-positive window is rejected.
+**Hints.** A private record key with `amount.stripTrailingZeros()`; sort each group by time, then compare neighbours.
+**Acceptance tests.** `PracticeTest#exercise2_detectsDoubleTapsOnly`, `#exercise2_chainsAndValidation`.
+**Stretch.** Exclude pairs where the second payment carries the same idempotency key (already deduplicated upstream).

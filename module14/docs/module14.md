@@ -178,3 +178,32 @@ In production, use JFR allocation sampling or async-profiler `-e alloc` instead 
 - [ ] GC logging and continuous JFR (low overhead) enabled in production.
 - [ ] Performance changes backed by JMH or load-test evidence, with a correctness test against the reference implementation.
 - [ ] Money optimisations (minor units) hidden behind an API, overflow-checked and property-tested.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module14.practice`.
+
+### Exercise 1 - Columnar transaction store (`practice.Exercise1ColumnarTransactionStore`)
+**Scenario.** A risk job loads tens of millions of transactions into memory for range queries. As objects they cost over
+100 bytes each and stress the GC.
+**Requirements.**
+1. Store rows in parallel primitive arrays (`int` epoch-day, `long` minor units, `int` merchant id), 16 bytes per row.
+2. Rows are appended in date order (others rejected); arrays grow by doubling.
+3. `sumBetween(from, to)` uses a **lower-bound** binary search (first row on or after `from`), then scans; overflow-checked.
+4. Allocation for 200,000 rows is under a third of the object-based version (measured with `AllocationProbe`).
+**Hints.** `Arrays.binarySearch` does not guarantee the first of equal keys; write a lower-bound search.
+**Acceptance tests.** `PracticeTest#exercise1_rangeAndMerchantSums`, `#exercise1_allocatesFarLessThanObjects`.
+**Stretch.** Add a merchant index (`int[]` of row positions per merchant) and benchmark with JMH.
+
+### Exercise 2 - Lazy log messages (`practice.Exercise2LazyLogger`)
+**Scenario.** The authorisation hot path logs at DEBUG with string concatenation. DEBUG is off in production, but the strings
+(and `toString()` calls) are still built millions of times a day.
+**Requirements.**
+1. `log(Level, Supplier<String>)` evaluates the supplier only if the level is enabled.
+2. 1,000 disabled DEBUG calls build zero messages.
+3. Eager and lazy forms produce identical output when enabled.
+**Hints.** This is what SLF4J `log.debug("{}", x)` and `System.Logger.log(Level, Supplier)` give you.
+**Acceptance tests.** `PracticeTest#exercise2_supplierNotEvaluatedWhenDisabled`, `#exercise2_eagerAndLazyProduceSameOutput`.
+**Stretch.** Measure the allocation saved with `AllocationProbe`; then note that a capturing lambda can itself allocate unless escape analysis removes it.

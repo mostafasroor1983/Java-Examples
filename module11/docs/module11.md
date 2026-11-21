@@ -202,3 +202,33 @@ filters by thread name, just as you would correlate with a named pool in product
 - [ ] Deadlock watchdog plus thread-dump-on-alert are wired into health checks.
 - [ ] Pools are bounded, named, monitored (active, queue depth, rejections) and have an explicit rejection policy.
 - [ ] Waiting on conditions is bounded by deadlines and interruptible.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module11.practice`.
+
+### Exercise 1 - Read-mostly FX rate table (`practice.Exercise1RateTable`)
+**Scenario.** Thousands of threads price payments from an FX table that must be refreshed from the provider when older than a TTL,
+by exactly one thread, without blocking readers longer than necessary.
+**Requirements.**
+1. Readers share a read lock; a refresh takes the write lock.
+2. Re-check staleness after acquiring the write lock: 64 concurrent readers of a stale table cause **one** refresh.
+3. **Downgrade** (acquire read before releasing write) to read the fresh value safely.
+4. Never try to upgrade read to write (it deadlocks); stale exactly at `loadedAt + ttl`; unknown pair rejected.
+**Hints.** Release the read lock in `finally` before `writeLock().lock()`.
+**Acceptance tests.** `PracticeTest#exercise1_refreshOnlyWhenStale`, `#exercise1_manyReadersOneRefresh`.
+**Stretch.** Replace the lock with an immutable snapshot plus an `AtomicReference` and a memoized refresh (module04 `FxRateCache`), and compare.
+
+### Exercise 2 - Bounded payment executor (`practice.Exercise2BoundedPaymentExecutor`)
+**Scenario.** Payment processing runs on a thread pool. Under overload, payments must be neither silently dropped nor allowed to
+exhaust memory.
+**Requirements.**
+1. `ThreadPoolExecutor` with a bounded `ArrayBlockingQueue` and named daemon threads (`payment-worker-N`).
+2. A custom `RejectedExecutionHandler` records rejected payment ids for retry.
+3. `shutdownGracefully(timeout)` returns the ids of tasks that never started.
+4. With 2 threads and a queue of 3, submitting 10 blocked tasks rejects exactly PAY-6..PAY-10.
+**Hints.** Wrap work in a `record PaymentTask(paymentId, work) implements Runnable` so the handler and `shutdownNow()` can identify it.
+**Acceptance tests.** `PracticeTest#exercise2_rejectedPaymentsAreRecordedNotLost`, `#exercise2_shutdownReturnsTasksThatNeverStartedAndThreadsAreNamed`.
+**Stretch.** Expose active count, queue depth and rejection rate as metrics; persist rejected ids to an outbox table instead of a list.

@@ -217,3 +217,35 @@ In production the same contract is implemented by:
 - [ ] Optimistic conflicts are retried with a bound; business errors are not retried.
 - [ ] Domain events are immutable, contain no secrets, and are persisted atomically with state.
 - [ ] Domain package has no framework, JDBC or HTTP imports (an ArchUnit test can enforce this).
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete (or rename) the reference solution, and implement until the test passes.
+Then compare with the reference in `module01.practice`.
+
+### Exercise 1 - Loyalty points engine (`practice.Exercise1LoyaltyPoints`)
+**Scenario.** Card purchases earn loyalty points. Marketing adds new promotions every month, and engineering must not edit the
+engine each time.
+**Requirements.**
+1. Base points = whole currency units of the purchase (42.99 -> 42).
+2. Apply only the **single best** bonus rule (bonuses never stack).
+3. Cap the total per purchase.
+4. New promotions are added by implementing `EarnRule`, with no change to `Engine` (open/closed principle).
+5. Reject non-positive purchase amounts.
+**Hints.** Strategy pattern; immutable `List.copyOf` of rules; `RoundingMode.DOWN` for whole units.
+**Acceptance tests.** `PracticeTest#exercise1_basePlusBestSingleBonusWithCap`, `#exercise1_newRuleWithoutChangingTheEngine`.
+**Stretch.** Make rules time-boxed (valid from/to) and report *all* applicable rules for audit while paying only the best.
+
+### Exercise 2 - Notification router (`practice.Exercise2NotificationRouter`)
+**Scenario.** Payment notifications go out by SMS, push or e-mail according to each customer's preference, with fallback
+when a channel fails, and no intrusive messages at night.
+**Requirements.**
+1. The router depends only on a narrow `Channel` interface (ISP), and channels are injected (DIP).
+2. Use the customer's preferred order, or a default order.
+3. Between 22:00 and 07:00 skip intrusive channels (SMS, push). 07:00 itself is not quiet.
+4. If a channel returns false or throws, try the next one.
+5. Return which channel delivered, or `Optional.empty()`.
+**Hints.** Inject `java.time.Clock`; test boundaries 06:59, 07:00, 23:30.
+**Acceptance tests.** `PracticeTest#exercise2_preferencesFallbackAndQuietHours`, `#exercise2_noChannelAvailable`.
+**Stretch.** Make quiet hours depend on the customer's time zone; never send the full amount for high-value payments via SMS.

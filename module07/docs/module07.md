@@ -167,3 +167,33 @@ both pass the `refundable` guard, so that check needs the DB row lock or optimis
 - [ ] Monetary guards (capture <= authorised, refund <= refundable) are enforced in the transition *and* backed by DB concurrency control.
 - [ ] No preview features in production builds; the target Java version is documented in the POM and README.
 - [ ] All generated messages escape untrusted text and are validated against their schema.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module07.practice`.
+
+### Exercise 1 - Card scheme event parser (`practice.Exercise1CardEventParser`) - Java 21
+**Scenario.** The card scheme sends a daily text file of AUTH, CLEAR and CHARGEBACK lines. One malformed line must not block
+settlement of the rest.
+**Requirements.**
+1. Model events as a sealed interface with three records.
+2. Skip blank lines and `#` comments; parse with a switch expression on the record type.
+3. Collect errors as `"line N: reason"` (invalid amount, unknown record type, wrong field count, empty field) and continue.
+4. `describe(event)` uses an exhaustive pattern switch with record deconstruction, and a guard for negative clearings (refunds).
+**Hints.** `String.lines()`, `split(",", -1)` (keeps empty trailing fields); test input as a text block.
+**Acceptance tests.** `PracticeTest#exercise1_parsesValidLinesAndCollectsErrors`, `#exercise1_describeWithRecordPatterns`.
+**Stretch.** Match each CLEAR to a prior AUTH and report clearings without an authorisation.
+
+### Exercise 2 - KYC onboarding decision (`practice.Exercise2KycDecision`) - Java 21
+**Scenario.** Onboarding applies regulatory rules to individuals and businesses, most severe first.
+**Requirements.**
+1. Sealed `Applicant` with `Individual` and `Business` records.
+2. Rules in order: sanctioned country -> REJECT; under 18 -> REJECT; PEP -> REVIEW; business without beneficial owners -> REVIEW;
+   high-risk sector younger than 1 year -> REVIEW; otherwise APPROVE.
+3. One guarded `case` per rule, no `default`.
+4. Age boundaries correct (the 18th birthday counts as 18).
+**Hints.** `Period.between(birth, today).getYears()`; a `case Applicant a when ...` first for rules that apply to both kinds.
+**Acceptance tests.** `PracticeTest#exercise2_individualRules`, `#exercise2_businessRules`.
+**Stretch.** Return the *reason* together with the decision (a record), for the audit trail; write the Java 17 version and prove equivalence (see `lifecycle`).

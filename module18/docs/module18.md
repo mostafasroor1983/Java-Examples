@@ -185,3 +185,34 @@ instead of `SequencedCollection`.
 - [ ] Can explain every item in two sentences and point to its test.
 - [ ] Can spot items 10, 11, 17, 18, 26, 49, 50, 60, 69, 73, 76, 78 and 85 in a code review (the most frequently asked).
 - [ ] Knows which items changed with records, sealed types, pattern matching and virtual threads.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module18.practice`. Each exercise combines several items, as real code reviews do.
+
+### Exercise 1 - Card product catalogue entry (`practice.Exercise1CardProduct`) - items 1, 2, 10, 11, 12, 14, 17
+**Scenario.** The product catalogue defines card products (STANDARD, PLUS, PREMIUM, METAL) with fees, ATM allowances and features.
+**Requirements.**
+1. Builder with required code and tier, optional fee, ATM allowance and features; `build()` validates: STANDARD must be free;
+   lounge access requires PREMIUM+; amounts >= 0 with at most 2 decimals; code `[A-Z0-9_]{3,20}`.
+2. Named factory `standardDebit(code)`.
+3. Immutable: final fields, unmodifiable feature set.
+4. Equality and hashCode by product code (the business key); natural order tier, then fee, then code via `Comparator` combinators.
+5. Informative `toString` with features in enum order.
+**Hints.** `EnumSet` in the builder, `Set.copyOf` in the product.
+**Acceptance tests.** `PracticeTest#exercise1_builderFactoryAndValidation`, `#exercise1_equalityByBusinessKeyAndNaturalOrder`.
+**Stretch.** Turn it into a record and discuss what you lose (equality by business key versus all components).
+
+### Exercise 2 - Refactor a legacy transaction class (`practice.Exercise2LegacyRefactor`) - items 17, 23, 34, 37, 61
+**Scenario.** A legacy `LegacyCardTxn` has public mutable fields, int type constants, type-dependent fields (tagged class), a
+nullable `Integer`, and totals in an array indexed by type. Refactor it without changing results.
+**Requirements.**
+1. Sealed `CardTxn` with `Purchase`, `Refund`, `AtmWithdrawal` records and a `Kind` enum.
+2. `net(...)` with an exhaustive record-pattern switch; `totalsByKind` with an `EnumMap`.
+3. A `fromLegacy` adapter that fails loudly on unknown types and refunds without an original (where legacy silently ignored them).
+4. Differential test: modern and legacy give identical net and totals for the same data.
+**Hints.** Keep the legacy code untouched and add the new model next to it; the differential test is your safety net.
+**Acceptance tests.** `PracticeTest#exercise2_refactoredCodeMatchesLegacyResults`, `#exercise2_migrationFailsLoudlyWhereLegacyWasSilent`.
+**Stretch.** Add a `Chargeback` record and observe every switch that stops compiling (item 23's payoff).

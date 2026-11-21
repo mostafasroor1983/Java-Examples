@@ -43,7 +43,7 @@ Cross-cutting documents: [OVERALL_CHEATSHEET.md](OVERALL_CHEATSHEET.md), [REVOLU
 
 ## What every module doc contains
 Each `docs/moduleNN.md` starts with **Overview, Learning objectives, Prerequisites, Java version notes**, keeps the original
-BAD/GOOD, cheat sheet and Q&A sections, and ends with a **Production deep dive**. The deep dive covers why each example matters in a bank or fintech, expected behaviour,
+BAD/GOOD, cheat sheet and Q&A sections, and ends with a **Production deep dive**. Every module also ends with **two practice exercises** (scenario, requirements, hints, acceptance tests, stretch goal) with reference solutions in a `practice` package (`explanations.sealed` for the explanations module) and one `PracticeTest` per module. The deep dive covers why each example matters in a bank or fintech, expected behaviour,
 edge cases and failure scenarios, trade-offs, Mermaid diagrams, **in-memory vs production guarantees**, common pitfalls and a checklist.
 
 | Module | Production-grade additions |

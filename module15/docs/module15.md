@@ -178,3 +178,32 @@ callers waiting on a failed original now receive the original exception, not a `
 - [ ] Consumers deduplicate durably and handle out-of-order delivery (version checks).
 - [ ] Ordering scope (per account, per payment) is explicit and enforced by partitioning or a per-key executor.
 - [ ] Dead-letter handling and reconciliation exist for events that can never be processed.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green within 45 minutes (interview
+conditions), then compare with `module15.practice`.
+
+### Exercise 1 - Idempotent partial refunds (`practice.Exercise1IdempotentRefunds`)
+**Scenario.** Merchants refund captured card payments partially, sometimes retrying the same request after a timeout. Refunding more
+than was captured is direct loss.
+**Requirements.**
+1. The sum of successful refunds never exceeds the captured amount (`EXCEEDS_REFUNDABLE` otherwise; nothing changes).
+2. Same idempotency key + same amount (by value) returns the original outcome without refunding again; a different amount throws a conflict.
+3. Unknown payment gives `UNKNOWN_PAYMENT`.
+4. 16 threads, 800 attempts over 400 shared keys, 1.00 each on 100.00 captured: exactly 100 refunds, total 100.00.
+**Hints.** Lock per payment (its state object); store `key -> amount` and `key -> outcome` inside the same critical section.
+**Acceptance tests.** `PracticeTest#exercise1_partialRefundsIdempotencyAndConflicts`, `#exercise1_concurrentRefundsNeverExceedCaptured`.
+**Stretch.** Expire idempotency records after 24 h; explain what the database version needs (unique key, row lock on the payment).
+
+### Exercise 2 - Expiring authorisation holds (`practice.Exercise2ExpiringHolds`)
+**Scenario.** Card authorisations hold funds for 7 days. Uncaptured holds must be released so the customer gets their money back.
+**Requirements.**
+1. `authorise` creates a hold (duplicates and non-positive amounts rejected) and increases the card's held amount.
+2. `capture` before expiry gives CAPTURED; at or after expiry gives EXPIRED (and the hold is released); unknown gives UNKNOWN_HOLD.
+3. `sweep()` releases exactly the expired holds, in expiry order, touching only expired entries.
+4. Time comes from an injected clock.
+**Hints.** `TreeMap<ExpiryKey(expiresAt, id), Hold>` plus `headMap(now, inclusive)`; keep three structures in sync inside one lock.
+**Acceptance tests.** `PracticeTest#exercise2_captureBeforeExpiryAndSweepAfter`, `#exercise2_validation`.
+**Stretch.** Support partial captures (capture less than the hold, release the remainder) and incremental authorisations (hotel stays).

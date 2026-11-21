@@ -116,3 +116,33 @@ flowchart LR
 - [ ] Idempotency, lock ordering and failure atomicity discussed.
 - [ ] Clock injected; no sleeps in tests.
 - [ ] Production follow-ups ready: DB, outbox, resilience, observability, security (guide 09).
+
+---
+
+## Practice exercises
+How to practise: treat each as a live-coding round (45 minutes, tests first). Copy the acceptance test, delete the reference
+solution, implement, then compare with `com.revolut.interview.practice`.
+
+### Exercise 1 - Arranged overdraft with a one-off fee (`practice.Exercise1OverdraftAccount`)
+**Prompt.** "Extend the bank account so the balance can go negative down to an overdraft limit. Charge a fee the first time the
+customer goes overdrawn."
+**Requirements.**
+1. A withdrawal that would end below `-limit` is DECLINED and changes nothing.
+2. When the balance crosses from >= 0 to < 0, a flat fee is charged **in the same critical section**; staying overdrawn charges no more fees.
+3. The fee may not push the balance beyond the limit (the withdrawal is declined instead).
+4. The statement records DEPOSIT, WITHDRAWAL and OVERDRAFT_FEE entries; amounts with more than 2 decimals are rejected.
+5. 8 threads x 100 withdrawals of 1 with balance 100 and limit 100: exactly 200 succeed, final balance -100.00.
+**Hints.** Compute everything (after, crossing, after-fee) before mutating; a private lock object.
+**Acceptance tests.** `PracticeTest#exercise1_overdraftLimitAndOneOffFee`, `#exercise1_feeCannotPushBeyondLimit`, `#exercise1_concurrentWithdrawalsRespectTheLimit`.
+**Talking points.** Daily overdraft interest accrual, regulatory caps on fees, and notifying the customer before the fee.
+
+### Exercise 2 - Statement pagination with an opaque cursor (`practice.Exercise2StatementPager`)
+**Prompt.** "Return the newest transactions first, 20 at a time, so that scrolling never shows duplicates even while new
+transactions arrive."
+**Requirements.**
+1. A monotonically increasing sequence per transaction; thread-safe appends (8 x 250 gives 2,000 unique sequences).
+2. `page(cursor, size)` returns items older than the cursor, newest first; `olderCursor` is empty on the last page.
+3. The cursor is opaque (versioned Base64); malformed or tampered cursors are rejected; size must be 1..100.
+**Hints.** Encode `"v1:" + seq`; never trust the client to send a raw offset.
+**Acceptance tests.** `PracticeTest#exercise2_newestFirstAndStableUnderAppends`, `#exercise2_rejectsBadCursorsAndSizes`, `#exercise2_concurrentAppendsGiveUniqueSequences`.
+**Talking points.** In SQL: `WHERE seq < :cursor ORDER BY seq DESC LIMIT :n` on an index; sign cursors (HMAC) if they encode anything sensitive.

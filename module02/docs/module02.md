@@ -178,3 +178,35 @@ rounding" or "the bank absorbs the rounding". That is a business rule, so make i
 - [ ] Mutable inputs copied in, mutable outputs copied out; arrays handled explicitly.
 - [ ] Sensitive values are masked in `toString` and exception messages; PANs tokenised where possible.
 - [ ] Monetary splits sum exactly to the original; the rounding policy is documented.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module02.practice`.
+
+### Exercise 1 - BIC value object (`practice.Exercise1Bic`)
+**Scenario.** A sanctions-screening list is keyed by BIC. `DEUTDEFF` and `DEUTDEFFXXX` are the same institution (8 characters =
+primary office = branch `XXX`), but a string-keyed `HashSet` treats them as different, so one spelling slips through screening.
+**Requirements.**
+1. Accept 8 or 11 characters (`AAAA BB CC [DDD]`), case and whitespace insensitive.
+2. 8- and 11-character (`XXX`) forms must be `equals` with equal `hashCode`.
+3. A real branch (`DEUTDEFF500`) is a different BIC.
+4. Invalid input throws without echoing the input.
+5. `toString()` shows the short form for primary offices.
+**Hints.** Normalise to one canonical form in the record's compact constructor; generated equals/hashCode then do the rest.
+**Acceptance tests.** `PracticeTest#exercise1_eightAndElevenCharacterFormsAreEqual`, `#exercise1_invalidBicsRejectedWithoutEchoingInput`.
+**Stretch.** Validate the country code against `Locale.getISOCountries()`.
+
+### Exercise 2 - Immutable standing order (`practice.Exercise2StandingOrder`)
+**Scenario.** A recurring payment with a schedule of execution dates. Customers can change the amount or skip the next payment,
+and nobody may mutate an existing order behind the scheduler's back.
+**Requirements.**
+1. Schedule strictly increasing and duplicate-free; amount positive.
+2. Deeply immutable: neither the constructor argument nor the accessor can change the schedule.
+3. `withAmount`, `skipNext(today)` return new instances; the original is unchanged.
+4. `nextExecutionOnOrAfter(today)` returns `Optional`.
+5. A factory `of(...)` that sorts and de-duplicates input.
+**Hints.** `List.copyOf` *before* validating (no check-then-use window); `TreeSet` to sort and de-duplicate.
+**Acceptance tests.** `PracticeTest#exercise2_deeplyImmutableSchedule`, `#exercise2_changesReturnNewInstances`.
+**Stretch.** Generate the schedule from a rule (monthly on day N, moved to the next business day).

@@ -186,3 +186,33 @@ bursts at the cost of latency. Pair the bulkhead with a circuit breaker (module0
 - [ ] Concurrency to each dependency is bounded (bulkhead) and rejections are metered.
 - [ ] Timed-out money movements are resolved via status query or reconciliation, never assumed failed.
 - [ ] Trace context is propagated across every async hop.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module12.practice`.
+
+### Exercise 1 - Best FX quote aggregator (`practice.Exercise1QuoteAggregator`)
+**Scenario.** Ask several liquidity providers for a rate in parallel and give the customer the best one within a latency budget.
+A slow or broken provider must not ruin the quote.
+**Requirements.**
+1. Fan out to all providers; each call has its own timeout.
+2. Slow (`completeOnTimeout`) and failed (`exceptionally`) providers are excluded, with recovery per branch *before* `allOf`.
+3. Return the highest rate (ties: provider name ascending).
+4. If nobody answers, fail with `NoQuoteException`.
+**Hints.** Map each call to `CompletableFuture<Optional<Quote>>`, then `allOf`, `join`, `flatMap(Optional::stream)`, `max`.
+**Acceptance tests.** `PracticeTest#exercise1_bestOfRespondersIgnoringSlowAndFailing`, `#exercise1_noResponderFailsClearly`.
+**Stretch.** Return as soon as *k* providers answered instead of waiting for the slowest within the timeout.
+
+### Exercise 2 - Hedged request (`practice.Exercise2HedgedRequest`)
+**Scenario.** Balance lookups have a long tail (p99 >> p50). Hedging, which means asking a replica when the primary is slow, cuts
+the tail at the cost of a few extra calls.
+**Requirements.**
+1. Call the primary. After `hedgeDelay`, if there is still no answer, call the secondary. The first success wins.
+2. Cancel the loser; never start the secondary once a winner exists.
+3. If the primary fails fast, hedge immediately; the result fails only when both fail.
+4. Document that hedging is only for **idempotent reads**.
+**Hints.** `CompletableFuture.delayedExecutor(delay, MILLISECONDS, executor)`; `result.complete(...)` returns true only for the winner.
+**Acceptance tests.** `PracticeTest#exercise2_fastPrimaryNeverHedges`, `#exercise2_slowPrimaryHedgedAndCancelled`, `#exercise2_primaryFailsFastThenSecondaryAndBothFailing`.
+**Stretch.** Cap hedging to 5% of requests with a token bucket so a slow primary cannot double the load on the replica.

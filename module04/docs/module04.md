@@ -188,3 +188,34 @@ must carry its own quote id and expiry, so the executed rate equals the quoted r
 - [ ] Retry state is persisted; retries are bounded, backed off with jitter and idempotent; dead letters are alerted on.
 - [ ] Caches have TTL plus invalidation, do not cache failures, and expose hit/miss/load-time metrics.
 - [ ] Documentation states clearly which guarantees are per-JVM and which come from the database or broker.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module04.practice`.
+
+### Exercise 1 - Per-card daily spend limit (`practice.Exercise1DailySpendTracker`)
+**Scenario.** Card authorisations run on many threads. Each card may spend at most N per day. "Read spent, check, write back" lets
+two concurrent authorisations both pass and overspend.
+**Requirements.**
+1. Key = `record CardDay(cardToken, day)`.
+2. `tryAuthorise` checks and records **atomically** (one `compute` call); a rejection records nothing (and creates no entry).
+3. `release` (reversal) never goes below zero and removes the entry at zero.
+4. `purgeBefore(today)` removes old days.
+5. 16 threads x 500 authorisations of 1 against a limit of 1,000 approve exactly 1,000.
+**Hints.** Returning the existing value from `compute` leaves the map unchanged; returning `null` removes or keeps the key absent.
+**Acceptance tests.** `PracticeTest#exercise1_limitAndReleaseSingleThreaded`, `#exercise1_neverOverspendsUnderContention`.
+**Stretch.** Add a monthly limit checked in the same atomic step (hint: one value object holding both counters).
+
+### Exercise 2 - Priority payment work queue (`practice.Exercise2PaymentWorkQueue`)
+**Scenario.** Urgent payments (before a cut-off) must be processed first, but within a priority level payments must stay in
+arrival order, and the queue must push back when overloaded.
+**Requirements.**
+1. Order: URGENT, then NORMAL, then BULK; FIFO within a priority.
+2. `submit` returns false when `maxPending` is reached.
+3. Consumers poll with a timeout; 4 consumers process 5,000 payments exactly once.
+**Hints.** `PriorityBlockingQueue` is not stable; add a sequence number from an `AtomicLong` as tie-breaker. It is also
+unbounded, so the size check gives approximate back-pressure (a `Semaphore` makes it strict).
+**Acceptance tests.** `PracticeTest#exercise2_priorityThenFifo`, `#exercise2_backPressureAndConcurrentConsumers`.
+**Stretch.** Prevent starvation of BULK payments (age-based priority boost).

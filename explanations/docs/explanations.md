@@ -124,3 +124,31 @@ The compiler rejects an unguarded case that dominates later ones, which is anoth
 - Putting guards after a general case (compile error) or encoding rules as nested `if`s inside one case.
 - Returning internal reasons (FRAUD, sanctions hit, risk score) in API messages or error codes.
 - Forgetting `case null` and relying on a `NullPointerException` from the switch.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare. These two live in
+`explanations.sealed` (not a `practice` package like the other modules) because the outcome records are package-private.
+
+### Exercise 1 - Refund outcomes to ledger postings (`sealed.Exercise1RefundOutcomes`)
+**Scenario.** Every refund request ends as a full refund, a partial refund or a rejection, and the ledger needs balanced postings for each.
+**Requirements.**
+1. Sealed `RefundOutcome` with `FullRefund`, `PartialRefund`, `RefundRejected` records.
+2. A partial refund must be strictly between 0 and the original amount (validated in the compact constructor).
+3. `postings(...)` uses an exhaustive record-pattern switch with no `default`: debit merchant and credit customer (zero-sum); none for a rejection.
+**Hints.** `case PartialRefund(var id, var original, var refunded) -> ...`; `case RefundRejected r -> List.of()`.
+**Acceptance tests.** `PracticeTest#exercise1_balancedPostingsPerOutcome`, `#exercise1_partialRefundBounds`.
+**Stretch.** Add `RefundPendingReview` and watch the compiler point to the switch that needs a new case.
+
+### Exercise 2 - Daily outcome summary (`sealed.Exercise2OutcomeSummary`)
+**Scenario.** Operations wants one daily figure set: settled count and total, failures per reason, retryable failures, and
+overdue pending checks.
+**Requirements.**
+1. One pass with a pattern switch over `PaymentOutcome` (record deconstruction for `Success` and `Failure`).
+2. Failures per reason in an `EnumMap` (stable order in reports).
+3. A guarded case for overdue pending (`checkAfter <= now`), and an unguarded `Pending` case after it.
+4. An empty list gives zeros.
+**Hints.** Several accumulators at once is the case where a loop beats streams (module06, item 45).
+**Acceptance tests.** `PracticeTest#exercise2_dailySummary`, `#exercise2_emptyDay`.
+**Stretch.** Rewrite it with `Collectors.teeing` and compare readability.

@@ -165,3 +165,33 @@ input order. With a short acquire timeout, excess work is shed (`ADMISSION_TIMEO
 - [ ] CPU-bound work stays on bounded platform pools.
 - [ ] Preview features are isolated behind interfaces and tracked against JDK release notes.
 - [ ] Batch jobs report per-item outcomes and support rerunning only the failures (idempotently).
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module13.practice`.
+
+### Exercise 1 - Dashboard fan-out with one deadline (`practice.Exercise1DeadlineFanOut`) - final Java 21 APIs
+**Scenario.** The home screen loads data for every account in parallel and must answer within 300 ms, showing what arrived and
+marking the rest as unavailable.
+**Requirements.**
+1. One virtual thread per account (`newVirtualThreadPerTaskExecutor`).
+2. One **shared** deadline for the whole call (each `get` uses the remaining budget, not a fresh timeout).
+3. Per-key result: `Ok`, `TimedOut` (and the straggler is interrupted) or `Failed(exception type)`, in input order.
+4. No threads left running after return; 5,000 accounts x 50 ms finish well under 5 s.
+**Hints.** `future.get(remaining, NANOSECONDS)`, `cancel(true)`, then `shutdownNow()` + `close()` in `finally`.
+**Acceptance tests.** `PracticeTest#exercise1_okTimedOutAndFailedPerAccount`, `#exercise1_thousandsOfAccountsWithinOneDeadline`.
+**Stretch.** Add a `Semaphore` so at most 50 lookups hit the ledger database at once (see `throttling.BoundedVirtualFanOut`).
+
+### Exercise 2 - Sanctions-screening quorum (`practice.Exercise2SanctionsQuorum`) - Java 21 **preview**
+**Scenario.** Payees are screened by three providers. Any hit blocks the payment immediately; two clears approve it; anything less
+goes to a human. The request id must appear in every provider call's audit log.
+**Requirements.**
+1. A **custom** `StructuredTaskScope<Verdict>` whose `handleComplete` implements the policy and calls `shutdown()` early (HIT, or quorum reached).
+2. Failures and missing answers never count as CLEAR; deadline or failures give `REVIEW`.
+3. Bind the request id with `ScopedValue.callWhere`; forked subtasks read it without parameters.
+4. An invalid quorum is rejected.
+**Hints.** `joinUntil(deadline)` throws `TimeoutException`; decide on what you have, and `close()` cancels the rest.
+**Acceptance tests.** `PracticeTest#exercise2_quorumApprovesAndRequestIdPropagates`, `#exercise2_anyHitBlocksAndMissingAnswersMeanReview`.
+**Stretch.** Weight providers (a regulator's list counts double) and record which provider decided.

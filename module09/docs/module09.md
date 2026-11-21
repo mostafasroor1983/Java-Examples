@@ -181,3 +181,30 @@ OpenTelemetry context wrappers in production.
 - [ ] Periodic jobs are guarded, emit run/failure/last-success metrics, and are idempotent and leased if singleton.
 - [ ] Context (trace id, tenant, user) is propagated explicitly and cleared after use.
 - [ ] Concurrency tests use latches and exact invariants, and run repeatedly in CI to catch flakiness.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module09.practice`.
+
+### Exercise 1 - Concurrency-limited PSP client (`practice.Exercise1ConcurrencyLimitedClient`)
+**Scenario.** The payment provider's contract allows at most N concurrent connections. Exceeding it gets your merchant account throttled.
+**Requirements.**
+1. At most N calls in flight at any time (measured as the peak).
+2. A caller waits at most `maxWait` for a permit, then gets `TooBusyException` (counted).
+3. Permits are released even when the provider call throws.
+**Hints.** `Semaphore(n, true)`, `tryAcquire(timeout)`, release in `finally`; `AtomicInteger.accumulateAndGet(.., Math::max)` for the peak.
+**Acceptance tests.** `PracticeTest#exercise1_neverMoreThanNInFlight`, `#exercise1_rejectsWhenBusyAndReleasesOnFailure`.
+**Stretch.** Different limits for authorisations and refunds sharing one global cap.
+
+### Exercise 2 - End-of-day settlement barrier (`practice.Exercise2EndOfDaySettlement`)
+**Scenario.** Each region computes its daily subtotal in parallel. The grand total may be published only when every region has
+finished, and a single failing region must abort the whole settlement.
+**Requirements.**
+1. Subtotals computed concurrently; the grand total is computed **once**, by the `CyclicBarrier` action, after all regions arrive.
+2. A failing region breaks the barrier (`reset()`), so nobody publishes a partial result: `IllegalStateException("settlement aborted ...")`.
+3. Bounded waits: `await(timeout)` ensures termination even for regions that arrive after a reset.
+**Hints.** The barrier action runs in the last arriving thread, before the others are released.
+**Acceptance tests.** `PracticeTest#exercise2_grandTotalAfterAllRegions`, `#exercise2_oneFailingRegionAbortsTheSettlement`.
+**Stretch.** Rewrite with `Phaser` so a late region can be deregistered after a deadline and reported separately.

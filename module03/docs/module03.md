@@ -170,3 +170,33 @@ materialised `daily_balance` table updated in the *same* transaction as the post
 - [ ] Duplicates and unmatched items on both sides are reported, never dropped.
 - [ ] Report ordering is deterministic.
 - [ ] Time-based queries use value date (not booking date) where the business rule demands it.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module03.practice`.
+
+### Exercise 1 - Tiered FX fee schedule (`practice.Exercise1TieredFeeSchedule`)
+**Scenario.** FX fees depend on the amount band (1.0% below 1,000; 0.5% up to 10,000; 0.25% above) with a minimum fee. The app
+also tells customers "send X more to reach a cheaper tier".
+**Requirements.**
+1. Lookup via `TreeMap.floorEntry` (lower bound inclusive).
+2. The schedule must start at 0, and duplicate thresholds (including `1000` vs `1000.00`) are rejected.
+3. Fee = amount x percent, rounded HALF_EVEN to cents, never below the minimum fee.
+4. `nextThreshold(amount)` via `higherKey`.
+**Hints.** A `TreeMap` compares with `compareTo`, so `put` returning non-null detects scale-different duplicates.
+**Acceptance tests.** `PracticeTest#exercise1_tierBoundariesAndMinimumFee`, `#exercise1_invalidSchedules`.
+**Stretch.** Support different schedules per currency pair with an `EnumMap`/`Map<Pair, NavigableMap>`.
+
+### Exercise 2 - Top-K merchants by spend (`practice.Exercise2TopMerchants`)
+**Scenario.** The monthly insights screen shows a customer's top merchants. Some customers have tens of thousands of
+transactions, so sorting everything is wasteful.
+**Requirements.**
+1. Aggregate per merchant with `Map.merge`.
+2. Keep a **min-heap of size K** (`PriorityQueue`), giving O(n log k).
+3. Output sorted by spend descending, ties by merchant name ascending (deterministic).
+4. `k <= 0` is rejected.
+**Hints.** `PriorityQueue` iteration order is not sorted; sort the final K. The heap's comparator is the *reverse* of the output order.
+**Acceptance tests.** `PracticeTest#exercise2_topKWithDeterministicTies`, `#exercise2_matchesFullSortOnRandomData`.
+**Stretch.** Make it streaming: update the top-K incrementally as transactions arrive.

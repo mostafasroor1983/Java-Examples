@@ -69,9 +69,9 @@ Compiled with `--release 17`; tests use JUnit 5.10 and AssertJ 3.24. Records, se
 10. **How do you test these without flakiness?** Inject clocks, start threads with a latch, await with a timeout, assert exact totals.
 
 ## Exercises for the reader
-1. Add weighted round robin to the load balancer and prove the ratio under 8 threads.
+1. Add weighted round robin to the load balancer and prove the ratio under 8 threads (reference: `practice.Exercise1WeightedRoundRobin`).
 2. ~~Give the ledger a `reverse(entryId)`~~ now implemented as `Ledger.reverse(reversalId, originalId, reason)` (try it yourself first, then compare). Next step: support *partial* reversals and prove that the reversed total can never exceed the original.
-3. Add quote expiry by time to `CurrencyExchange` in addition to version and test both rejections.
+3. Add quote expiry by time to `CurrencyExchange` in addition to version and test both rejections (a server-side variant is `practice.Exercise2QuoteBook`).
 
 ---
 
@@ -120,3 +120,32 @@ with an explicit fail-open or fail-closed policy; FX quotes are persisted for au
 - [ ] Every money path has an exact-penny test and a concurrency test with conservation.
 - [ ] Policies (rounding, time, idempotency, fail-open/closed) are explicit in code and docs.
 - [ ] Production mapping prepared (DB, outbox, shared state, observability).
+
+---
+
+## Practice exercises
+How to practise: Build It conditions (60 minutes: requirements, invariants, code, tests). Copy the acceptance test, delete the
+reference solution, implement, then compare with `com.revolut.buildit.practice`.
+
+### Exercise 1 - Smooth weighted round robin (`practice.Exercise1WeightedRoundRobin`)
+**Prompt.** "Route payment traffic across providers in proportion to configured weights (50/30/20), without sending bursts to one
+provider. Weight 0 disables a provider."
+**Requirements.**
+1. Smooth WRR (the nginx algorithm): add each weight to its current value, pick the largest, subtract the total from the winner.
+2. Weights 5/1/1 give exactly `A A B A C A A`; 1,000 picks with 5/3/2 give exactly 500/300/200; never 3 A's in a row.
+3. Thread-safe and exact under 8 threads (24,000 picks at 2:1 give 16,000/8,000).
+4. Reject all-zero weights and duplicate names.
+**Hints.** The state update touches every backend, so it is a compound action: synchronise `next()`.
+**Acceptance tests.** `PracticeTest#exercise1_smoothInterleavingAndExactRatios`, `#exercise1_exactUnderConcurrencyAndValidation`.
+**Talking points.** Dynamic weights from health and approval rates; least-cost routing; sticky routing for refunds (same acquirer).
+
+### Exercise 2 - Server-side FX quote book (`practice.Exercise2QuoteBook`)
+**Prompt.** "Customers get an FX quote valid for 30 seconds and can execute it once. Clients must not be able to change the price."
+**Requirements.**
+1. `issue` stores the quote (terms, buy amount rounded DOWN, expiry) under an unguessable id.
+2. `execute(id)` returns EXECUTED once; then ALREADY_USED; UNKNOWN_QUOTE for forged ids; EXPIRED at or after expiry.
+3. 64 concurrent executions of one quote (a double tap or replay) execute exactly once.
+4. `purgeExpired` removes stale quotes.
+**Hints.** `ConcurrentHashMap.remove(id)` is an atomic claim; only one caller gets the quote.
+**Acceptance tests.** `PracticeTest#exercise2_executeByIdOnceBeforeExpiry`, `#exercise2_doubleTapExecutesOnce`.
+**Talking points.** Why this fixes the forged-quote bug found in `CurrencyExchange`; persisting quotes for best-execution audit; hedging exposure when quotes are issued.

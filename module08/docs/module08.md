@@ -181,3 +181,33 @@ becomes `Unknown`. It is not shown as failed to the customer, and the end-of-day
 - [ ] Logs go through structured, allow-listed fields; a sanitiser is a second layer; CRLF is escaped.
 - [ ] Every money-moving call has an idempotency key, bounded retries with backoff, and a status-query path.
 - [ ] Unknown outcomes are parked, alerted and reconciled, never auto-failed or auto-retried as new payments.
+
+---
+
+## Practice exercises
+How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
+`module08.practice`.
+
+### Exercise 1 - Exception-to-API error classifier (`practice.Exercise1ErrorClassifier`)
+**Scenario.** Exceptions reach the API layer wrapped several times (`CompletionException -> ExecutionException -> SocketTimeoutException`).
+The response must reflect the real cause, and must never leak internals.
+**Requirements.**
+1. Walk the cause chain and use the first known cause: business rule -> 422 (client-safe message and code); `IllegalArgumentException` -> 400;
+   timeout -> 504 retryable ("being processed", see the ambiguous-outcome rule); `IOException` -> 503 retryable.
+2. Unknown -> 500 "Unexpected error.", never the exception message.
+3. Survive cyclic cause chains.
+**Hints.** A `Set<Throwable>` of visited causes; order the `instanceof` checks from specific to general.
+**Acceptance tests.** `PracticeTest#exercise1_walksCauseChainToMostSpecificKnownCause`, `#exercise1_unknownErrorsNeverLeakInternals`.
+**Stretch.** Add a correlation id to every error response and log the full chain (sanitised with `LogSanitizer`) under that id.
+
+### Exercise 2 - Compensating transfer (`practice.Exercise2CompensatingTransfer`)
+**Scenario.** Debit and credit live in two systems without a shared transaction. If the credit fails, the debit must be reversed.
+If the reversal also fails, operations must be told, with full details.
+**Requirements.**
+1. A debit failure propagates unchanged (nothing to undo).
+2. A credit failure triggers compensation (re-credit the source) and returns `COMPENSATED`.
+3. If compensation fails, throw `ManualInterventionRequired` with the credit failure as **cause** and the compensation failure as
+   **suppressed**, including the transfer id.
+**Hints.** Nested try/catch; `addSuppressed` in the exception constructor.
+**Acceptance tests.** `PracticeTest#exercise2_completedAndCompensated`, `#exercise2_doubleFailureEscalatesWithBothCauses`.
+**Stretch.** Retry the compensation (bounded, with backoff, idempotent) before escalating.
