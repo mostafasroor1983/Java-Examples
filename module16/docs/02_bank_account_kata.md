@@ -1,4 +1,4 @@
-# 02 - Kata: Bank account (`com.revolut.interview.bank`)
+# 02 - Kata: Bank account (`com.revolut.interview.p01_bank`)
 
 Prompt: "Implement a bank account supporting deposits, withdrawals and balance; it must be safe to use from multiple threads."
 

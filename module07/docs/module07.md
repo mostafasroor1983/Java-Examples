@@ -1,5 +1,7 @@
 # Module 07 - Modern Java (17 and 21 language features)
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module07`. Domain: payment requests, payment results, payouts, fee tiers.
 The POM sets `maven.compiler.source/target` properties to 17 but the compiler plugin overrides them to 21, so this module
 also uses record patterns and pattern-matching `switch`, which became final in Java 21.
@@ -30,19 +32,19 @@ lifecycle state machine** written twice (Java 21 record patterns vs Java 17 `ins
 | Sequenced collections | not available | not available | **final** (JEP 431) |
 | Unnamed variables `_` | not available | not available | preview in 21, final in 22 |
 
-This module's POM compiles with `source/target 21`. `lifecycle.TransactionLifecycle#applyJava17` shows the 17-compatible
+This module's POM compiles with `source/target 21`. `p08_lifecycle.TransactionLifecycle#applyJava17` shows the 17-compatible
 form of the same logic.
 
 ## Features and where to find them
 | Feature | Since | Class | Fintech use |
 |---|---|---|---|
-| Records | 16 | `records.Money`, `records.PaymentRequest` | immutable DTOs/value objects, compact-constructor validation, local records in streams |
-| Sealed types | 17 | `sealed.PaymentResult` | closed set of outcomes, exhaustive handling |
-| `instanceof` patterns | 16 | `patterns.PatternMatching#routeInstanceof` | no cast boilerplate, flow scoping |
-| Record patterns + `switch` patterns | 21 | `patterns.PatternMatching#describe`, `sealed.ResultHandler` | nested deconstruction, guards (`when`), `case null` |
-| Switch expressions | 14 | `switches.SwitchExpressions` | no fall-through, exhaustive enums, `yield` |
-| Text blocks | 15 | `textblocks.TextBlocks` | JSON/SQL templates, `formatted`, `\` and `\s` escapes |
-| Java 8 vs 17 | - | `java8vs17.Java8Vs17` | `List.of`, `var`, `Optional.or`, `takeWhile`, `toList`, `String.lines/strip/repeat`, records vs classes |
+| Records | 16 | `p02_records.Money`, `p02_records.PaymentRequest` | immutable DTOs/value objects, compact-constructor validation, local records in streams |
+| Sealed types | 17 | `p06_sealed.PaymentResult` | closed set of outcomes, exhaustive handling |
+| `instanceof` patterns | 16 | `p05_patterns.PatternMatching#routeInstanceof` | no cast boilerplate, flow scoping |
+| Record patterns + `switch` patterns | 21 | `p05_patterns.PatternMatching#describe`, `p06_sealed.ResultHandler` | nested deconstruction, guards (`when`), `case null` |
+| Switch expressions | 14 | `p04_switches.SwitchExpressions` | no fall-through, exhaustive enums, `yield` |
+| Text blocks | 15 | `p03_textblocks.TextBlocks` | JSON/SQL templates, `formatted`, `\` and `\s` escapes |
+| Java 8 vs 17 | - | `p01_java8vs17.Java8Vs17` | `List.of`, `var`, `Optional.or`, `takeWhile`, `toList`, `String.lines/strip/repeat`, records vs classes |
 
 ## BAD vs GOOD
 ```java
@@ -115,7 +117,7 @@ return switch (r) { case Success s -> ...; case Declined d -> ...; case Pending 
 
 ## Production deep dive
 
-### Example 1: sealed lifecycle state machine (`module07.lifecycle`)
+### Example 1: sealed lifecycle state machine (`module07.p08_lifecycle`)
 ```mermaid
 stateDiagram-v2
     [*] --> Initiated
@@ -148,7 +150,7 @@ on a terminal state (`Reversed`, `Failed`). All throw, and none mutate anything,
 identically by the API and by a reconciliation job. Persist the state with a version column. Two concurrent refunds must not
 both pass the `refundable` guard, so that check needs the DB row lock or optimistic version (module01 `hexagonal`).
 
-### Example 2: text blocks and injection (`module07.messages.CreditTransferMessage`)
+### Example 2: text blocks and injection (`module07.p07_messages.CreditTransferMessage`)
 - Text blocks remove incidental indentation and keep a trailing newline. Tests pin both behaviours.
 - **Security:** `TEMPLATE.formatted(name)` with `name = "</Nm></Dbtr><Cdtr><Nm>Mallory"` would forge a second creditor.
   Every free-text field is XML-escaped, control characters are dropped, and lengths are truncated to scheme limits (140).
@@ -172,9 +174,9 @@ both pass the `refundable` guard, so that check needs the DB row lock or optimis
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module07.practice`.
+`module07.p09_practice`.
 
-### Exercise 1 - Card scheme event parser (`practice.Exercise1CardEventParser`) - Java 21
+### Exercise 1 - Card scheme event parser (`p09_practice.Exercise1CardEventParser`) - Java 21
 **Scenario.** The card scheme sends a daily text file of AUTH, CLEAR and CHARGEBACK lines. One malformed line must not block
 settlement of the rest.
 **Requirements.**
@@ -186,7 +188,7 @@ settlement of the rest.
 **Acceptance tests.** `PracticeTest#exercise1_parsesValidLinesAndCollectsErrors`, `#exercise1_describeWithRecordPatterns`.
 **Stretch.** Match each CLEAR to a prior AUTH and report clearings without an authorisation.
 
-### Exercise 2 - KYC onboarding decision (`practice.Exercise2KycDecision`) - Java 21
+### Exercise 2 - KYC onboarding decision (`p09_practice.Exercise2KycDecision`) - Java 21
 **Scenario.** Onboarding applies regulatory rules to individuals and businesses, most severe first.
 **Requirements.**
 1. Sealed `Applicant` with `Individual` and `Business` records.

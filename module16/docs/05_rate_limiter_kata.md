@@ -1,4 +1,4 @@
-# 05 - Kata: Rate limiter (`com.revolut.interview.ratelimiter`)
+# 05 - Kata: Rate limiter (`com.revolut.interview.p04_ratelimiter`)
 
 Prompt: "Limit each client to N requests per window." Three implementations behind one interface:
 

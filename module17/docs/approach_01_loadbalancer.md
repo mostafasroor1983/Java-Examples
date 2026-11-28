@@ -1,4 +1,4 @@
-# Approach 01 - Load Balancer (`com.revolut.buildit.loadbalancer`)
+# Approach 01 - Load Balancer (`com.revolut.buildit.p07_loadbalancer`)
 
 Requirements: register up to N backends (no duplicates), unregister, pick one per request, pluggable strategy, health awareness.
 

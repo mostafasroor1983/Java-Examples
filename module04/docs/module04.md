@@ -1,5 +1,7 @@
 # Module 04 - Concurrent Collections
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module04`. Domain: balances, idempotency keys, payment event pipelines, fraud rules, rate limiting.
 
 ## Overview
@@ -23,8 +25,8 @@ a **`DelayQueue` retry scheduler**, a **double-entry ledger with consistent snap
 | Feature | Status | Where |
 |---|---|---|
 | `java.util.concurrent` collections, `LongAdder`, `CompletableFuture` | Java 8+ | all packages |
-| Records, pattern matching for `instanceof` | **Java 17** | `ledger`, `cache`, `delay` |
-| `Thread.ofPlatform()` builder | **Java 21** final (preview in 19/20) | `queues.PaymentEventPipeline`, `delay.PaymentRetryScheduler` |
+| Records, pattern matching for `instanceof` | **Java 17** | `p09_ledger`, `p06_cache`, `p08_delay` |
+| `Thread.ofPlatform()` builder | **Java 21** final (preview in 19/20) | `p04_queues.PaymentEventPipeline`, `p08_delay.PaymentRetryScheduler` |
 | Module compiled with `--release 21` | build setting | replace `Thread.ofPlatform()` with `new Thread(...)` to run on 17 |
 
 ## The one rule
@@ -34,12 +36,12 @@ the only difference is that CHM will not corrupt its internal structure.
 
 ## BAD vs GOOD
 ```java
-// BAD - module04.chm.BrokenBalanceStore: check-then-act on CHM
+// BAD - module04.p02_chm.BrokenBalanceStore: check-then-act on CHM
 BigDecimal current = balances.get(id);
 balances.put(id, current.add(amount));      // lost update
 ```
 ```java
-// GOOD - module04.chm.BalanceStore
+// GOOD - module04.p02_chm.BalanceStore
 balances.merge(id, amount, BigDecimal::add);                 // atomic credit
 balances.computeIfPresent(id, (k, bal) -> {                   // atomic debit with invariant
     if (bal.compareTo(amount) < 0) throw new InsufficientFundsException(...);
@@ -51,13 +53,13 @@ balances.replace(id, expected, newValue);                     // CAS-style optim
 ## What is in the module
 | Package | Class | Lesson |
 |---|---|---|
-| `chm` | `BalanceStore` | `putIfAbsent`, `merge`, `computeIfPresent`, `replace(k,old,new)` retry loop; `values()` is weakly consistent |
-| `chm` | `BrokenBalanceStore` | get+put loses updates (test shows total <= expected) |
-| `idempotency` | `IdempotencyCache` | `compute` claims the key once; TTL + lazy/eager purge; 32 concurrent callers run the operation once |
-| `queues` | `PaymentEventPipeline` | `ArrayBlockingQueue` back-pressure (`put` blocks, `offer(timeout)` reports), poison pill shutdown; `ConcurrentLinkedQueue` never blocks |
-| `cow` | `FraudRuleRegistry` | `CopyOnWriteArrayList`: snapshot iteration, writes copy the array, read-mostly only |
-| `races` | `LostUpdateDemo` | HashMap vs CHM get+put vs `merge` vs `LongAdder` |
-| `ratelimiter` | `SlidingWindowRateLimiter` | per-key timestamp deque + CHM; exact limit under 16 threads |
+| `p02_chm` | `BalanceStore` | `putIfAbsent`, `merge`, `computeIfPresent`, `replace(k,old,new)` retry loop; `values()` is weakly consistent |
+| `p02_chm` | `BrokenBalanceStore` | get+put loses updates (test shows total <= expected) |
+| `p05_idempotency` | `IdempotencyCache` | `compute` claims the key once; TTL + lazy/eager purge; 32 concurrent callers run the operation once |
+| `p04_queues` | `PaymentEventPipeline` | `ArrayBlockingQueue` back-pressure (`put` blocks, `offer(timeout)` reports), poison pill shutdown; `ConcurrentLinkedQueue` never blocks |
+| `p03_cow` | `FraudRuleRegistry` | `CopyOnWriteArrayList`: snapshot iteration, writes copy the array, read-mostly only |
+| `p01_races` | `LostUpdateDemo` | HashMap vs CHM get+put vs `merge` vs `LongAdder` |
+| `p07_ratelimiter` | `SlidingWindowRateLimiter` | per-key timestamp deque + CHM; exact limit under 16 threads |
 
 ## Rate limiter design notes
 - **Fixed window** - cheap, but allows 2x burst at the boundary.
@@ -107,7 +109,7 @@ balances.replace(id, expected, newValue);                     // CAS-style optim
 
 ## Production deep dive
 
-### Example 1: `delay.PaymentRetryScheduler` (`DelayQueue`)
+### Example 1: `p08_delay.PaymentRetryScheduler` (`DelayQueue`)
 ```mermaid
 sequenceDiagram
     participant API as Payment API
@@ -132,7 +134,7 @@ submitter does not kill the worker. Exhausted tasks land in `deadLetters()`. `sh
 - *Thundering herd:* many payments failing at the same instant retry at the same instant. Add jitter (module12 `AsyncRetry`).
 **Gotcha.** `DelayQueue.drainTo` only moves **expired** elements, so `shutdown()` iterates and removes instead.
 
-### Example 2: `ledger.InMemoryDoubleEntryLedger`
+### Example 2: `p09_ledger.InMemoryDoubleEntryLedger`
 **Why it matters.** Double-entry bookkeeping makes errors *detectable*: the sum of all balances is constant, and each account's
 entries explain its balance. A concurrency bug shows up as a broken invariant rather than a silently wrong number.
 
@@ -150,7 +152,7 @@ traffic never sees an inconsistent total. Sixty-four concurrent submissions of t
 arrives while the original is still in flight gets `DUPLICATE` even if the original later fails, so clients should query the status
 rather than assume success.
 
-### Example 3: `cache.FxRateCache` (memoizer)
+### Example 3: `p06_cache.FxRateCache` (memoizer)
 **Why it matters.** At market open, hundreds of quote requests hit a cold cache simultaneously. Without a memoizer each one
 calls the rate provider (a stampede), which can trip its rate limit and take pricing down.
 **Mechanism.** `compute` atomically installs a `CompletableFuture`; the winner loads **outside** the bin lock; all others
@@ -193,9 +195,9 @@ must carry its own quote id and expiry, so the executed rate equals the quoted r
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module04.practice`.
+`module04.p10_practice`.
 
-### Exercise 1 - Per-card daily spend limit (`practice.Exercise1DailySpendTracker`)
+### Exercise 1 - Per-card daily spend limit (`p10_practice.Exercise1DailySpendTracker`)
 **Scenario.** Card authorisations run on many threads. Each card may spend at most N per day. "Read spent, check, write back" lets
 two concurrent authorisations both pass and overspend.
 **Requirements.**
@@ -208,7 +210,7 @@ two concurrent authorisations both pass and overspend.
 **Acceptance tests.** `PracticeTest#exercise1_limitAndReleaseSingleThreaded`, `#exercise1_neverOverspendsUnderContention`.
 **Stretch.** Add a monthly limit checked in the same atomic step (hint: one value object holding both counters).
 
-### Exercise 2 - Priority payment work queue (`practice.Exercise2PaymentWorkQueue`)
+### Exercise 2 - Priority payment work queue (`p10_practice.Exercise2PaymentWorkQueue`)
 **Scenario.** Urgent payments (before a cut-off) must be processed first, but within a priority level payments must stay in
 arrival order, and the queue must push back when overloaded.
 **Requirements.**

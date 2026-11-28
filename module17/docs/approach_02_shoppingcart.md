@@ -1,4 +1,4 @@
-# Approach 02 - Shopping Cart (`com.revolut.buildit.shoppingcart`)
+# Approach 02 - Shopping Cart (`com.revolut.buildit.p04_shoppingcart`)
 
 Requirements: add/update/remove lines, merged quantities, subtotal, discounts (percentage coupon, buy-N-get-1, free shipping), totals never negative.
 

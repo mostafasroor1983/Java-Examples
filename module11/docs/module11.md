@@ -1,13 +1,15 @@
 # Module 11 - Locks, Deadlocks and Thread Pools
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module11`. Domain: account locks, FX cache, reserved balances, settlement workers.
 
 ## Overview
 When atomics are not enough (several accounts, waiting for a condition, read-mostly caches), you need explicit locks, and
 with locks come deadlocks, livelocks, starvation and saturated thread pools. This module covers `ReentrantLock`,
 read-write and stamped locks, deadlock causes and fixes, livelock, and `ThreadPoolExecutor` sizing and rejection policies. It adds
-**`Condition`-based waiting for funds with deadlines** (`conditions.FundingAwaitAccount`) and **programmatic deadlock
-detection** with `ThreadMXBean` (`diagnostics.DeadlockDetector`), proven against a real deadlock in the test.
+**`Condition`-based waiting for funds with deadlines** (`p02_conditions.FundingAwaitAccount`) and **programmatic deadlock
+detection** with `ThreadMXBean` (`p05_diagnostics.DeadlockDetector`), proven against a real deadlock in the test.
 
 ## Learning objectives
 - Choose between `synchronized`, `ReentrantLock`, `ReentrantReadWriteLock` and `StampedLock` with justification.
@@ -23,9 +25,9 @@ detection** with `ThreadMXBean` (`diagnostics.DeadlockDetector`), proven against
 | Feature | Status | Where |
 |---|---|---|
 | `java.util.concurrent.locks`, `ThreadPoolExecutor` | Java 5+ | everywhere |
-| `StampedLock` | Java 8 | `locks.StampedBalance` |
-| `ThreadMXBean.findDeadlockedThreads` (monitors + ownable synchronizers) | Java 6+ | `diagnostics` |
-| Records | **Java 17** | `diagnostics.DeadlockDetector.DeadlockedThread` |
+| `StampedLock` | Java 8 | `p01_locks.StampedBalance` |
+| `ThreadMXBean.findDeadlockedThreads` (monitors + ownable synchronizers) | Java 6+ | `p05_diagnostics` |
+| Records | **Java 17** | `p05_diagnostics.DeadlockDetector.DeadlockedThread` |
 | Virtual threads + `synchronized` pinning (fixed in JDK 24) | Java 21 (preview 19/20) | module13; module compiled with `--release 17` |
 
 ## Lock selection
@@ -133,7 +135,7 @@ the 4th task, then grows to 3, then rejects.
 
 ## Production deep dive
 
-### Example 1: `conditions.FundingAwaitAccount`, waiting for funds with a deadline
+### Example 1: `p02_conditions.FundingAwaitAccount`, waiting for funds with a deadline
 ```java
 lock.lockInterruptibly();
 try {
@@ -154,7 +156,7 @@ and leaves the balance unchanged.
 **Production caveat.** A blocked thread per pending payout is not durable and does not scale. Persist the payout as
 `PENDING_FUNDING` and re-evaluate on a "funds received" event. Use the in-process primitive for short, bounded waits.
 
-### Example 2: `diagnostics.DeadlockDetector`
+### Example 2: `p05_diagnostics.DeadlockDetector`
 ```mermaid
 flowchart LR
     T1[transfer A->B holds A] -->|waits for| B((lock B))
@@ -207,9 +209,9 @@ filters by thread name, just as you would correlate with a named pool in product
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module11.practice`.
+`module11.p07_practice`.
 
-### Exercise 1 - Read-mostly FX rate table (`practice.Exercise1RateTable`)
+### Exercise 1 - Read-mostly FX rate table (`p07_practice.Exercise1RateTable`)
 **Scenario.** Thousands of threads price payments from an FX table that must be refreshed from the provider when older than a TTL,
 by exactly one thread, without blocking readers longer than necessary.
 **Requirements.**
@@ -221,7 +223,7 @@ by exactly one thread, without blocking readers longer than necessary.
 **Acceptance tests.** `PracticeTest#exercise1_refreshOnlyWhenStale`, `#exercise1_manyReadersOneRefresh`.
 **Stretch.** Replace the lock with an immutable snapshot plus an `AtomicReference` and a memoized refresh (module04 `FxRateCache`), and compare.
 
-### Exercise 2 - Bounded payment executor (`practice.Exercise2BoundedPaymentExecutor`)
+### Exercise 2 - Bounded payment executor (`p07_practice.Exercise2BoundedPaymentExecutor`)
 **Scenario.** Payment processing runs on a thread pool. Under overload, payments must be neither silently dropped nor allowed to
 exhaust memory.
 **Requirements.**

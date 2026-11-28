@@ -1,5 +1,7 @@
 # Module 17 - Revolut "Build It" (study guide)
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `com.revolut.buildit`. See `docs/README.md` for the index and one `approach_NN_*.md` per system.
 
 ## Overview
@@ -69,15 +71,15 @@ Compiled with `--release 17`; tests use JUnit 5.10 and AssertJ 3.24. Records, se
 10. **How do you test these without flakiness?** Inject clocks, start threads with a latch, await with a timeout, assert exact totals.
 
 ## Exercises for the reader
-1. Add weighted round robin to the load balancer and prove the ratio under 8 threads (reference: `practice.Exercise1WeightedRoundRobin`).
+1. Add weighted round robin to the load balancer and prove the ratio under 8 threads (reference: `p09_practice.Exercise1WeightedRoundRobin`).
 2. ~~Give the ledger a `reverse(entryId)`~~ now implemented as `Ledger.reverse(reversalId, originalId, reason)` (try it yourself first, then compare). Next step: support *partial* reversals and prove that the reversed total can never exceed the original.
-3. Add quote expiry by time to `CurrencyExchange` in addition to version and test both rejections (a server-side variant is `practice.Exercise2QuoteBook`).
+3. Add quote expiry by time to `CurrencyExchange` in addition to version and test both rejections (a server-side variant is `p09_practice.Exercise2QuoteBook`).
 
 ---
 
 ## Production deep dive
 
-### New: ledger reversals (`ledger.Ledger#reverse`)
+### New: ledger reversals (`p01_ledger.Ledger#reverse`)
 ```mermaid
 sequenceDiagram
     participant Ops as Ops user
@@ -125,9 +127,9 @@ with an explicit fail-open or fail-closed policy; FX quotes are persisted for au
 
 ## Practice exercises
 How to practise: Build It conditions (60 minutes: requirements, invariants, code, tests). Copy the acceptance test, delete the
-reference solution, implement, then compare with `com.revolut.buildit.practice`.
+reference solution, implement, then compare with `com.revolut.buildit.p09_practice`.
 
-### Exercise 1 - Smooth weighted round robin (`practice.Exercise1WeightedRoundRobin`)
+### Exercise 1 - Smooth weighted round robin (`p09_practice.Exercise1WeightedRoundRobin`)
 **Prompt.** "Route payment traffic across providers in proportion to configured weights (50/30/20), without sending bursts to one
 provider. Weight 0 disables a provider."
 **Requirements.**
@@ -139,7 +141,7 @@ provider. Weight 0 disables a provider."
 **Acceptance tests.** `PracticeTest#exercise1_smoothInterleavingAndExactRatios`, `#exercise1_exactUnderConcurrencyAndValidation`.
 **Talking points.** Dynamic weights from health and approval rates; least-cost routing; sticky routing for refunds (same acquirer).
 
-### Exercise 2 - Server-side FX quote book (`practice.Exercise2QuoteBook`)
+### Exercise 2 - Server-side FX quote book (`p09_practice.Exercise2QuoteBook`)
 **Prompt.** "Customers get an FX quote valid for 30 seconds and can execute it once. Clients must not be able to change the price."
 **Requirements.**
 1. `issue` stores the quote (terms, buy amount rounded DOWN, expiry) under an unguessable id.

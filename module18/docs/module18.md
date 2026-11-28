@@ -1,5 +1,7 @@
 # Module 18 - Effective Java (3rd edition): all 90 items in Java 17 and 21
 
+> **Study order:** chapters `chNN` are studied in book order. See [study_order.md](study_order.md) for prerequisites and stage checkpoints.
+
 Package root: `module18.chNN` (one package per book chapter, one class `ItemNNTitle` per item). Domain: payments, ledgers,
 cards, FX, settlement, compliance. Tests: one JUnit test per item, named `itemNN_...`, in `ChapterNNTest`.
 

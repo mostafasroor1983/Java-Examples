@@ -1,4 +1,4 @@
-# Approach 08 - Double-Entry Ledger (`com.revolut.buildit.ledger`)
+# Approach 08 - Double-Entry Ledger (`com.revolut.buildit.p01_ledger`)
 
 Requirements: journal entries with postings that balance per currency, append-only, derived balances, idempotent by entry id, reconciliation.
 
@@ -21,4 +21,4 @@ Tests: balances and zero system total, idempotent id, unbalanced/single/zero pos
 - Property test: 2,000 random transfers in two currencies with about 10% random reversals always reconcile, with a zero system total per currency.
 
 **Regulatory notes.** Posted entries are immutable; corrections are new entries with who, why and when; retention follows local rules
-(often 5-10 years); access to post manual adjustments should require maker-checker approval (module01 `ddd.PaymentInstruction`).
+(often 5-10 years); access to post manual adjustments should require maker-checker approval (module01 `p08_ddd.PaymentInstruction`).

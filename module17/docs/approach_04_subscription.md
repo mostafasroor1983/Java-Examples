@@ -1,4 +1,4 @@
-# Approach 04 - Subscription Service (`com.revolut.buildit.subscription`)
+# Approach 04 - Subscription Service (`com.revolut.buildit.p05_subscription`)
 
 Requirements: plans with monthly prices, subscribe, upgrade/downgrade with daily proration, cancel at period end, billing run.
 

@@ -1,13 +1,15 @@
 # Module 02 - equals/hashCode, Value Objects and Immutability
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module02`. Domain: accounts, payment keys, FX quotes, config.
 
 ## Overview
 Every hash-based collection, cache, idempotency store and deduplicator in a payment system depends on correct
 `equals`/`hashCode`, and every safely shared object depends on immutability. This module shows the classic bugs
 (missing `hashCode`, asymmetric `equals`, mutable keys, `BigDecimal` scale) and then three production concerns:
-**sensitive data in value objects** (`sensitive.CardNumber`), **defensive copying of arrays and collections inside records**
-(`defensive.SignedSettlementBatch`), and **allocating money without losing a cent** (`allocation.MoneyAllocator`).
+**sensitive data in value objects** (`p07_sensitive.CardNumber`), **defensive copying of arrays and collections inside records**
+(`p06_defensive.SignedSettlementBatch`), and **allocating money without losing a cent** (`p08_allocation.MoneyAllocator`).
 
 ## Learning objectives
 - State and test the `equals`/`hashCode` contract, and explain what breaks in `HashMap`/`HashSet` when it is violated.
@@ -22,7 +24,7 @@ Every hash-based collection, cache, idempotency store and deduplicator in a paym
 | Feature | Status | Where |
 |---|---|---|
 | Records, compact constructors, `instanceof` patterns | **Java 17** final | all packages |
-| `HexFormat` | Java 17 API | `defensive.SignedSettlementBatch` |
+| `HexFormat` | Java 17 API | `p06_defensive.SignedSettlementBatch` |
 | Module compiled with `--release 17` | build setting | nothing here needs Java 20/21 |
 
 ## The contract everyone gets asked
@@ -34,12 +36,12 @@ common production bug with `HashMap`, `HashSet`, `ConcurrentHashMap`, and every 
 
 ### Missing hashCode
 ```java
-// BAD - module02.equalshashcode.BrokenAccount
+// BAD - module02.p01_equalshashcode.BrokenAccount
 @Override public boolean equals(Object o) { ... iban.equals(...) }
 // hashCode() not overridden -> identity hash -> HashSet.contains() returns false
 ```
 ```java
-// GOOD - module02.equalshashcode.Account
+// GOOD - module02.p01_equalshashcode.Account
 @Override public boolean equals(Object o) { ... iban.equals(...) }
 @Override public int hashCode() { return iban.hashCode(); }
 ```
@@ -49,7 +51,7 @@ A subclass comparing an extra field while the superclass does not breaks symmetr
 `plain.equals(scheme) == true` but `scheme.equals(plain) == false`. Fix: make value classes `final`,
 or use `getClass()` comparison, or (best) use records.
 
-### Mutable keys (`module02.mutablekey`)
+### Mutable keys (`module02.p02_mutablekey`)
 ```java
 map.put(key, TEN);
 key.setOrderId("o2");   // hash drifts
@@ -58,15 +60,15 @@ map.size();             // 1     - memory leak in long-running services
 ```
 GOOD: `record PaymentKey(String merchantId, String orderId)`.
 
-### BigDecimal scale trap (`module02.valueobjects.Money`)
+### BigDecimal scale trap (`module02.p03_valueobjects.Money`)
 `new BigDecimal("1.0").equals(new BigDecimal("1.00"))` is **false**, `compareTo` says 0.
 `Money` normalises scale in the constructor with `RoundingMode.UNNECESSARY`, so sub-penny input is rejected.
 
-### Records are shallowly immutable (`module02.records`)
+### Records are shallowly immutable (`module02.p05_records`)
 `LeakyPayment(String id, List<String> tags)` keeps the caller's list. `Payment` does `tags = List.copyOf(tags)`
 in the compact constructor.
 
-### Immutability (`module02.immutability`)
+### Immutability (`module02.p04_immutability`)
 BAD `MutableFxQuote`: setters, leaks `Date` and `List`. GOOD `FxQuote`: `final` fields, `Instant`,
 `List.copyOf`, `withRate()` returns a new instance.
 
@@ -116,7 +118,7 @@ BAD `MutableFxQuote`: setters, leaks `Date` and `List`. GOOD `FxQuote`: `final` 
 
 ## Production deep dive
 
-### Example 1: `sensitive.CardNumber`, a value object holding secret data
+### Example 1: `p07_sensitive.CardNumber`, a value object holding secret data
 **Why it matters.** A record prints all of its components in `toString()`. `log.info("charging {}", card)` or an exception
 message such as `"invalid " + request` would write a full PAN (card number) to logs, which breaches PCI-DSS. `CardNumber`:
 - validates once (12-19 digits, Luhn checksum) and **never echoes the invalid value** in the exception message;
@@ -128,7 +130,7 @@ message such as `"invalid " + request` would write a full PAN (card number) to l
 Real systems tokenise the PAN at the edge (vault/HSM), so most services only ever see a token. This class is the
 *minimum* hygiene for code that must touch PANs, not a replacement for a PCI-scoped vault.
 
-### Example 2: `defensive.SignedSettlementBatch`, records with arrays and lists
+### Example 2: `p06_defensive.SignedSettlementBatch`, records with arrays and lists
 | Trap | Default record behaviour | Fix in this class |
 |---|---|---|
 | `List` component | Stores the caller's list (aliasing) | `List.copyOf` (also rejects `null` elements) |
@@ -139,7 +141,7 @@ Real systems tokenise the PAN at the edge (vault/HSM), so most services only eve
 **Why it matters.** A signature that can be mutated after verification is a tampering vector. A batch that is not
 `equals` to its own copy breaks deduplication of re-sent settlement files.
 
-### Example 3: `allocation.MoneyAllocator`, splitting without losing money
+### Example 3: `p08_allocation.MoneyAllocator`, splitting without losing money
 ```mermaid
 flowchart LR
     T[100.00 EUR] --> C[to minor units: 10000]
@@ -183,9 +185,9 @@ rounding" or "the bank absorbs the rounding". That is a business rule, so make i
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module02.practice`.
+`module02.p12_practice`.
 
-### Exercise 1 - BIC value object (`practice.Exercise1Bic`)
+### Exercise 1 - BIC value object (`p12_practice.Exercise1Bic`)
 **Scenario.** A sanctions-screening list is keyed by BIC. `DEUTDEFF` and `DEUTDEFFXXX` are the same institution (8 characters =
 primary office = branch `XXX`), but a string-keyed `HashSet` treats them as different, so one spelling slips through screening.
 **Requirements.**
@@ -198,7 +200,7 @@ primary office = branch `XXX`), but a string-keyed `HashSet` treats them as diff
 **Acceptance tests.** `PracticeTest#exercise1_eightAndElevenCharacterFormsAreEqual`, `#exercise1_invalidBicsRejectedWithoutEchoingInput`.
 **Stretch.** Validate the country code against `Locale.getISOCountries()`.
 
-### Exercise 2 - Immutable standing order (`practice.Exercise2StandingOrder`)
+### Exercise 2 - Immutable standing order (`p12_practice.Exercise2StandingOrder`)
 **Scenario.** A recurring payment with a schedule of execution dates. Customers can change the amount or skip the next payment,
 and nobody may mutate an existing order behind the scheduler's back.
 **Requirements.**

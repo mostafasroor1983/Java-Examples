@@ -1,4 +1,4 @@
-# Approach 07 - Tiered API Rate Limiter (`com.revolut.buildit.ratelimiter`)
+# Approach 07 - Tiered API Rate Limiter (`com.revolut.buildit.p06_ratelimiter`)
 
 Requirements: per-client limit depending on tier, global ceiling, `Retry-After` hint, O(1) memory per client.
 

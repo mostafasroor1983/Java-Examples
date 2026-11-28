@@ -1,4 +1,4 @@
-# 03 - Kata: Money transfer (`com.revolut.interview.bankTransfer`)
+# 03 - Kata: Money transfer (`com.revolut.interview.p02_bankTransfer`)
 
 Prompt: "Transfer money between two accounts. Concurrent transfers in both directions must be safe."
 

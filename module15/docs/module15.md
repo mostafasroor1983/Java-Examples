@@ -1,5 +1,7 @@
 # Module 15 - Senior Backend Coding Problems (P01-P15)
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module15.pNN<topic>`. Each problem is a self-contained class with a test that proves the contract,
 error paths and (where relevant) exact results under N threads. These are the 45-minute live-coding shapes Revolut
 and similar fintechs use; the point is to produce correct, tested, idiomatic code while talking through trade-offs.
@@ -183,9 +185,9 @@ callers waiting on a failed original now receive the original exception, not a `
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green within 45 minutes (interview
-conditions), then compare with `module15.practice`.
+conditions), then compare with `module15.p18_practice`.
 
-### Exercise 1 - Idempotent partial refunds (`practice.Exercise1IdempotentRefunds`)
+### Exercise 1 - Idempotent partial refunds (`p18_practice.Exercise1IdempotentRefunds`)
 **Scenario.** Merchants refund captured card payments partially, sometimes retrying the same request after a timeout. Refunding more
 than was captured is direct loss.
 **Requirements.**
@@ -197,7 +199,7 @@ than was captured is direct loss.
 **Acceptance tests.** `PracticeTest#exercise1_partialRefundsIdempotencyAndConflicts`, `#exercise1_concurrentRefundsNeverExceedCaptured`.
 **Stretch.** Expire idempotency records after 24 h; explain what the database version needs (unique key, row lock on the payment).
 
-### Exercise 2 - Expiring authorisation holds (`practice.Exercise2ExpiringHolds`)
+### Exercise 2 - Expiring authorisation holds (`p18_practice.Exercise2ExpiringHolds`)
 **Scenario.** Card authorisations hold funds for 7 days. Uncaptured holds must be released so the customer gets their money back.
 **Requirements.**
 1. `authorise` creates a hold (duplicates and non-positive amounts rejected) and increases the card's held amount.

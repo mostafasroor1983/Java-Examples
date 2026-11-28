@@ -34,34 +34,45 @@ mvn -pl module04 test         # one module (from the root)
 | [module13](module13/docs/module13.md) | module13-java21-modern-concurrency | 21 (preview) | Java 21 concurrency | virtual threads, structured concurrency, ScopedValue, pinning |
 | [module14](module14/docs/module14.md) | module14-jvm-internals-performance | 21 | JVM internals | class loading, JIT, string pool, GC pressure, boxing, false sharing, contention |
 | [module15](module15/docs/module15.md) | module15-senior-backend-coding-problems | 17 | Coding problems | P01-P15: counter, balance, transfer, state machine, idempotency, dedup, limiter, LRU, ... |
-| [module16](module16/docs/module16.md) | module16-revolut-interview-prep | 17 + AssertJ | Revolut live coding | `com.revolut.interview.{bank,bankTransfer,payment,ratelimiter}`, guides 01-08 |
+| [module16](module16/docs/module16.md) | module16-revolut-interview-prep | 17 + AssertJ | Revolut live coding | `com.revolut.interview.{p01_bank,p02_bankTransfer,p03_payment,p04_ratelimiter}`, guides 01-08 |
 | [module17](module17/docs/README.md) | module17-revolut-build-it | 17 + AssertJ | Revolut Build It | `com.revolut.buildit.*`: load balancer, cart, transfer, subscription, FX, shortener, limiter, ledger |
 | [module18](module18/docs/module18.md) | module18-effective-java | 21 (17 + labelled 21 features) | Effective Java 3rd ed. | all 90 items: one class + one test per item, chapter docs, Java 17/21 updates |
 | [explanations](explanations/docs/explanations.md) | explanations-sealed-pattern-matching | 21 | Sealed + patterns | Success/Failure/Pending, every pattern-matching form |
 
-Cross-cutting documents: [OVERALL_CHEATSHEET.md](OVERALL_CHEATSHEET.md), [REVOLUT_BUILD_IT_PROBLEMS.md](REVOLUT_BUILD_IT_PROBLEMS.md).
+Cross-cutting documents: [STUDY_ROADMAP.md](STUDY_ROADMAP.md), [OVERALL_CHEATSHEET.md](OVERALL_CHEATSHEET.md), [REVOLUT_BUILD_IT_PROBLEMS.md](REVOLUT_BUILD_IT_PROBLEMS.md).
+
+## Study order and package numbering
+Packages inside every module are numbered in **dependency order** (`pNN_<topic>`, e.g. `module09.p05_executors`), so the file
+tree reads top to bottom as a study path: foundations first, dependent capabilities next, advanced/integration topics, then
+practice. A package only depends (by import or by concept) on lower-numbered packages; there are no cycles. module18 keeps its
+Effective Java chapter prefix `chNN`.
+
+- [STUDY_ROADMAP.md](STUDY_ROADMAP.md): convention, cycle analysis, recommended module order and milestones.
+- `moduleNN/docs/study_order.md`: per package, what it introduces, what it depends on, what uses it, stage checkpoints.
+- `tools/curriculum.py` is the source of truth. `python3 tools/package_order.py check` verifies coverage, numbering,
+  backward-only prerequisites and no cycles; `python3 tools/package_order.py docs` regenerates the study maps.
 
 ## What every module doc contains
-Each `docs/moduleNN.md` starts with **Overview, Learning objectives, Prerequisites, Java version notes**, keeps the original
-BAD/GOOD, cheat sheet and Q&A sections, and ends with a **Production deep dive**. Every module also ends with **two practice exercises** (scenario, requirements, hints, acceptance tests, stretch goal) with reference solutions in a `practice` package (`explanations.sealed` for the explanations module) and one `PracticeTest` per module. The deep dive covers why each example matters in a bank or fintech, expected behaviour,
+Each module has a generated `docs/study_order.md` (numbered packages, prerequisites, checkpoints). Each `docs/moduleNN.md` starts with **Overview, Learning objectives, Prerequisites, Java version notes**, keeps the original
+BAD/GOOD, cheat sheet and Q&A sections, and ends with a **Production deep dive**. Every module also ends with **two practice exercises** (scenario, requirements, hints, acceptance tests, stretch goal) with reference solutions in the module's last package, `pNN_practice` (`explanations.p01_sealed` for the explanations module; `module18.practice`) and one `PracticeTest` per module. The deep dive covers why each example matters in a bank or fintech, expected behaviour,
 edge cases and failure scenarios, trade-offs, Mermaid diagrams, **in-memory vs production guarantees**, common pitfalls and a checklist.
 
 | Module | Production-grade additions |
 |---|---|
-| 01 | `ddd` maker-checker approval aggregate (separation of duties, domain events); `hexagonal` transfer use case (ports, optimistic locking, idempotency) |
-| 02 | `sensitive.CardNumber` (Luhn, PCI-safe `toString`); `defensive.SignedSettlementBatch` (arrays in records); `allocation.MoneyAllocator` (no lost cents) |
-| 03 | `reconciliation.StatementReconciler` (O(n+m) breaks report); `history.BalanceHistory` (as-of balances, back-valuation) |
-| 04 | `delay.PaymentRetryScheduler` (`DelayQueue`); `ledger.InMemoryDoubleEntryLedger` (ordered locks, consistent snapshots); `cache.FxRateCache` (stampede-proof memoizer) |
-| 05 | `currency.Amount<C>`/`FxRate<F,T>` (currency in the type); `events.TypedEventBus` (type tokens, PECS, failure isolation) |
-| 06 | `settlement.NettingEngine` (multilateral netting); `aml.StructuringDetector` (AML rule) |
-| 07 | `lifecycle` sealed transaction state machine (Java 21 vs Java 17, proven equivalent); `messages.CreditTransferMessage` (text blocks + XML injection) |
-| 08 | `validation` accumulating validator; `redaction.LogSanitizer`; `ambiguity.AmbiguousOutcomeHandler` (timeout is not failure) |
-| 09 | `scheduling.ResilientScheduler` (silent death of periodic tasks); `context` propagation and leak prevention |
-| 10 | `snapshot.QuoteBook` vs `TornQuote` (multi-field consistency); `lockfree.CreditLimitReserver` (`VarHandle` CAS) |
-| 11 | `conditions.FundingAwaitAccount` (`Condition` with deadlines); `diagnostics.DeadlockDetector` (`ThreadMXBean`) |
-| 12 | `retry.AsyncRetry` (backoff + full jitter + deadline); `bulkhead.AsyncBulkhead` |
-| 13 | `throttling.BoundedVirtualFanOut` (virtual threads + semaphore admission control) |
-| 14 | `money.MinorUnitFees` (long vs BigDecimal, property-tested); `benchmark.MiniBenchmark`; `allocation.AllocationProbe` |
+| 01 | `p08_ddd` maker-checker approval aggregate (separation of duties, domain events); `p09_hexagonal` transfer use case (ports, optimistic locking, idempotency) |
+| 02 | `p07_sensitive.CardNumber` (Luhn, PCI-safe `toString`); `p06_defensive.SignedSettlementBatch` (arrays in records); `p08_allocation.MoneyAllocator` (no lost cents) |
+| 03 | `p08_reconciliation.StatementReconciler` (O(n+m) breaks report); `p07_history.BalanceHistory` (as-of balances, back-valuation) |
+| 04 | `p08_delay.PaymentRetryScheduler` (`DelayQueue`); `p09_ledger.InMemoryDoubleEntryLedger` (ordered locks, consistent snapshots); `p06_cache.FxRateCache` (stampede-proof memoizer) |
+| 05 | `p08_currency.Amount<C>`/`FxRate<F,T>` (currency in the type); `p09_events.TypedEventBus` (type tokens, PECS, failure isolation) |
+| 06 | `p06_settlement.NettingEngine` (multilateral netting); `p07_aml.StructuringDetector` (AML rule) |
+| 07 | `p08_lifecycle` sealed transaction state machine (Java 21 vs Java 17, proven equivalent); `p07_messages.CreditTransferMessage` (text blocks + XML injection) |
+| 08 | `p04_validation` accumulating validator; `p07_redaction.LogSanitizer`; `p08_ambiguity.AmbiguousOutcomeHandler` (timeout is not failure) |
+| 09 | `p06_scheduling.ResilientScheduler` (silent death of periodic tasks); `p07_context` propagation and leak prevention |
+| 10 | `p06_snapshot.QuoteBook` vs `TornQuote` (multi-field consistency); `p07_lockfree.CreditLimitReserver` (`VarHandle` CAS) |
+| 11 | `p02_conditions.FundingAwaitAccount` (`Condition` with deadlines); `p05_diagnostics.DeadlockDetector` (`ThreadMXBean`) |
+| 12 | `p05_retry.AsyncRetry` (backoff + full jitter + deadline); `p06_bulkhead.AsyncBulkhead` |
+| 13 | `p03_throttling.BoundedVirtualFanOut` (virtual threads + semaphore admission control) |
+| 14 | `p08_money.MinorUnitFees` (long vs BigDecimal, property-tested); `p01_benchmark.MiniBenchmark`; `p05_allocation.AllocationProbe` |
 | 15 | `P16TransactionalOutbox` (at-least-once + idempotent consumer); `P17PerKeyOrderedExecutor` |
 | 16 | randomized transfer stress test, payment race tests, `docs/09_production_hardening.md`, deeper dives in guides 02-05/07 |
 | 17 | `Ledger.reverse` (immutable corrections), deeper dives in every approach note |

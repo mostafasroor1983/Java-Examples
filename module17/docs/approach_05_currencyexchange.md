@@ -1,4 +1,4 @@
-# Approach 05 - Currency Exchange (`com.revolut.buildit.currencyexchange`)
+# Approach 05 - Currency Exchange (`com.revolut.buildit.p03_currencyexchange`)
 
 Requirements: publish rates atomically, quote with spread, multi-currency pockets, execute a quote atomically, reject stale quotes.
 

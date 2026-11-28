@@ -1,5 +1,7 @@
 # Module 01 - OOP and Clean Design (SOLID)
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module01`. Domain: payments, wallets, fees, fraud checks.
 
 ## Overview
@@ -12,21 +14,21 @@ polymorphism) and SOLID, then moves to the production patterns used by real paym
 ## Learning objectives
 After this module you should be able to:
 - Name a design smell in a payment codebase (SRP, OCP, LSP, ISP, DIP) and refactor it live.
-- Design an aggregate whose invariants cannot be bypassed by callers (`ddd.PaymentInstruction`).
+- Design an aggregate whose invariants cannot be bypassed by callers (`p08_ddd.PaymentInstruction`).
 - Explain why separation of duties belongs in the domain model and not in a controller.
-- Lay out a use case so the domain has no framework or persistence dependencies (`hexagonal.*`).
+- Lay out a use case so the domain has no framework or persistence dependencies (`p09_hexagonal.*`).
 - Explain how optimistic locking plus an idempotency key turns "retry on failure" into a safe operation.
 
 ## Prerequisites
 - Java classes, interfaces, records and enums.
-- Basic `BigDecimal` usage; `module01.immutability.Money` is reused here (module02 goes deeper).
+- Basic `BigDecimal` usage; `module01.p02_immutability.Money` is reused here (module02 goes deeper).
 - No concurrency background is needed. The one concurrent test only *uses* a thread pool (module09 explains it).
 
 ## Java version notes
 | Feature used | Status | Where |
 |---|---|---|
-| Records, sealed interfaces, `instanceof` patterns | **Java 17** (final) | `ddd.PaymentEvent`, `hexagonal.Account` |
-| Pattern matching for `switch` | **Java 21** final (preview in 17-20) | `polymorphism.FeeCalculator` |
+| Records, sealed interfaces, `instanceof` patterns | **Java 17** (final) | `p08_ddd.PaymentEvent`, `p09_hexagonal.Account` |
+| Pattern matching for `switch` | **Java 21** final (preview in 17-20) | `p05_polymorphism.FeeCalculator` |
 | Module compiled with `--release 21 --enable-preview` | build setting | `pom.xml`; all *new* code compiles on 17 too |
 
 ## Why this matters at Revolut-level interviews
@@ -38,30 +40,30 @@ dependency) and refactor it live is the skill under test.
 
 | Pillar | Package | Example |
 |---|---|---|
-| Abstraction | `module01.abstraction` | `PaymentProcessor` template method; `CardPaymentProcessor` and `BankTransferProcessor` supply only `settle()` |
-| Encapsulation | `module01.encapsulation` | `BankAccount` hides `balance`, exposes `deposit/withdraw`, returns defensive copies of history |
-| Inheritance vs Composition | `module01.composition` | `FraudEngine` HAS-A list of `FraudCheck` rules rather than a subclass per rule |
-| Polymorphism | `module01.polymorphism` | sealed `PaymentMethod`; subtype dispatch vs exhaustive `switch` pattern matching |
+| Abstraction | `module01.p03_abstraction` | `PaymentProcessor` template method; `CardPaymentProcessor` and `BankTransferProcessor` supply only `settle()` |
+| Encapsulation | `module01.p01_encapsulation` | `BankAccount` hides `balance`, exposes `deposit/withdraw`, returns defensive copies of history |
+| Inheritance vs Composition | `module01.p06_composition` | `FraudEngine` HAS-A list of `FraudCheck` rules rather than a subclass per rule |
+| Polymorphism | `module01.p05_polymorphism` | sealed `PaymentMethod`; subtype dispatch vs exhaustive `switch` pattern matching |
 
-Immutability (`module01.immutability`) is the fifth pillar in fintech: `Money` normalises scale so
+Immutability (`module01.p02_immutability`) is the fifth pillar in fintech: `Money` normalises scale so
 `10.0 GBP` equals `10.00 GBP`, and `Transfer` validates in its compact constructor.
 
 ## SOLID: BAD vs GOOD
 
 ### S - Single Responsibility
-**BAD** `solid.srp.bad.PaymentService` validates, writes SQL strings, formats e-mails and logs.
+**BAD** `p07_solid.srp.bad.PaymentService` validates, writes SQL strings, formats e-mails and logs.
 ```java
 public void pay(String customerEmail, BigDecimal amount) {
     // validation ... persistence ... notification ... logging - four reasons to change
 }
 ```
-**GOOD** `solid.srp.good.PaymentService` orchestrates a `PaymentValidator`, a `PaymentRepository` and a `Notifier`.
+**GOOD** `p07_solid.srp.good.PaymentService` orchestrates a `PaymentValidator`, a `PaymentRepository` and a `Notifier`.
 Each can be tested and replaced independently.
 
 ### O - Open/Closed
-**BAD** `solid.ocp.bad.FeeCalculator` has a `switch(type)` with a `default: return ZERO`.
+**BAD** `p07_solid.ocp.bad.FeeCalculator` has a `switch(type)` with a `default: return ZERO`.
 A typo like `"CRAD"` yields a zero fee silently.
-**GOOD** `solid.ocp.good.FeeCalculator` iterates `List<FeePolicy>`; adding a fee type = adding a class.
+**GOOD** `p07_solid.ocp.good.FeeCalculator` iterates `List<FeePolicy>`; adding a fee type = adding a class.
 Unknown types throw.
 
 ### L - Liskov Substitution
@@ -80,9 +82,9 @@ with `UnsupportedOperationException`.
 **GOOD** `TransferService(Ledger ledger)`; `Ledger` is an interface owned by the high-level module.
 
 ## Exercises in this module
-1. **Wallet** (`module01.exercise1`): encapsulated balance, non-negative invariant, cross-currency rejection,
+1. **Wallet** (`module01.p10_exercise1`): encapsulated balance, non-negative invariant, cross-currency rejection,
    movement history, thread-safe via `synchronized`. Test proves exact totals with 10 threads.
-2. **Fee strategies** (`module01.exercise2`): `FeeStrategy` with `PercentageFee`, `FlatFee`, `TieredFee`;
+2. **Fee strategies** (`module01.p11_exercise2`): `FeeStrategy` with `PercentageFee`, `FlatFee`, `TieredFee`;
    `CardFeeContext` applies a 50 % discount for `CustomerTier.PREMIUM`, and the strategy can be swapped at runtime.
 3. **Your turn**: add a `CryptoFeePolicy` to `solid.ocp.good` without touching `FeeCalculator`.
 
@@ -125,7 +127,7 @@ with `UnsupportedOperationException`.
 
 ## Production deep dive
 
-### Example 1: maker-checker approval (`module01.ddd`)
+### Example 1: maker-checker approval (`module01.p08_ddd`)
 | Class | Role |
 |---|---|
 | `PaymentInstruction` | Aggregate root: DRAFT -> PENDING_APPROVAL -> RELEASED / REJECTED |
@@ -162,7 +164,7 @@ payment. If the rule lives in a controller, a batch job or a new API endpoint ca
 **Trade-offs.** A richer aggregate means more logic in the domain and fewer "anaemic" services, but the aggregate must stay
 small: one payment, not "all payments of a customer". Otherwise every write contends on one version number.
 
-### Example 2: hexagonal transfer use case (`module01.hexagonal`)
+### Example 2: hexagonal transfer use case (`module01.p09_hexagonal`)
 ```mermaid
 flowchart LR
     API[REST/gRPC adapter] --> UC[TransferMoneyService]
@@ -222,9 +224,9 @@ In production the same contract is implemented by:
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete (or rename) the reference solution, and implement until the test passes.
-Then compare with the reference in `module01.practice`.
+Then compare with the reference in `module01.p12_practice`.
 
-### Exercise 1 - Loyalty points engine (`practice.Exercise1LoyaltyPoints`)
+### Exercise 1 - Loyalty points engine (`p12_practice.Exercise1LoyaltyPoints`)
 **Scenario.** Card purchases earn loyalty points. Marketing adds new promotions every month, and engineering must not edit the
 engine each time.
 **Requirements.**
@@ -237,7 +239,7 @@ engine each time.
 **Acceptance tests.** `PracticeTest#exercise1_basePlusBestSingleBonusWithCap`, `#exercise1_newRuleWithoutChangingTheEngine`.
 **Stretch.** Make rules time-boxed (valid from/to) and report *all* applicable rules for audit while paying only the best.
 
-### Exercise 2 - Notification router (`practice.Exercise2NotificationRouter`)
+### Exercise 2 - Notification router (`p12_practice.Exercise2NotificationRouter`)
 **Scenario.** Payment notifications go out by SMS, push or e-mail according to each customer's preference, with fallback
 when a channel fails, and no intrusive messages at night.
 **Requirements.**

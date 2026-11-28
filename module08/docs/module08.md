@@ -1,5 +1,7 @@
 # Module 08 - Exceptions and Error Handling
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module08`. Domain: payment failures, provider outages, ledger resources, API error bodies.
 
 ## Overview
@@ -21,8 +23,8 @@ bodies. It then adds three production concerns: **accumulating validation at the
 ## Java version notes
 | Feature | Status | Where |
 |---|---|---|
-| try-with-resources, multi-catch, suppressed exceptions | Java 7+ | `resources`, `circuitbreaker` |
-| Sealed result types, records, enhanced `switch` | **Java 17** | `validation`, `ambiguity` |
+| try-with-resources, multi-catch, suppressed exceptions | Java 7+ | `p02_resources`, `p05_circuitbreaker` |
+| Sealed result types, records, enhanced `switch` | **Java 17** | `p04_validation`, `p08_ambiguity` |
 | Helpful NullPointerException messages (on by default) | Java 15+ | runtime behaviour, see pitfalls |
 | Module compiled with `--release 21` | build setting | new code uses only Java 17 features |
 
@@ -61,7 +63,7 @@ try (LedgerConnection c = new LedgerConnection(...)) { c.write(entry); }
 - Java 9+: an effectively final variable can be used directly: `try (existing) { ... }`.
 - `finally` is still right for non-resource cleanup (timers, MDC, metrics).
 
-## Circuit breaker (`module08.circuitbreaker.CircuitBreaker`)
+## Circuit breaker (`module08.p05_circuitbreaker.CircuitBreaker`)
 ```
 CLOSED --(N consecutive failures)--> OPEN --(cooldown elapsed)--> HALF_OPEN --success--> CLOSED
                                                                    \--failure--> OPEN (cooldown restarts)
@@ -115,7 +117,7 @@ Unknown exceptions become `500 INTERNAL_ERROR / "Unexpected error"`: internals n
 
 ## Production deep dive
 
-### Example 1: `validation.PaymentRequestValidator`, accumulate at the boundary
+### Example 1: `p04_validation.PaymentRequestValidator`, accumulate at the boundary
 | Style | Use for | Example |
 |---|---|---|
 | Fail-fast exception | Internal invariants that should never be violated | `Money` constructor, aggregate methods |
@@ -127,7 +129,7 @@ positive, have at most 2 *significant* decimals (`10.500` is fine) and stay unde
 use the SEPA character set.
 **Security.** Hints never echo submitted values: rejected input is exactly where PANs, scripts and injection payloads hide.
 
-### Example 2: `redaction.LogSanitizer`, the safety net
+### Example 2: `p07_redaction.LogSanitizer`, the safety net
 - PANs are masked only if they pass **Luhn**, so order numbers and timestamps stay readable.
 - IBANs keep the country, check digits and last 4 characters; e-mails keep only the domain.
 - `\r` and `\n` are escaped, which prevents **log forging** (`ref=abc\nINFO payment approved`).
@@ -136,7 +138,7 @@ use the SEPA character set.
 > Redaction is defence in depth, not a design. The primary controls are: do not put secrets in messages, tokenise PANs at
 > the edge, and use structured logging with an allow-list of fields.
 
-### Example 3: `ambiguity.AmbiguousOutcomeHandler`, timeout is not failure
+### Example 3: `p08_ambiguity.AmbiguousOutcomeHandler`, timeout is not failure
 ```mermaid
 flowchart TD
     S[submit key] -->|ACCEPTED / REJECTED| T[final answer]
@@ -186,9 +188,9 @@ becomes `Unknown`. It is not shown as failed to the customer, and the end-of-day
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module08.practice`.
+`module08.p09_practice`.
 
-### Exercise 1 - Exception-to-API error classifier (`practice.Exercise1ErrorClassifier`)
+### Exercise 1 - Exception-to-API error classifier (`p09_practice.Exercise1ErrorClassifier`)
 **Scenario.** Exceptions reach the API layer wrapped several times (`CompletionException -> ExecutionException -> SocketTimeoutException`).
 The response must reflect the real cause, and must never leak internals.
 **Requirements.**
@@ -200,7 +202,7 @@ The response must reflect the real cause, and must never leak internals.
 **Acceptance tests.** `PracticeTest#exercise1_walksCauseChainToMostSpecificKnownCause`, `#exercise1_unknownErrorsNeverLeakInternals`.
 **Stretch.** Add a correlation id to every error response and log the full chain (sanitised with `LogSanitizer`) under that id.
 
-### Exercise 2 - Compensating transfer (`practice.Exercise2CompensatingTransfer`)
+### Exercise 2 - Compensating transfer (`p09_practice.Exercise2CompensatingTransfer`)
 **Scenario.** Debit and credit live in two systems without a shared transaction. If the credit fails, the debit must be reversed.
 If the reversal also fails, operations must be told, with full details.
 **Requirements.**

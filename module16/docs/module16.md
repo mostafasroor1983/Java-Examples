@@ -1,5 +1,7 @@
 # Module 16 - Revolut Interview Prep
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `com.revolut.interview`. Tests use JUnit 5.10.0 + AssertJ 3.24.2.
 
 ## Overview
@@ -30,10 +32,10 @@ Nothing requires Java 20/21. If asked, mention that Java 21 virtual threads woul
 
 | Package | Kata | Guide |
 |---|---|---|
-| `bank` | account with invariants, `Money`, `AccountId`, `Bank` registry | `docs/02_bank_account_kata.md` |
-| `bankTransfer` | atomic, idempotent, deadlock-free transfer | `docs/03_bank_transfer_kata.md` |
-| `payment` | create/authorise/capture/refund with fraud checks and a clock | `docs/04_payment_service_kata.md` |
-| `ratelimiter` | fixed window, sliding log, token bucket behind `RateLimiter` | `docs/05_rate_limiter_kata.md` |
+| `p01_bank` | account with invariants, `Money`, `AccountId`, `Bank` registry | `docs/02_bank_account_kata.md` |
+| `p02_bankTransfer` | atomic, idempotent, deadlock-free transfer | `docs/03_bank_transfer_kata.md` |
+| `p03_payment` | create/authorise/capture/refund with fraud checks and a clock | `docs/04_payment_service_kata.md` |
+| `p04_ratelimiter` | fixed window, sliding log, token bucket behind `RateLimiter` | `docs/05_rate_limiter_kata.md` |
 
 Read `01_interview_format.md` first, then `06_concurrency_checklist.md` and `07_testing_checklist.md`; `08_system_design_talking_points.md` is for the design round.
 
@@ -85,8 +87,8 @@ processed.putIfAbsent(requestId, placeholder);
 ### New tests
 | Test | Proves |
 |---|---|
-| `bankTransfer.TransferServiceStressTest` (`@RepeatedTest(3)`) | 8 threads x 1,500 random transfers over 6 accounts, each request sent twice: no deadlock, money conserved, no overdraft, each request completes once, transaction history replays to the balance |
-| `payment.PaymentServiceConcurrencyTest` | 16 concurrent captures (and refunds) of one payment: exactly one wins. 50 parallel authorisations against limited funds: exactly `floor(100/7) = 14` succeed |
+| `p02_bankTransfer.TransferServiceStressTest` (`@RepeatedTest(3)`) | 8 threads x 1,500 random transfers over 6 accounts, each request sent twice: no deadlock, money conserved, no overdraft, each request completes once, transaction history replays to the balance |
+| `p03_payment.PaymentServiceConcurrencyTest` | 16 concurrent captures (and refunds) of one payment: exactly one wins. 50 parallel authorisations against limited funds: exactly `floor(100/7) = 14` succeed |
 
 ### Kata limitations worth raising yourself (APIs intentionally unchanged)
 | Kata | Limitation | Production fix |
@@ -121,9 +123,9 @@ flowchart LR
 
 ## Practice exercises
 How to practise: treat each as a live-coding round (45 minutes, tests first). Copy the acceptance test, delete the reference
-solution, implement, then compare with `com.revolut.interview.practice`.
+solution, implement, then compare with `com.revolut.interview.p05_practice`.
 
-### Exercise 1 - Arranged overdraft with a one-off fee (`practice.Exercise1OverdraftAccount`)
+### Exercise 1 - Arranged overdraft with a one-off fee (`p05_practice.Exercise1OverdraftAccount`)
 **Prompt.** "Extend the bank account so the balance can go negative down to an overdraft limit. Charge a fee the first time the
 customer goes overdrawn."
 **Requirements.**
@@ -136,7 +138,7 @@ customer goes overdrawn."
 **Acceptance tests.** `PracticeTest#exercise1_overdraftLimitAndOneOffFee`, `#exercise1_feeCannotPushBeyondLimit`, `#exercise1_concurrentWithdrawalsRespectTheLimit`.
 **Talking points.** Daily overdraft interest accrual, regulatory caps on fees, and notifying the customer before the fee.
 
-### Exercise 2 - Statement pagination with an opaque cursor (`practice.Exercise2StatementPager`)
+### Exercise 2 - Statement pagination with an opaque cursor (`p05_practice.Exercise2StatementPager`)
 **Prompt.** "Return the newest transactions first, 20 at a time, so that scrolling never shows duplicates even while new
 transactions arrive."
 **Requirements.**

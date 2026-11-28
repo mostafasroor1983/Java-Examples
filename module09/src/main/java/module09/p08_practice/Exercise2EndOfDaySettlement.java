@@ -1,0 +1,65 @@
+package module09.p08_practice;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
+
+/**
+ * Exercise 2 (CyclicBarrier with a barrier action) - end-of-day settlement across regions. Reference solution.
+ *
+ * <p>Each region computes its subtotal in parallel. When ALL regions have arrived at the barrier, the barrier action
+ * (run once, by the last arriving thread) aggregates the grand total, before anyone continues. If one region fails or
+ * times out, the barrier breaks and every waiting region is released with {@link BrokenBarrierException}, so no
+ * partial settlement is published.
+ */
+public final class Exercise2EndOfDaySettlement {
+    private Exercise2EndOfDaySettlement() {
+    }
+
+    public record Outcome(BigDecimal grandTotal, Map<String, BigDecimal> subtotals) { }
+
+    public static Outcome settle(List<String> regions, Function<String, BigDecimal> subtotalOf, long timeoutMillis)
+            throws InterruptedException {
+        Map<String, BigDecimal> subtotals = new ConcurrentHashMap<>();
+        AtomicReference<BigDecimal> grandTotal = new AtomicReference<>();
+        CyclicBarrier barrier = new CyclicBarrier(regions.size(),
+                () -> grandTotal.set(subtotals.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add)));
+        ExecutorService pool = Executors.newFixedThreadPool(regions.size());
+        try {
+            List<Future<?>> futures = regions.stream().<Future<?>>map(region -> pool.submit(() -> {
+                try {
+                    subtotals.put(region, subtotalOf.apply(region));
+                } catch (RuntimeException e) {
+                    barrier.reset(); // breaks the barrier for everyone already waiting
+                    throw e;
+                }
+                barrier.await(timeoutMillis, TimeUnit.MILLISECONDS);
+                return null;
+            })).toList();
+            for (Future<?> f : futures) {
+                try {
+                    f.get();
+                } catch (java.util.concurrent.ExecutionException e) {
+                    Throwable c = e.getCause();
+                    if (c instanceof BrokenBarrierException || c instanceof TimeoutException || c instanceof RuntimeException) {
+                        throw new IllegalStateException("settlement aborted: not all regions completed", c);
+                    }
+                    throw new IllegalStateException(c);
+                }
+            }
+            return new Outcome(grandTotal.get(), Map.copyOf(subtotals));
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+}

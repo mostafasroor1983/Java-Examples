@@ -1,13 +1,15 @@
 # Module 05 - Generics
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module05`. Domain: typed IDs, repositories, transfer results.
 
 ## Overview
 Generics let the compiler reject whole classes of financial bugs before code ships: passing an account id where a
 wallet id is expected, adding euros to dollars, applying an FX rate in the wrong direction, or forgetting to handle a
 failed transfer. This module covers generic classes and methods, bounds, wildcards (PECS) and erasure, then applies
-them to **phantom-typed currencies** (`currency.Amount<C>`, `currency.FxRate<F, T>`) and a **type-safe event bus**
-(`events.TypedEventBus`).
+them to **phantom-typed currencies** (`p08_currency.Amount<C>`, `p08_currency.FxRate<F, T>`) and a **type-safe event bus**
+(`p09_events.TypedEventBus`).
 
 ## Learning objectives
 - Write generic types and methods with correct bounds and wildcards; explain PECS with a payments example.
@@ -22,7 +24,7 @@ them to **phantom-typed currencies** (`currency.Amount<C>`, `currency.FxRate<F, 
 | Feature | Status | Where |
 |---|---|---|
 | Generics, wildcards, bounded types | Java 5+ | everywhere |
-| Sealed interfaces, records with type parameters | **Java 17** | `result.Result`, `currency.*` |
+| Sealed interfaces, records with type parameters | **Java 17** | `p07_result.Result`, `p08_currency.*` |
 | Record patterns over generic records (`case Ok<T,E>(var v)`) | **Java 21** final (preview in 19/20) | not used: module compiled with `--release 17` |
 
 ## Why generics matter in fintech code
@@ -32,13 +34,13 @@ Type safety is cheap defence: `TypedId<Account>` can never be passed where `Type
 ## Topics and where to find them
 | Topic | Package / class | Takeaway |
 |---|---|---|
-| Generic classes | `classes.Pair<A,B>`, `classes.TypedId<T>` | phantom type parameter gives compile-time distinction with zero runtime cost |
-| Generic methods | `methods.CollectionUtils` | `<T> List<T> filter(Collection<? extends T>, Predicate<? super T>)` |
-| Bounds | `bounds.Bounds` | `T extends Summable<T> & Comparable<T>`; `T extends Comparable<? super T>`; recursive `B extends Builder<B>` |
-| Wildcards (PECS) | `wildcards.Wildcards` | `? extends` to read, `? super` to write, `?` for Object-only |
-| Erasure | `erasure.Erasure` | heap pollution, type tokens, `Class<T>` array creation, bridge methods |
-| Repository | `repository.*` | `Repository<T extends Entity<ID>, ID>` + `InMemoryRepository` + `PaymentRepository` specialisation |
-| Result | `result.Result<T,E>` | sealed `Ok`/`Err`, `map`/`flatMap`/`mapErr`, exhaustive `switch` |
+| Generic classes | `p01_classes.Pair<A,B>`, `p01_classes.TypedId<T>` | phantom type parameter gives compile-time distinction with zero runtime cost |
+| Generic methods | `p02_methods.CollectionUtils` | `<T> List<T> filter(Collection<? extends T>, Predicate<? super T>)` |
+| Bounds | `p03_bounds.Bounds` | `T extends Summable<T> & Comparable<T>`; `T extends Comparable<? super T>`; recursive `B extends Builder<B>` |
+| Wildcards (PECS) | `p04_wildcards.Wildcards` | `? extends` to read, `? super` to write, `?` for Object-only |
+| Erasure | `p05_erasure.Erasure` | heap pollution, type tokens, `Class<T>` array creation, bridge methods |
+| Repository | `p06_repository.*` | `Repository<T extends Entity<ID>, ID>` + `InMemoryRepository` + `PaymentRepository` specialisation |
+| Result | `p07_result.Result<T,E>` | sealed `Ok`/`Err`, `map`/`flatMap`/`mapErr`, exhaustive `switch` |
 
 ## BAD vs GOOD
 ```java
@@ -105,7 +107,7 @@ Result<Receipt, TransferError> r = svc.transfer(from, to, amount);
 
 ## Production deep dive
 
-### Example 1: phantom-typed currencies (`module05.currency`)
+### Example 1: phantom-typed currencies (`module05.p08_currency`)
 ```java
 Amount<EUR> fee = Amount.of("1.50", EUR.INSTANCE);
 Amount<USD> usd = Amount.of("10.00", USD.INSTANCE);
@@ -123,7 +125,7 @@ A runtime check (module01/02 `Money`) catches them in production; a type paramet
 **Trade-off.** Strong typing is great for code paths with a fixed currency (fee schedules, domestic rails). Multi-currency
 wallets, where the currency is data, still need runtime-typed `Money`. Don't force phantom types where the currency is dynamic.
 
-### Example 2: `events.TypedEventBus`, a type-safe heterogeneous container
+### Example 2: `p09_events.TypedEventBus`, a type-safe heterogeneous container
 ```java
 <E extends B> void subscribe(Class<E> type, Consumer<? super E> handler)
 ```
@@ -165,9 +167,9 @@ and consumers must deduplicate because brokers deliver at least once.
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module05.practice`.
+`module05.p10_practice`.
 
-### Exercise 1 - Composable validators (`practice.Exercise1Validator`)
+### Exercise 1 - Composable validators (`p10_practice.Exercise1Validator`)
 **Scenario.** Payment request validation rules are reused across many DTOs. Generic validators should compose, accumulate all
 errors, and be reusable for subtypes.
 **Requirements.**
@@ -177,9 +179,9 @@ errors, and be reusable for subtypes.
 4. Generic building blocks: `notNull()` as `Validator<Object>`, `maxLength(n)` as `Validator<CharSequence>`, both usable on String fields.
 **Hints.** Validators *consume* values, so use `? super` (PECS). Getters *produce* values, so use `? extends`.
 **Acceptance tests.** `PracticeTest#exercise1_composeWithWildcards`, `#exercise1_superTypeValidatorReusedForSubtype`.
-**Stretch.** Return a sealed `Result<T, List<String>>` (module05 `result.Result`) instead of a raw list.
+**Stretch.** Return a sealed `Result<T, List<String>>` (module05 `p07_result.Result`) instead of a raw list.
 
-### Exercise 2 - Keyset pagination (`practice.Exercise2Page`)
+### Exercise 2 - Keyset pagination (`p10_practice.Exercise2Page`)
 **Scenario.** The transaction history API pages with an opaque cursor so pages do not shift when new transactions arrive (as they
 do with OFFSET).
 **Requirements.**

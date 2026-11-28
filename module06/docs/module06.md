@@ -1,13 +1,15 @@
 # Module 06 - Streams and Functional Programming
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module06`. Domain: transaction statements, risk reports, FX conversion batches.
 
 ## Overview
 Streams are how most reporting, reconciliation, risk and statement code is written in modern Java. They are also a
 common source of subtle money bugs: `double` sums, `toMap` collisions, side effects that silently do not run,
 and parallel streams sharing mutable state. This module builds the mental model (lazy, vertical, single-use pipelines),
-covers every important collector, and applies them to **multilateral netting for settlement** (`settlement.NettingEngine`)
-and an **AML structuring rule** (`aml.StructuringDetector`).
+covers every important collector, and applies them to **multilateral netting for settlement** (`p06_settlement.NettingEngine`)
+and an **AML structuring rule** (`p07_aml.StructuringDetector`).
 
 ## Learning objectives
 - Predict execution order and laziness of a pipeline, and know which operations are stateful barriers.
@@ -23,9 +25,9 @@ and an **AML structuring rule** (`aml.StructuringDetector`).
 | Feature | Status | Where |
 |---|---|---|
 | Streams, collectors, `Optional` | Java 8+ | everywhere |
-| `Collectors.teeing` | Java 12 | `collectors` |
-| `Stream.toList()` (unmodifiable), `mapMulti` | Java 16 | `aml`, tests |
-| Records as grouping keys | **Java 17** | `aml.StructuringDetector.AccountDay` |
+| `Collectors.teeing` | Java 12 | `p02_collectors` |
+| `Stream.toList()` (unmodifiable), `mapMulti` | Java 16 | `p07_aml`, tests |
+| Records as grouping keys | **Java 17** | `p07_aml.StructuringDetector.AccountDay` |
 | Gatherers (`Stream.gather`) | Java 22+ preview, **not** available in 17/20/21 | mention only |
 
 ## Mental model
@@ -36,14 +38,14 @@ Nothing runs without a terminal operation, and a stream can be consumed once.
 ## Map of the module
 | Package | Contents |
 |---|---|
-| `basics` | `filter/map/flatMap/sorted/reduce/max/anyMatch`, `IntStream`, top-N by grouped volume |
-| `collectors` | `groupingBy` (with downstream + map factory), `partitioningBy`, `toMap` with/without merge, `joining`, `teeing`, nested grouping, custom `summingBigDecimal` collector |
-| `lazy` | execution trace proving laziness, infinite `Stream.iterate` + `limit`, `sorted` barrier, single-use |
-| `parallel` | associativity requirement, shared-state bug, `collect` vs `forEach`, dedicated `ForkJoinPool` |
-| `pitfalls` | `double` for money, `toMap` NPE on null values, `Optional.get`, side effects elided by `count()` |
-| `exercise1` | `RiskReport` per account with flagging |
-| `exercise2` | `AccountSummary` monthly statement |
-| `exercise3` | `FxConversionResult` batch conversion with partial failure |
+| `p01_basics` | `filter/map/flatMap/sorted/reduce/max/anyMatch`, `IntStream`, top-N by grouped volume |
+| `p02_collectors` | `groupingBy` (with downstream + map factory), `partitioningBy`, `toMap` with/without merge, `joining`, `teeing`, nested grouping, custom `summingBigDecimal` collector |
+| `p03_lazy` | execution trace proving laziness, infinite `Stream.iterate` + `limit`, `sorted` barrier, single-use |
+| `p05_parallel` | associativity requirement, shared-state bug, `collect` vs `forEach`, dedicated `ForkJoinPool` |
+| `p04_pitfalls` | `double` for money, `toMap` NPE on null values, `Optional.get`, side effects elided by `count()` |
+| `p08_exercise1` | `RiskReport` per account with flagging |
+| `p09_exercise2` | `AccountSummary` monthly statement |
+| `p10_exercise3` | `FxConversionResult` batch conversion with partial failure |
 
 ## BAD vs GOOD
 ```java
@@ -118,7 +120,7 @@ anything in a latency-sensitive request path shared with other code using the co
 
 ## Production deep dive
 
-### Example 1: `settlement.NettingEngine` (multilateral netting)
+### Example 1: `p06_settlement.NettingEngine` (multilateral netting)
 ```mermaid
 flowchart LR
     G[10,000 gross payments] -->|flatMap: payer -amt, payee +amt| L[signed legs]
@@ -136,7 +138,7 @@ replaying the instructions reproduces exactly the net positions.
 **Failure scenarios.** An unbalanced input (corrupt or partial file) throws instead of producing instructions. Settlement
 must stop, not "settle what we can". Netting is only legally valid under a netting agreement; this is the arithmetic, not the legal construct.
 
-### Example 2: `aml.StructuringDetector`
+### Example 2: `p07_aml.StructuringDetector`
 **Why it matters.** Splitting cash deposits to stay under a reporting threshold is itself a reportable offence in most
 jurisdictions. Detection rules like this feed case management for human analysts.
 **Techniques.** A record `AccountDay` as a composite grouping key (no `accountId + "|" + date` strings), filtering *before*
@@ -174,9 +176,9 @@ the customer, log them minimally, and restrict access by role.
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module06.practice`.
+`module06.p11_practice`.
 
-### Exercise 1 - Monthly cash-flow report (`practice.Exercise1MonthlyCashflow`)
+### Exercise 1 - Monthly cash-flow report (`p11_practice.Exercise1MonthlyCashflow`)
 **Scenario.** A budgeting screen shows, per month, money in, money out and net, and nudges the customer for months where they spent
 more than they earned.
 **Requirements.**
@@ -188,7 +190,7 @@ more than they earned.
 **Acceptance tests.** `PracticeTest#exercise1_inflowOutflowNetPerMonthInOrder`, `#exercise1_monthWithOnlyOutflowHasZeroInflow`.
 **Stretch.** Add a rolling 3-month average net with a loop (and explain why a loop is clearer there).
 
-### Exercise 2 - Duplicate payment detector (`practice.Exercise2DuplicatePaymentDetector`)
+### Exercise 2 - Duplicate payment detector (`p11_practice.Exercise2DuplicatePaymentDetector`)
 **Scenario.** Customers double-tap "pay", or clients retry without an idempotency key. Operations wants a daily report of likely
 duplicates to refund proactively.
 **Requirements.**

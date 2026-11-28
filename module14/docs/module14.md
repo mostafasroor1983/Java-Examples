@@ -1,5 +1,7 @@
 # Module 14 - JVM Internals and Performance
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module14`. Domain: fee tables, PAN masking, balance stores, request counters.
 Tests assert **correctness** of each fast/slow pair; timings are collected but not asserted, because CI hardware varies.
 For real numbers use JMH.
@@ -26,7 +28,7 @@ whose **correctness** is tested (timings are never asserted). It adds **minor-un
 | G1 default GC, JFR built in (free since 11) | Java 9 / 11+ | tooling sections |
 | ZGC production-ready; Shenandoah in OpenJDK builds | Java 15+ | GC table |
 | Generational ZGC (`-XX:+UseZGC -XX:+ZGenerational`) | **Java 21** | GC table |
-| `getCurrentThreadAllocatedBytes()` | Java 14+ (HotSpot) | `allocation.AllocationProbe` |
+| `getCurrentThreadAllocatedBytes()` | Java 14+ (HotSpot) | `p05_allocation.AllocationProbe` |
 | Records, pattern matching for `instanceof` | **Java 17** | new examples; module compiled with `--release 21` |
 
 ## Class loading (`classloading`)
@@ -117,7 +119,7 @@ Also: shrink critical sections (compute outside, publish inside) and never do I/
 
 ## Production deep dive
 
-### Example 1: `money.MinorUnitFees`, `long` cents vs `BigDecimal`
+### Example 1: `p08_money.MinorUnitFees`, `long` cents vs `BigDecimal`
 | | `BigDecimal` | `long` minor units + basis points |
 |---|---|---|
 | Correctness by default | high: arbitrary precision, explicit rounding | **your job**: overflow, rounding, scale |
@@ -132,7 +134,7 @@ by `BigDecimal` allocation. Minor units are a legitimate optimisation, *if* they
 identical results to the `BigDecimal` reference, including HALF_EVEN ties (`14.5 -> 14`, `43.5 -> 44`) and negative amounts.
 Overflow throws instead of wrapping into a negative fee.
 
-### Example 2: `benchmark.MiniBenchmark`, why JMH exists
+### Example 2: `p01_benchmark.MiniBenchmark`, why JMH exists
 ```mermaid
 flowchart LR
     W[warm-up iterations: interpreter, C1, C2 compile] --> M[measured iterations]
@@ -144,7 +146,7 @@ flowchart LR
 latency SLA. JMH additionally forks JVMs, prevents constant folding, isolates GC noise and reports confidence intervals.
 Use `-prof gc` in JMH to see allocation per operation.
 
-### Example 3: `allocation.AllocationProbe`
+### Example 3: `p05_allocation.AllocationProbe`
 Measures bytes allocated by the current thread. The test shows 100,000 retained `BigDecimal`s allocate megabytes while
 filling a pre-allocated `long[]` allocates almost nothing. Retained objects are used on purpose, because escape analysis may remove
 allocations of objects that do not escape (one reason naive allocation benchmarks lie).
@@ -183,9 +185,9 @@ In production, use JFR allocation sampling or async-profiler `-e alloc` instead 
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module14.practice`.
+`module14.p11_practice`.
 
-### Exercise 1 - Columnar transaction store (`practice.Exercise1ColumnarTransactionStore`)
+### Exercise 1 - Columnar transaction store (`p11_practice.Exercise1ColumnarTransactionStore`)
 **Scenario.** A risk job loads tens of millions of transactions into memory for range queries. As objects they cost over
 100 bytes each and stress the GC.
 **Requirements.**
@@ -197,7 +199,7 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 **Acceptance tests.** `PracticeTest#exercise1_rangeAndMerchantSums`, `#exercise1_allocatesFarLessThanObjects`.
 **Stretch.** Add a merchant index (`int[]` of row positions per merchant) and benchmark with JMH.
 
-### Exercise 2 - Lazy log messages (`practice.Exercise2LazyLogger`)
+### Exercise 2 - Lazy log messages (`p11_practice.Exercise2LazyLogger`)
 **Scenario.** The authorisation hot path logs at DEBUG with string concatenation. DEBUG is off in production, but the strings
 (and `toString()` calls) are still built millions of times a day.
 **Requirements.**

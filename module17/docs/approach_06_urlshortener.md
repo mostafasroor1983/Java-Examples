@@ -1,4 +1,4 @@
-# Approach 06 - URL Shortener (`com.revolut.buildit.urlshortener`)
+# Approach 06 - URL Shortener (`com.revolut.buildit.p08_urlshortener`)
 
 Requirements: shorten (idempotent per URL), resolve with click counting, custom aliases, expiry, input validation.
 

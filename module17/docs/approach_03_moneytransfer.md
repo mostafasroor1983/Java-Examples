@@ -1,4 +1,4 @@
-# Approach 03 - Money Transfer (`com.revolut.buildit.moneytransfer`)
+# Approach 03 - Money Transfer (`com.revolut.buildit.p02_moneytransfer`)
 
 Requirements: open accounts, transfer with typed outcomes, idempotency by transfer id, per-account history, daily outbound limit, money conserved, no deadlock.
 

@@ -1,4 +1,4 @@
-# 04 - Kata: Payment processing (`com.revolut.interview.payment`)
+# 04 - Kata: Payment processing (`com.revolut.interview.p03_payment`)
 
 Prompt: "Design a service that creates, authorises, captures and refunds card payments with fraud checks."
 

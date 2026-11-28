@@ -31,6 +31,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.11.0</version>
         <configuration>
           <!-- Deliberately overrides the 17 properties: record patterns and switch patterns are final in 21. -->
           <source>21</source>

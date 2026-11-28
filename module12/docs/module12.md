@@ -1,5 +1,7 @@
 # Module 12 - CompletableFuture and Async Programming
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module12`. Domain: FX price aggregation, card order fulfilment, async payment workflow.
 
 ## Overview
@@ -7,7 +9,7 @@ A payment request typically fans out to several services (balance, fraud, limits
 `CompletableFuture` composes these calls without blocking threads, but it also makes failure handling, timeouts,
 cancellation and back-pressure *your* responsibility. This module covers composition, error handling, timeouts, executors
 and three realistic workflows. It adds two resilience building blocks: **non-blocking retry with exponential backoff, full
-jitter and deadline** (`retry.AsyncRetry`) and an **async bulkhead** that bounds in-flight calls (`bulkhead.AsyncBulkhead`).
+jitter and deadline** (`p05_retry.AsyncRetry`) and an **async bulkhead** that bounds in-flight calls (`p06_bulkhead.AsyncBulkhead`).
 
 ## Learning objectives
 - Compose async calls (`thenCompose`, `thenCombine`, `allOf`, `anyOf`) and handle errors on every path.
@@ -23,9 +25,9 @@ jitter and deadline** (`retry.AsyncRetry`) and an **async bulkhead** that bounds
 | Feature | Status | Where |
 |---|---|---|
 | `CompletableFuture` core API | Java 8 | everywhere |
-| `orTimeout`, `completeOnTimeout`, `delayedExecutor`, `failedFuture` | Java 9 | `timeouts`, `retry`, `bulkhead` |
-| `exceptionallyCompose` | Java 12 | `errors` |
-| Records, pattern matching for `instanceof` | **Java 17** | `retry`, workflows |
+| `orTimeout`, `completeOnTimeout`, `delayedExecutor`, `failedFuture` | Java 9 | `p04_timeouts`, `p05_retry`, `p06_bulkhead` |
+| `exceptionallyCompose` | Java 12 | `p03_errors` |
+| Records, pattern matching for `instanceof` | **Java 17** | `p05_retry`, workflows |
 | `resultNow()`, `exceptionNow()`, `state()` on `Future` | **Java 19+** (final in 19) | not used; would simplify tests |
 | Structured concurrency as an alternative to fan-out futures | 19/20 incubator, 21 preview | module13 |
 
@@ -126,7 +128,7 @@ venue.orTimeout(...).thenApply(Quote::new).exceptionally(ex -> null)   then filt
 
 ## Production deep dive
 
-### Example 1: `retry.AsyncRetry`
+### Example 1: `p05_retry.AsyncRetry`
 ```mermaid
 sequenceDiagram
     participant C as Caller
@@ -152,7 +154,7 @@ beyond this class.
 **Caveat.** `orTimeout` completes the *returned* future; the in-flight HTTP call keeps running unless its client supports
 cancellation. A timed-out payment is an **ambiguous outcome** (module08 `AmbiguousOutcomeHandler`), not a failure.
 
-### Example 2: `bulkhead.AsyncBulkhead`
+### Example 2: `p06_bulkhead.AsyncBulkhead`
 **Why it matters.** Without a cap, async code converts a slow dependency into unbounded in-flight requests, connection pool
 exhaustion, memory growth and cascading timeouts across *all* dependencies.
 **Expected behaviour (tested).** At most N in flight; extra calls fail fast with `BulkheadFullException`; permits are released
@@ -191,9 +193,9 @@ bursts at the cost of latency. Pair the bulkhead with a circuit breaker (module0
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module12.practice`.
+`module12.p10_practice`.
 
-### Exercise 1 - Best FX quote aggregator (`practice.Exercise1QuoteAggregator`)
+### Exercise 1 - Best FX quote aggregator (`p10_practice.Exercise1QuoteAggregator`)
 **Scenario.** Ask several liquidity providers for a rate in parallel and give the customer the best one within a latency budget.
 A slow or broken provider must not ruin the quote.
 **Requirements.**
@@ -205,7 +207,7 @@ A slow or broken provider must not ruin the quote.
 **Acceptance tests.** `PracticeTest#exercise1_bestOfRespondersIgnoringSlowAndFailing`, `#exercise1_noResponderFailsClearly`.
 **Stretch.** Return as soon as *k* providers answered instead of waiting for the slowest within the timeout.
 
-### Exercise 2 - Hedged request (`practice.Exercise2HedgedRequest`)
+### Exercise 2 - Hedged request (`p10_practice.Exercise2HedgedRequest`)
 **Scenario.** Balance lookups have a long tail (p99 >> p50). Hedging, which means asking a replica when the primary is slow, cuts
 the tail at the cost of a few extra calls.
 **Requirements.**

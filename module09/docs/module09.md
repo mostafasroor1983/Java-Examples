@@ -1,13 +1,15 @@
 # Module 09 - Concurrency Fundamentals
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module09`. Domain: settlement workers, balance counters, account transfers, provider call limits.
 
 ## Overview
 Every payment platform is concurrent: HTTP request threads, settlement workers, schedulers, consumers. This module
 builds the fundamentals: thread lifecycle and interruption, `synchronized`/`volatile`/atomics, executors and graceful
 shutdown, coordination primitives, and producer-consumer. It then adds two failure modes that cause real incidents:
-**periodic jobs that die silently** (`scheduling.ResilientScheduler`) and **request context lost or leaked across thread
-pools** (`context.*`).
+**periodic jobs that die silently** (`p06_scheduling.ResilientScheduler`) and **request context lost or leaked across thread
+pools** (`p07_context.*`).
 
 ## Learning objectives
 - Explain the guarantees of `synchronized` (atomicity + visibility), `volatile` (visibility + ordering) and atomics.
@@ -23,20 +25,20 @@ pools** (`context.*`).
 | Feature | Status | Where |
 |---|---|---|
 | `java.util.concurrent` executors, latches, atomics, `LongAdder` | Java 5/8 | everywhere |
-| Records | **Java 17** | `scheduling.ResilientScheduler.JobStats` |
+| Records | **Java 17** | `p06_scheduling.ResilientScheduler.JobStats` |
 | `ExecutorService` implements `AutoCloseable` (`close()` waits) | **Java 19+** | not used: module compiles with `--release 17` |
 | Virtual threads, `ScopedValue` | Java 21 final / 21 preview (19/20 preview/incubator) | module13 |
 
 ## Map
 | Package | What it proves |
 |---|---|
-| `threads.ThreadBasics` | start/join, naming, cooperative interruption, `InterruptedException` clears the flag, uncaught handlers, daemon threads |
-| `sync.Counters` | `count++` loses updates; `volatile` does not fix it; `synchronized`, `AtomicLong`, `LongAdder` are exact under 8 threads x 50k |
-| `sync.VolatileFlag` | the legitimate use of `volatile`: a stop flag |
-| `sync.Account` | private lock object, lock ordering for deadlock-free transfers, money conserved under 8 threads |
-| `executors.ExecutorDemos` | `invokeAll` order, exceptions via `Future.get`, timeout + `cancel(true)`, graceful shutdown |
-| `coordination.Coordination` | `CountDownLatch` start/done gates, `CyclicBarrier` phases with barrier action, `Semaphore` bounded concurrency |
-| `producerconsumer.*` | `wait/notifyAll` bounded buffer done right, the broken `if`/`notify` version, poison-pill pipeline with exact totals |
+| `p01_threads.ThreadBasics` | start/join, naming, cooperative interruption, `InterruptedException` clears the flag, uncaught handlers, daemon threads |
+| `p02_sync.Counters` | `count++` loses updates; `volatile` does not fix it; `synchronized`, `AtomicLong`, `LongAdder` are exact under 8 threads x 50k |
+| `p02_sync.VolatileFlag` | the legitimate use of `volatile`: a stop flag |
+| `p02_sync.Account` | private lock object, lock ordering for deadlock-free transfers, money conserved under 8 threads |
+| `p05_executors.ExecutorDemos` | `invokeAll` order, exceptions via `Future.get`, timeout + `cancel(true)`, graceful shutdown |
+| `p04_coordination.Coordination` | `CountDownLatch` start/done gates, `CyclicBarrier` phases with barrier action, `Semaphore` bounded concurrency |
+| `p03_producerconsumer.*` | `wait/notifyAll` bounded buffer done right, the broken `if`/`notify` version, poison-pill pipeline with exact totals |
 
 ## BAD vs GOOD
 ```java
@@ -117,7 +119,7 @@ blocking methods throw `InterruptedException` and clear it; CPU loops must poll 
 
 ## Production deep dive
 
-### Example 1: `scheduling.ResilientScheduler`, the silent-death trap
+### Example 1: `p06_scheduling.ResilientScheduler`, the silent-death trap
 ```mermaid
 sequenceDiagram
     participant S as ScheduledExecutorService
@@ -138,7 +140,7 @@ Prefer **fixed delay** for jobs calling external systems; fixed rate "catches up
 **Distributed caveat.** With three service instances the job runs three times. Singleton jobs (end-of-day interest) need
 a DB lease/lock (e.g. ShedLock-style row), and the job itself must be idempotent per business date.
 
-### Example 2: `context.CorrelationContext` + `ContextPropagatingExecutor`
+### Example 2: `p07_context.CorrelationContext` + `ContextPropagatingExecutor`
 | Bug | Cause | Consequence |
 |---|---|---|
 | Lost context | `ThreadLocal` is per thread; pool threads start empty | half the payment flow's logs have no trace id |
@@ -186,9 +188,9 @@ OpenTelemetry context wrappers in production.
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module09.practice`.
+`module09.p08_practice`.
 
-### Exercise 1 - Concurrency-limited PSP client (`practice.Exercise1ConcurrencyLimitedClient`)
+### Exercise 1 - Concurrency-limited PSP client (`p08_practice.Exercise1ConcurrencyLimitedClient`)
 **Scenario.** The payment provider's contract allows at most N concurrent connections. Exceeding it gets your merchant account throttled.
 **Requirements.**
 1. At most N calls in flight at any time (measured as the peak).
@@ -198,7 +200,7 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 **Acceptance tests.** `PracticeTest#exercise1_neverMoreThanNInFlight`, `#exercise1_rejectsWhenBusyAndReleasesOnFailure`.
 **Stretch.** Different limits for authorisations and refunds sharing one global cap.
 
-### Exercise 2 - End-of-day settlement barrier (`practice.Exercise2EndOfDaySettlement`)
+### Exercise 2 - End-of-day settlement barrier (`p08_practice.Exercise2EndOfDaySettlement`)
 **Scenario.** Each region computes its daily subtotal in parallel. The grand total may be published only when every region has
 finished, and a single failing region must abort the whole settlement.
 **Requirements.**

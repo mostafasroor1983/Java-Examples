@@ -4,6 +4,9 @@ A timed, self-testing review of the whole repository (modules 01-18 + `explanati
 interview in fintech. Every block has: **key facts**, **code to recognise**, **traps**, a **self-quiz** (answers hidden,
 so try first), and **where to look** in the repo if something feels shaky.
 
+> Long-term study path (not the 5-hour plan): [STUDY_ROADMAP.md](STUDY_ROADMAP.md). Packages in every module are
+> numbered in dependency order (`pNN_<topic>`), so "where to look" references below point at numbered packages.
+
 > Rules for the 5 hours: read actively (say answers out loud), type the live-coding templates from memory, do not open new
 > topics in the last 30 minutes, take the breaks. If a block takes longer, cut its "if time" items, never the breaks.
 
@@ -476,7 +479,7 @@ No warm-up (measures interpreter/JIT), result may be dead-code eliminated, escap
 
 Give yourself about 8 minutes per template. Compare with the reference file afterwards.
 
-### T1. Thread-safe account (module16 `bank.Account`)
+### T1. Thread-safe account (module16 `p01_bank.Account`)
 ```java
 public final class Account {
     private final Object lock = new Object();

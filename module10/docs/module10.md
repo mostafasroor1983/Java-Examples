@@ -1,5 +1,7 @@
 # Module 10 - Java Memory Model, volatile and Atomics
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module10`. Domain: FX rate publication, balances, request stats.
 
 ## Overview
@@ -7,8 +9,8 @@ The Java Memory Model (JMM) decides what one thread is *guaranteed* to see of an
 production bugs (a balance that is briefly wrong, a config that never refreshes, a half-built object) are JMM violations
 that pass every unit test. This module covers happens-before, `volatile`, `final`-field semantics, safe publication,
 double-checked locking, CAS and ABA, and atomics. It then adds two production patterns: **publishing a consistent multi-field
-snapshot** (`snapshot.QuoteBook`, versus the broken `TornQuote`) and a **lock-free credit-limit reserver** with `VarHandle`
-(`lockfree.CreditLimitReserver`).
+snapshot** (`p06_snapshot.QuoteBook`, versus the broken `TornQuote`) and a **lock-free credit-limit reserver** with `VarHandle`
+(`p07_lockfree.CreditLimitReserver`).
 
 ## Learning objectives
 - List the happens-before rules and use them to prove (not hope) that code is correct.
@@ -24,8 +26,8 @@ snapshot** (`snapshot.QuoteBook`, versus the broken `TornQuote`) and a **lock-fr
 | Feature | Status | Where |
 |---|---|---|
 | JSR-133 memory model, `volatile`, `final` semantics | Java 5+ | everywhere |
-| `VarHandle` access modes (`getAcquire`, `setRelease`, `compareAndSet`), `Thread.onSpinWait` | Java 9+ | `lockfree.CreditLimitReserver` |
-| Records (final fields: safe publication for free) | **Java 17** | `snapshot.QuoteBook` |
+| `VarHandle` access modes (`getAcquire`, `setRelease`, `compareAndSet`), `Thread.onSpinWait` | Java 9+ | `p07_lockfree.CreditLimitReserver` |
+| Records (final fields: safe publication for free) | **Java 17** | `p06_snapshot.QuoteBook` |
 | `Thread.ofPlatform()` | **Java 21** final (preview in 19/20) | tests; module compiled with `--release 21` |
 
 ## The JMM in five sentences
@@ -122,7 +124,7 @@ Escape analysis lets the JIT scalar-replace objects that never escape a method, 
 
 ## Production deep dive
 
-### Example 1: `snapshot.TornQuote` (BAD) vs `snapshot.QuoteBook` (GOOD)
+### Example 1: `p06_snapshot.TornQuote` (BAD) vs `p06_snapshot.QuoteBook` (GOOD)
 ```mermaid
 sequenceDiagram
     participant W as Writer
@@ -146,7 +148,7 @@ deeply immutable. The concurrency test publishes 20,000 versions while 4 readers
 and wrong for millions of entries updated constantly (use CHM per key, and accept that there is no cross-key consistency).
 **Gotcha.** The `updateAndGet` function may run more than once under contention, so it must be side-effect free.
 
-### Example 2: `lockfree.CreditLimitReserver`
+### Example 2: `p07_lockfree.CreditLimitReserver`
 **Why it matters.** Card authorisation is a latency-critical hot path: thousands of authorisations per second against
 shared limits (corporate card programmes, merchant exposure limits). A lock would serialise them; a CAS loop lets
 uncontended updates proceed without blocking.
@@ -156,7 +158,7 @@ long overflow is detected, and releasing more than is reserved throws (corrupt b
 **Why `long` minor units and not `BigDecimal`?** CAS needs a single machine word, and cents in a `long` cover ±92 quadrillion.
 Convert at the boundary with explicit currency scale (module02/05).
 **ABA?** Not an issue here: the value is a counter, and any interleaving that returns to the same number is a legitimately
-equal state. ABA matters for CAS on *references* to reused nodes (see `cas.AbaProblem`).
+equal state. ABA matters for CAS on *references* to reused nodes (see `p05_cas.AbaProblem`).
 
 ## Choosing a publication / update mechanism
 | Need | Mechanism | Cost |
@@ -190,9 +192,9 @@ place: a partition owner per card (single writer), or a database conditional upd
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module10.practice`.
+`module10.p08_practice`.
 
-### Exercise 1 - Versioned risk configuration (`practice.Exercise1VersionedConfig`)
+### Exercise 1 - Versioned risk configuration (`p08_practice.Exercise1VersionedConfig`)
 **Scenario.** Two risk officers edit card limits at the same time. Last-writer-wins would silently discard one officer's change.
 **Requirements.**
 1. Readers get one immutable, consistent `Snapshot(version, limits)` via a single volatile read.
@@ -203,7 +205,7 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 **Acceptance tests.** `PracticeTest#exercise1_staleWriterIsRejected`, `#exercise1_concurrentWritersExactlyOneWinsPerVersion`.
 **Stretch.** Keep the last N snapshots for audit ("who changed what, when") without breaking lock-freedom.
 
-### Exercise 2 - Striped counter (`practice.Exercise2StripedCounter`)
+### Exercise 2 - Striped counter (`p08_practice.Exercise2StripedCounter`)
 **Scenario.** A request counter incremented by every thread becomes a CAS hot spot. Build a mini `LongAdder` to understand how
 striping and padding work.
 **Requirements.**

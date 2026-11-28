@@ -1,5 +1,7 @@
 # Module 13 - Java 21 Modern Concurrency
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module13`. Domain: payment pre-checks, FX venue racing, request context propagation.
 Compiled and run with `--enable-preview` because `StructuredTaskScope` and `ScopedValue` are preview APIs in JDK 21.
 
@@ -8,7 +10,7 @@ Virtual threads change the economics of blocking I/O. A payment service can agai
 sequential code ("call balance, call fraud, call PSP") while handling tens of thousands of concurrent requests. They do
 **not** make CPU work faster, do not make downstream systems bigger, and in JDK 21 have pitfalls (pinning). This module covers
 virtual threads, structured concurrency, `ScopedValue` and pinning. It adds **admission control for virtual-thread fan-out**
-(`throttling.BoundedVirtualFanOut`), the pattern that keeps 10,000 virtual threads from flattening a 20-connection database pool.
+(`p03_throttling.BoundedVirtualFanOut`), the pattern that keeps 10,000 virtual threads from flattening a 20-connection database pool.
 
 ## Learning objectives
 - Explain mounting/unmounting, carrier threads, and why virtual threads must not be pooled.
@@ -27,11 +29,11 @@ virtual threads, structured concurrency, `ScopedValue` and pinning. It adds **ad
 | Structured concurrency (`StructuredTaskScope`) | incubator (JEP 428) | 2nd incubator (JEP 437) | **preview** (JEP 453) | still evolving; API reshaped in 25 |
 | Scoped values (`ScopedValue`) | not available | incubator (JEP 429) | **preview** (JEP 446) | final in 25 (JEP 506) |
 
-This module compiles with `--release 21 --enable-preview`. `throttling.BoundedVirtualFanOut` uses only final Java 21 APIs.
+This module compiles with `--release 21 --enable-preview`. `p03_throttling.BoundedVirtualFanOut` uses only final Java 21 APIs.
 On Java 20 the same code needs `--enable-preview`; on Java 17 there are no virtual threads (use a bounded platform pool, module11).
 **Do not ship preview APIs to production** without a plan to track their changes.
 
-## Virtual threads (`module13.virtualthreads`)
+## Virtual threads (`module13.p01_virtualthreads`)
 - Created with `Thread.ofVirtual()` or `Executors.newVirtualThreadPerTaskExecutor()`; the executor is `AutoCloseable` and `close()` waits for all tasks.
 - A blocked virtual thread (sleep, socket, `ReentrantLock`, `BlockingQueue`) **unmounts** from its carrier; the carrier runs another virtual thread. 10 000 tasks each sleeping 50 ms finish in well under a second in the test.
 - Carriers are a small `ForkJoinPool` (default parallelism = cores). `distinctCarriersObserved` shows thousands of virtual threads mapped onto a handful of carriers.
@@ -44,7 +46,7 @@ ExecutorService io = Executors.newFixedThreadPool(80);
 try (var vt = Executors.newVirtualThreadPerTaskExecutor()) { ids.forEach(id -> vt.submit(() -> lookup(id))); }
 ```
 
-## Structured concurrency (`module13.structured`)
+## Structured concurrency (`module13.p04_structured`)
 `StructuredTaskScope` treats a group of subtasks as one unit with a clear lifetime:
 | Policy | Behaviour | Example |
 |---|---|---|
@@ -65,11 +67,11 @@ try (var scope = new StructuredTaskScope.ShutdownOnFailure()) {
 }
 ```
 
-## ScopedValue (`module13.scopedvalues`)
+## ScopedValue (`module13.p05_scopedvalues`)
 Immutable, bound for the extent of `ScopedValue.callWhere(KEY, value, body)`, automatically visible in subtasks forked inside the scope, unbound afterwards. Nested rebinding shadows only within the nested call.
 ThreadLocal, by contrast, is mutable, must be `remove()`d, and is not inherited by pooled/virtual subtasks without `InheritableThreadLocal` copying.
 
-## Pinning (`module13.pinning`)
+## Pinning (`module13.p02_pinning`)
 A virtual thread blocking inside `synchronized` (or a native frame) **pins** its carrier in JDK 21; with N carriers, N pinned threads stall the whole scheduler. Diagnose with `-Djdk.tracePinnedThreads=full`. Fix with `ReentrantLock`/`Condition`, or keep monitors short and never block inside them. JDK 24 (JEP 491) removes pinning for `synchronized`, but the pattern "do not block while holding a monitor" remains good advice.
 
 ## Key Takeaways
@@ -112,7 +114,7 @@ A virtual thread blocking inside `synchronized` (or a native frame) **pins** its
 
 ## Production deep dive
 
-### Example: `throttling.BoundedVirtualFanOut`, admission control
+### Example: `p03_throttling.BoundedVirtualFanOut`, admission control
 ```mermaid
 flowchart LR
     A[5,000 accounts] --> V[one virtual thread per account]
@@ -170,9 +172,9 @@ input order. With a short acquire timeout, excess work is shed (`ADMISSION_TIMEO
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module13.practice`.
+`module13.p06_practice`.
 
-### Exercise 1 - Dashboard fan-out with one deadline (`practice.Exercise1DeadlineFanOut`) - final Java 21 APIs
+### Exercise 1 - Dashboard fan-out with one deadline (`p06_practice.Exercise1DeadlineFanOut`) - final Java 21 APIs
 **Scenario.** The home screen loads data for every account in parallel and must answer within 300 ms, showing what arrived and
 marking the rest as unavailable.
 **Requirements.**
@@ -182,9 +184,9 @@ marking the rest as unavailable.
 4. No threads left running after return; 5,000 accounts x 50 ms finish well under 5 s.
 **Hints.** `future.get(remaining, NANOSECONDS)`, `cancel(true)`, then `shutdownNow()` + `close()` in `finally`.
 **Acceptance tests.** `PracticeTest#exercise1_okTimedOutAndFailedPerAccount`, `#exercise1_thousandsOfAccountsWithinOneDeadline`.
-**Stretch.** Add a `Semaphore` so at most 50 lookups hit the ledger database at once (see `throttling.BoundedVirtualFanOut`).
+**Stretch.** Add a `Semaphore` so at most 50 lookups hit the ledger database at once (see `p03_throttling.BoundedVirtualFanOut`).
 
-### Exercise 2 - Sanctions-screening quorum (`practice.Exercise2SanctionsQuorum`) - Java 21 **preview**
+### Exercise 2 - Sanctions-screening quorum (`p06_practice.Exercise2SanctionsQuorum`) - Java 21 **preview**
 **Scenario.** Payees are screened by three providers. Any hit blocks the payment immediately; two clears approve it; anything less
 goes to a human. The request id must appear in every provider call's audit log.
 **Requirements.**

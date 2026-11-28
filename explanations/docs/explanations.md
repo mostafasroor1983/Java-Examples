@@ -1,6 +1,8 @@
 # Explanations - Sealed Types and Pattern Matching
 
-Package root: `explanations.sealed`. A single focused example: `PaymentOutcome` sealed into `Success`, `Failure`, `Pending`,
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
+Package root: `explanations.p01_sealed`. A single focused example: `PaymentOutcome` sealed into `Success`, `Failure`, `Pending`,
 and `PatternMatchingDemo` showing every pattern-matching form Java 21 offers over it.
 
 ## Overview
@@ -129,9 +131,9 @@ The compiler rejects an unguarded case that dominates later ones, which is anoth
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare. These two live in
-`explanations.sealed` (not a `practice` package like the other modules) because the outcome records are package-private.
+`explanations.p01_sealed` (not a `practice` package like the other modules) because the outcome records are package-private.
 
-### Exercise 1 - Refund outcomes to ledger postings (`sealed.Exercise1RefundOutcomes`)
+### Exercise 1 - Refund outcomes to ledger postings (`p01_sealed.Exercise1RefundOutcomes`)
 **Scenario.** Every refund request ends as a full refund, a partial refund or a rejection, and the ledger needs balanced postings for each.
 **Requirements.**
 1. Sealed `RefundOutcome` with `FullRefund`, `PartialRefund`, `RefundRejected` records.
@@ -141,7 +143,7 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 **Acceptance tests.** `PracticeTest#exercise1_balancedPostingsPerOutcome`, `#exercise1_partialRefundBounds`.
 **Stretch.** Add `RefundPendingReview` and watch the compiler point to the switch that needs a new case.
 
-### Exercise 2 - Daily outcome summary (`sealed.Exercise2OutcomeSummary`)
+### Exercise 2 - Daily outcome summary (`p01_sealed.Exercise2OutcomeSummary`)
 **Scenario.** Operations wants one daily figure set: settled count and total, failures per reason, retryable failures, and
 overdue pending checks.
 **Requirements.**

@@ -1,13 +1,15 @@
 # Module 03 - Collections and HashMap Internals
 
+> **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
+
 Package root: `module03`. Domain: transaction lists, settlement queues, fee tiers, FX pairs, account caches, ledgers.
 
 ## Overview
 Choosing the right collection decides whether an end-of-day job finishes in seconds or hours. This module explains
 how `HashMap` actually works (hash spreading, buckets, treeification, resize), when `TreeMap`, `LinkedHashMap`,
 `ArrayDeque` and `PriorityQueue` win, and then applies them to two core banking tasks:
-**statement reconciliation** (`reconciliation.StatementReconciler`) and **point-in-time balances with back-valued postings**
-(`history.BalanceHistory`). All collections here are single-threaded. Module04 covers concurrent ones.
+**statement reconciliation** (`p08_reconciliation.StatementReconciler`) and **point-in-time balances with back-valued postings**
+(`p07_history.BalanceHistory`). All collections here are single-threaded. Module04 covers concurrent ones.
 
 ## Learning objectives
 - Explain `HashMap` lookup, collision handling, treeification and resizing, and pre-size maps correctly.
@@ -21,7 +23,7 @@ how `HashMap` actually works (hash spreading, buckets, treeification, resize), w
 ## Java version notes
 | Feature | Status | Where |
 |---|---|---|
-| Records, `Stream.toList()` | **Java 17** (`toList` since 16) | `reconciliation`, tests |
+| Records, `Stream.toList()` | **Java 17** (`toList` since 16) | `p08_reconciliation`, tests |
 | Collections APIs used | Java 8+ | everywhere; module compiled with `--release 17` |
 | Sequenced collections (`getFirst`, `reversed`) | **Java 21** only, not used here | mention only: would simplify `LinkedHashMap` LRU code |
 
@@ -36,7 +38,40 @@ how `HashMap` actually works (hash spreading, buckets, treeification, resize), w
 | Insertion/access order | `LinkedHashMap` | LRU in 10 lines |
 | Set semantics | `HashSet` / `TreeSet` | wrappers around the maps |
 
-## HashMap internals (`module03.hashmapinternals`)
+### Two everyday use cases per collection (`module03.p05_usecases`)
+Each class is small and handles one real scenario per use case; `CollectionUseCasesTest` has one `@Nested` group per
+collection with a test for each use case.
+
+| Collection | Use case 1 | Use case 2 | Key method(s) |
+|---|---|---|---|
+| `ArrayList` (`ArrayListUseCases`) | page through a statement (page 0, 1, 2 ...) | total of settled transactions, declined ones removed | `subList`, `removeIf` |
+| `ArrayDeque` (`ArrayDequeUseCases`) | FIFO: process payment requests in arrival order, a failure goes to the back once | LIFO: undo the last cart action first | `pollFirst`/`offerLast`, `push`/`poll` |
+| `PriorityQueue` (`PriorityQueueUseCases`) | process urgent payments first, then oldest first | top-K largest transactions with a min-heap of size K | `Comparator...thenComparing`, `poll` |
+| `HashMap` (`HashMapUseCases`) | find an account by id in O(1) | total spend per merchant | `putIfAbsent`, `merge` |
+| `TreeMap` (`TreeMapUseCases`) | fee tier for an amount (bracket lookup) | total of daily amounts between two dates | `floorEntry`, `subMap` |
+| `LinkedHashMap` (`LinkedHashMapUseCases`) | LRU cache of FX rates | basket quantities in first-added order | access order + `removeEldestEntry`, `merge` |
+| `HashSet` (`HashSetUseCases`) | process each event once (ignore redeliveries) | block transfers to blocked countries | `add` returns false, `contains` |
+| `TreeSet` (`TreeSetUseCases`) | distinct currencies in sorted order | next settlement date on or after a day | natural ordering, `ceiling` |
+
+Traps shown in the code: iterating a `PriorityQueue` is **not** in priority order (only `poll` is); `subList` is a
+view of the original list (copy it before returning); `pop` throws on an empty deque while `poll` returns `null`;
+`floorEntry` returns `null` below the first key.
+
+### Two advanced use cases per collection (same classes, use cases 3 and 4)
+These are the classic interview patterns; each one beats the naive approach by a complexity class.
+
+| Collection | Use case 3 (advanced) | Use case 4 (advanced) | Why it is fast / the trick |
+|---|---|---|---|
+| `ArrayList` | first transaction at/after a time: `Collections.binarySearch` + insertion point | merge two time-sorted feeds with two indexes into a pre-sized list | O(log n) lookup (step back over duplicate keys); O(n + m) merge instead of re-sorting |
+| `ArrayDeque` | highest price in every window of K ticks (**monotonic deque** of indexes) | AML fund tracing: accounts reachable within N hops (**BFS** frontier) | each index enters/leaves once, O(n) not O(nK); the visited map stops cycles |
+| `PriorityQueue` | **K-way merge** of K sorted regional feeds | **running median** of payment amounts with two heaps | heap holds one head per feed, O(N log K); max-heap lower half + min-heap upper half, O(log n) per add |
+| `HashMap` | two invoices that exactly match a payment (**complement lookup**, "two-sum") | group postings by (account, currency) with a **record key** + `computeIfAbsent` | O(n) instead of O(n^2) pairs; records give correct equals/hashCode for composite keys |
+| `TreeMap` | **order book**: best bid/ask, market buy walks the cheapest asks | **interval overlap**: reject a maintenance window that overlaps a booked one | reversed comparator for bids, `pollFirstEntry`; only the two neighbours (`floorEntry`/`ceilingEntry`) can overlap |
+| `LinkedHashMap` | idempotency keys that **expire by time**, purged from the head | **first non-repeating** reference in a settlement file | insertion order = time order, so stop at the first live key; count pass + walk in first-seen order |
+| `HashSet` | **reconciliation** via set algebra: matched / missing at bank / missing in ledger | **longest streak** of consecutive active days | `retainAll`/`removeAll` on copies, O(n + m); only count from a day whose previous day is absent, O(n) |
+| `TreeSet` | **near-duplicate** card payments within a time window (out-of-order arrival) | live merchant **leaderboard** with a custom comparator | `lower`/`higher` check the nearest times only (exact same instant handled separately); the comparator must break ties and an element must be removed before its key changes |
+
+## HashMap internals (`module03.p02_hashmapinternals`)
 1. `h = key.hashCode()`
 2. spread: `h ^ (h >>> 16)` so high bits influence the index
 3. `index = (n - 1) & h` with `n` a power of two
@@ -68,7 +103,7 @@ counts.merge(k, 1, Integer::sum);
 2. **EventFrequencyAnalyzer** - three versions of counting (`get/put`, `getOrDefault`, `merge`), deterministic top-N, `TreeMap` and `LinkedHashMap` views.
 3. **AccountCache v1/v2/v3** - unbounded `HashMap`; `LinkedHashMap(accessOrder=true)` + `removeEldestEntry`; hand-rolled `HashMap` + doubly linked list with O(1) operations.
 
-`module03.ledgers.TransactionLedger` combines all three structures and exposes a reconciliation invariant.
+`module03.p06_ledgers.TransactionLedger` combines all three structures and exposes a reconciliation invariant.
 
 ## Key Takeaways
 - Default to `ArrayList` and `ArrayDeque`; `LinkedList` almost never wins.
@@ -109,7 +144,7 @@ counts.merge(k, 1, Integer::sum);
 
 ## Production deep dive
 
-### Example 1: `reconciliation.StatementReconciler`
+### Example 1: `p08_reconciliation.StatementReconciler`
 Every bank reconciles its internal ledger against external statements (correspondent banks, card schemes, payment rails)
 at least daily. Unexplained differences ("breaks") must be investigated, so regulators expect reconciliation evidence.
 
@@ -138,7 +173,7 @@ double booking. Output order follows the ledger (`LinkedHashMap`) so reports are
 **Trade-offs.** A hash join is O(n + m) with O(n) memory. A sort-merge join is O(n log n) with streaming memory, which is
 better when both sides arrive sorted from the database.
 
-### Example 2: `history.BalanceHistory`
+### Example 2: `p07_history.BalanceHistory`
 **Why it matters.** Interest accrual, minimum-balance fee waivers and statements need the balance *as of a value date*,
 not "now". Corrections are often **back-valued**: booked today with last week's value date.
 
@@ -175,9 +210,9 @@ materialised `daily_balance` table updated in the *same* transaction as the post
 
 ## Practice exercises
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
-`module03.practice`.
+`module03.p12_practice`.
 
-### Exercise 1 - Tiered FX fee schedule (`practice.Exercise1TieredFeeSchedule`)
+### Exercise 1 - Tiered FX fee schedule (`p12_practice.Exercise1TieredFeeSchedule`)
 **Scenario.** FX fees depend on the amount band (1.0% below 1,000; 0.5% up to 10,000; 0.25% above) with a minimum fee. The app
 also tells customers "send X more to reach a cheaper tier".
 **Requirements.**
@@ -189,7 +224,7 @@ also tells customers "send X more to reach a cheaper tier".
 **Acceptance tests.** `PracticeTest#exercise1_tierBoundariesAndMinimumFee`, `#exercise1_invalidSchedules`.
 **Stretch.** Support different schedules per currency pair with an `EnumMap`/`Map<Pair, NavigableMap>`.
 
-### Exercise 2 - Top-K merchants by spend (`practice.Exercise2TopMerchants`)
+### Exercise 2 - Top-K merchants by spend (`p12_practice.Exercise2TopMerchants`)
 **Scenario.** The monthly insights screen shows a customer's top merchants. Some customers have tens of thousands of
 transactions, so sorting everything is wasteful.
 **Requirements.**
