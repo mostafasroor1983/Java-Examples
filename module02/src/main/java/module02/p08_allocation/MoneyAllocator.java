@@ -14,7 +14,7 @@ import java.util.Objects;
  * <p>Naive approach: {@code 100.00 / 3 = 33.33} x 3 = 99.99, so one cent disappears from the ledger (دفتر الأستاذ: السجل المحاسبي للقيود) and
  * reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك) fails. Here the amount is converted to minor units (cents), each share gets
  * {@code total * ratio / sum} truncated toward zero, and the leftover cents go one each to the shares with the largest
- * remainders (ties broken by position, so results are deterministic and reproducible for audit (التدقيق)).
+ * remainders (ties broken by position, so results are deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) and reproducible for audit (التدقيق)).
  *
  * <p>Typical uses: splitting a bill between users, allocating interest across sub-accounts, pro-rata fee sharing.
  *

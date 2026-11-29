@@ -70,7 +70,7 @@ processed.putIfAbsent(requestId, placeholder);
 4. **Why is `Money` a record with normalised scale?** Equality and hashing (التجزئة: تحويل المفتاح إلى رقم) must treat 1.0 and 1.00 as the same; currency safety belongs in the type.
 5. **How does the payment hold work?** Authorise withdraws from the customer (hold); capture credits the merchant (التاجر); refund (استرداد المبلغ للعميل) from AUTHORISED releases the hold without touching the merchant.
 6. **Fixed window vs sliding vs token bucket (خانة في جدول التجزئة)?** O(1)/approximate vs O(N)/exact vs O(1)/bursty-exact; choose by memory, fairness and burst tolerance.
-7. **How do you test concurrency deterministically?** Latches to start together and to await completion with a timeout, exact totals, injected clocks; never sleeps.
+7. **How do you test concurrency deterministically (حتمي: النتيجة والترتيب نفسهما في كل تشغيل)?** Latches to start together and to await completion with a timeout, exact totals, injected clocks; never sleeps.
 8. **Where does the fraud check belong?** Behind an interface, composed as a list, evaluated before funds move; failures produce DECLINED with a reason.
 9. **What would change for a distributed deployment?** Per-account partitioning, DB constraints for idempotency, outbox for events, sagas for cross-shard transfers.
 10. **How do you handle a provider timeout during authorise?** Treat as unknown: do not approve; mark for reconciliation/manual review and query the provider by idempotency reference.

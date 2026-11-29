@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Classic deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر): two transfers lock accounts in opposite order.
- * The demo uses latches to force the interleaving deterministically, then detects the deadlock with ThreadMXBean
+ * The demo uses latches to force the interleaving deterministically (حتمي: النتيجة والترتيب نفسهما في كل تشغيل), then detects the deadlock with ThreadMXBean
  * and interrupts nothing (intrinsic locks (القفل الضمني لكل كائن المستخدم مع synchronized) cannot be interrupted) - the threads are left as daemons.
  *
  * <p><b>APIs to know:</b>

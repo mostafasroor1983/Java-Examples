@@ -51,7 +51,7 @@ Nothing here requires Java 20/21. With Java 21 you could implement P17's workers
 1. **Clarify** the contract: inputs, invariants, failure modes, concurrency expectations, money type.
 2. **Pick the data structure** and say why (and what you rejected).
 3. **Write the happy path**, then the invariants (never negative, exactly once, no deadlock).
-4. **Test**: deterministic clocks, latches, exact totals. No `Thread.sleep` as synchronisation.
+4. **Test**: deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) clocks, latches, exact totals. No `Thread.sleep` as synchronisation.
 5. **Discuss production**: persistence, metrics, back-pressure, what a library (Caffeine, Resilience4j) would give you.
 
 ## BAD vs GOOD patterns that recur

@@ -15,7 +15,7 @@ Every hash-based collection, cache, idempotency (عدم التكرار: إعاد
 - State and test the `equals`/`hashCode` contract (عقد: ما تضمنه الدالة للمستدعي), and explain what breaks in `HashMap`/`HashSet` when it is violated.
 - Build value objects that validate on construction, normalise their state and are safe as map keys.
 - Recognise the three record traps: shallow immutability, array components, and `toString` leaking secrets.
-- Split monetary amounts deterministically so the parts always sum to the whole (needed for reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك)).
+- Split monetary amounts deterministically (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) so the parts always sum to the whole (needed for reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك)).
 
 ## Prerequisites
 - Module01 (`Money`, encapsulation (التغليف: إخفاء الحالة الداخلية خلف الدوال)). Familiarity with `HashMap` buckets (خانة في جدول التجزئة) helps (module03 goes deep).

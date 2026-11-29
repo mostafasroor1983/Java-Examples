@@ -5,7 +5,7 @@ Prompt: "Design a service that creates, authorises, captures and refunds (است
 Model
 - `Payment` record with `PaymentStatus` and `with(next, reason, at)` for transitions.
 - `FraudCheck` functional interface (واجهة بدالة مجردة واحدة تُستخدم مع lambda); checks are composed in a list (OCP).
-- `PaymentService`: `create` is idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) (`computeIfAbsent`), transitions are atomic per payment (`computeIfPresent`), a `Supplier<Instant>` clock makes timestamps deterministic.
+- `PaymentService`: `create` is idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) (`computeIfAbsent`), transitions are atomic per payment (`computeIfPresent`), a `Supplier<Instant>` clock makes timestamps deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل).
 
 State machine
 ```

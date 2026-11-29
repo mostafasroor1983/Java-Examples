@@ -36,7 +36,7 @@ public final class LivelockDemo {
         return completed.get();
     }
 
-    /** GOOD: a deterministic tie-break: the lower id never yields. */
+    /** GOOD: a deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) tie-break: the lower id never yields. */
     public static int tieBreakGood(int maxRounds) throws InterruptedException {
         LedgerPage page = new LedgerPage();
         AtomicInteger completed = new AtomicInteger();

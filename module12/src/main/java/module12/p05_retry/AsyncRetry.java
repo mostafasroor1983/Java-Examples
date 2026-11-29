@@ -41,7 +41,7 @@ public final class AsyncRetry {
     private final Duration cap;
     private final Duration deadline;
     private final Predicate<Throwable> retryable;
-    private final DoubleSupplier random; // injectable for deterministic tests
+    private final DoubleSupplier random; // injectable for deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) tests
     private final Executor executor;
 
     public AsyncRetry(int maxAttempts, Duration base, Duration cap, Duration deadline,

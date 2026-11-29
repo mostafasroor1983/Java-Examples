@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
  * Blocking vs non-blocking queues.
  * - ArrayBlockingQueue: bounded, producers block when full -> natural back-pressure.
  * - ConcurrentLinkedQueue: unbounded, lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً), never blocks -> fast but no back-pressure; can OOM.
- * The pipeline uses a poison pill (رسالة إيقاف خاصة تُنهي المستهلك) to stop consumers deterministically.
+ * The pipeline uses a poison pill (رسالة إيقاف خاصة تُنهي المستهلك) to stop consumers deterministically (حتمي: النتيجة والترتيب نفسهما في كل تشغيل).
  *
  * <p><b>APIs to know:</b>
  * <ul>

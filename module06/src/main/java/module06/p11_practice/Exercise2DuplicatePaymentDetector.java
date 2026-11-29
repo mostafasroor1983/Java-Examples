@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
  * <p>Two payments are suspected duplicates when they have the same account, merchant (التاجر) and amount (compared by value, so
  * 10.0 and 10.00 match) and occur within a time window of each other. Typical cause: a customer double-tapping "pay" or
  * a client retrying (إعادة المحاولة) without an idempotency key (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة). Group by a normalised key, sort each group by time, and compare
- * neighbours. Output is deterministic (sorted by first payment id).
+ * neighbours. Output is deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) (sorted by first payment id).
  *
  * <p><b>APIs to know:</b>
  * <ul>

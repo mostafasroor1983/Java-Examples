@@ -14,7 +14,7 @@ pools** (`p07_context.*`).
 ## Learning objectives
 - Explain the guarantees of `synchronized` (atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) + visibility), `volatile` (visibility + ordering) and atomics.
 - Use executors correctly: `Callable`/`Future`, exceptions, timeouts (مهلة زمنية قصوى), cancellation (الإلغاء), graceful shutdown (إيقاف منظم بعد إنهاء العمل الجاري).
-- Coordinate threads with latches, barriers and semaphores, and write deterministic concurrency tests.
+- Coordinate threads with latches, barriers and semaphores, and write deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) concurrency tests.
 - Run periodic jobs that survive failures and make those failures visible.
 - Propagate (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) (and clean up) per-request context across thread pools (مجموعة خيوط يُعاد استخدامها).
 

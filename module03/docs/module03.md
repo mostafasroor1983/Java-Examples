@@ -100,7 +100,7 @@ counts.merge(k, 1, Integer::sum);
 
 ## Exercises
 1. **FxPairMap** - composite record key `Pair(base, quote)`; direct, inverse (`1/r`) and cross-rate via USD.
-2. **EventFrequencyAnalyzer** - three versions of counting (`get/put`, `getOrDefault`, `merge`), deterministic top-N, `TreeMap` and `LinkedHashMap` views.
+2. **EventFrequencyAnalyzer** - three versions of counting (`get/put`, `getOrDefault`, `merge`), deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) top-N, `TreeMap` and `LinkedHashMap` views.
 3. **AccountCache v1/v2/v3** - unbounded `HashMap`; `LinkedHashMap(accessOrder=true)` + `removeEldestEntry`; hand-rolled `HashMap` + doubly linked list with O(1) operations.
 
 `module03.p06_ledgers.TransactionLedger` combines all three structures and exposes a reconciliation invariant (ثابت يجب أن يبقى صحيحاً دائماً).
@@ -203,7 +203,7 @@ materialised `daily_balance` table updated in the *same* transaction as the post
 - [ ] Maps pre-sized for known volumes; keys are immutable value objects (كائن قيمة: يُعرَّف بقيمته لا بهويته).
 - [ ] Matching compares amounts with `compareTo` and checks currency.
 - [ ] Duplicates and unmatched items on both sides are reported, never dropped.
-- [ ] Report ordering is deterministic.
+- [ ] Report ordering is deterministic (ترتيب التقرير حتمي: تظهر النتائج بالترتيب نفسه في كل تشغيل).
 - [ ] Time-based queries use value date (not booking date (تاريخ التسجيل في الدفاتر، وقد يختلف عن تاريخ القيمة)) where the business rule demands it.
 
 ---

@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Kata 3: "Design a payment processing service". Flow: create (PENDING) -> fraud (الاحتيال) checks -> authorise (hold funds)
  * -> capture (settle to merchant (التاجر)) or refund (استرداد المبلغ للعميل). Idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) create by payment id, explicit state transitions,
- * a clock for deterministic tests, and a tiny in-memory store.
+ * a clock for deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) tests, and a tiny in-memory store.
  *
  * <p><b>APIs to know:</b>
  * <ul>

@@ -8,7 +8,7 @@ import java.util.UUID;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code UUID.randomUUID()}: random 128-bit id ({@code nameUUIDFromBytes}: deterministic from input).</li>
+ *   <li>{@code UUID.randomUUID()}: random 128-bit id ({@code nameUUIDFromBytes}: deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) from input).</li>
  * </ul>
  */
 public record CustomerId(UUID value) {

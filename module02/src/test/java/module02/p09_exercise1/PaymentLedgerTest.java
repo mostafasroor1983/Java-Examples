@@ -44,7 +44,7 @@ class PaymentLedgerTest {
         final int count = 10_000;
         int misses = HashMapStress.countLookupMisses(count, i -> new PaymentRef("Key-" + i, "Value-" + i));
         // Identity hashes are random, so an equal key lands in the right bucket (خانة في جدول التجزئة) with the same hash only by
-        // (very rare) chance. Asserting ">= 99%" instead of "== count" keeps the test deterministic in practice.
+        // (very rare) chance. Asserting ">= 99%" instead of "== count" keeps the test deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) in practice.
         assertTrue(misses >= count * 0.99, "expected nearly all lookups to miss, misses=" + misses);
     }
 

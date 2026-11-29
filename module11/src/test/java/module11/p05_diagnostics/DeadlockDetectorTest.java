@@ -53,7 +53,7 @@ class DeadlockDetectorTest {
                 first.lockInterruptibly();
                 try {
                     ready.countDown();
-                    ready.await(); // guarantee both threads hold their first lock -> deterministic deadlock
+                    ready.await(); // guarantee both threads hold their first lock -> deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) deadlock
                     second.lockInterruptibly();
                     second.unlock();
                 } finally {

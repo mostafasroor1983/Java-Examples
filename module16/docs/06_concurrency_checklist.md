@@ -12,4 +12,4 @@ Before you say "done", walk this list aloud:
 9. **Tests** - N threads, latch to start together, latch/`await` with timeout (مهلة زمنية قصوى) to finish, assert exact totals; no sleeps.
 10. **Say what you would use in production** - `ConcurrentHashMap`, `LongAdder`, Caffeine, Resilience4j, DB constraints, idempotency keys (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة).
 
-Phrases that score: "this is a check-then-act, so I'll use computeIfAbsent"; "I'm ordering locks by account id to prevent deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر)"; "I inject the clock so the test is deterministic"; "money is BigDecimal with explicit scale".
+Phrases that score: "this is a check-then-act, so I'll use computeIfAbsent"; "I'm ordering locks by account id to prevent deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر)"; "I inject the clock so the test is deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل)"; "money is BigDecimal with explicit scale".

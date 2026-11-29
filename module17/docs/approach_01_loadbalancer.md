@@ -18,6 +18,6 @@ Tests: duplicate/capacity/blank, round-robin order, unhealthy skipping, random c
 iteration of `CopyOnWriteArrayList` means a removed backend may still be returned once, so callers must handle connection failure);
 counter overflow (تجاوز السعة الرقمية) (`floorMod` keeps the index non-negative after `Integer.MAX_VALUE`).
 **Fintech angle.** Payment gateways route across PSPs/acquirers for cost and approval rate, not only for load. That is a "strategy"
-too (least-cost routing, failover (التحويل التلقائي إلى نظام احتياطي عند العطل) on decline codes), and it must be deterministic and auditable for disputes.
+too (least-cost routing, failover (التحويل التلقائي إلى نظام احتياطي عند العطل) on decline codes), and it must be deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) and auditable for disputes.
 **Production.** Health comes from active checks plus passive outlier detection (eject after N consecutive 5xx). Real load balancers
 are infrastructure (Envoy, NGINX, cloud LB); in-process balancing is mainly client-side (gRPC).

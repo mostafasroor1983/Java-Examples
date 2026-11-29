@@ -66,7 +66,7 @@ public final class LinkedHashMapUseCases {
 
     /**
      * Use case 3: remembers idempotency keys (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة) for {@code ttlMillis}. A key seen again within the TTL (مدة الصلاحية قبل الحذف التلقائي) is a duplicate.
-     * The clock is injected so tests are deterministic. Not thread-safe.
+     * The clock is injected so tests are deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل). Not thread-safe.
      */
     public static final class ExpiringKeyStore {
         private final Map<String, Long> firstSeenAt = new LinkedHashMap<>(); // insertion order = time order

@@ -44,7 +44,7 @@ public final class PaymentRetryScheduler implements AutoCloseable {
 
         @Override
         public int compareTo(Delayed other) {
-            // must be consistent with getDelay; ties broken by id so ordering is deterministic
+            // must be consistent with getDelay; ties broken by id so ordering is deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل)
             int c = Long.compare(dueAtNanos, ((RetryTask) other).dueAtNanos);
             return c != 0 ? c : paymentId.compareTo(((RetryTask) other).paymentId);
         }

@@ -167,7 +167,7 @@ flowchart LR
 ```
 **Why it matters.** A deadlocked JVM still accepts TCP connections and may still pass a naive liveness probe, while every
 transfer touching those accounts hangs. A watchdog turns a silent outage (انقطاع الخدمة) into an alert and an automatic restart.
-**Test.** Two threads take their first lock, meet at a latch (making the deadlock deterministic), then request the other lock.
+**Test.** Two threads take their first lock, meet at a latch (making the deadlock deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل)), then request the other lock.
 The detector reports both, with owner names. Interrupting `lockInterruptibly()` breaks the cycle. Threads blocked in `synchronized`
 **cannot** be interrupted, which is one more reason to prefer `ReentrantLock` where deadlock recovery matters.
 **Note.** The detector sees *every* deadlock in the JVM (this module's `DeadlockDemo` leaves some behind on purpose), so the test

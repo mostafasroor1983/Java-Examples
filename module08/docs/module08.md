@@ -70,7 +70,7 @@ CLOSED --(N consecutive failures)--> OPEN --(cooldown elapsed)--> HALF_OPEN --su
 ```
 - Fail fast while OPEN: `CircuitOpenException` without calling the provider (16 concurrent callers, 0 executed).
 - Exactly one trial call in HALF_OPEN (CAS on `trialInFlight`).
-- Clock injected as `Supplier<Instant>` so tests are deterministic, no sleeps.
+- Clock injected as `Supplier<Instant>` so tests are deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل), no sleeps.
 - `RetryPolicy` retries only `retryable()` exceptions and attaches earlier attempts as suppressed.
 
 ## API mapping (`PaymentErrorResponse`)

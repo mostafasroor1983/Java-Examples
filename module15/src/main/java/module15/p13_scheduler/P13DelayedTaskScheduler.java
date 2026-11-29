@@ -7,7 +7,7 @@ import java.util.PriorityQueue;
 import java.util.function.LongSupplier;
 
 /**
- * P13 - Deterministic delayed-task scheduler: tasks run in due-time order when `runDue()` is called with a
+ * P13 - Deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) delayed-task scheduler: tasks run in due-time order when `runDue()` is called with a
  * controllable clock (no real threads, no sleeps). Supports cancel and fixed-rate rescheduling.
  * The design mirrors ScheduledThreadPoolExecutor's DelayedWorkQueue.
  *

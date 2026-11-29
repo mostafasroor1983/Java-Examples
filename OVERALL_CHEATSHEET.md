@@ -408,7 +408,7 @@ State machines: one record per state carrying only valid data; pure transition f
 ### Streams
 - Lazy, single-use, elements flow one at a time; `sorted`/`distinct` are barriers; nothing runs without a terminal op.
 - Money: `reduce(BigDecimal.ZERO, BigDecimal::add)` or `reducing(...)`, never `mapToDouble().sum()`.
-- `toMap` throws on duplicate keys (pass a merge function) and NPEs on null values; `groupingBy(k, TreeMap::new, downstream)` for deterministic reports.
+- `toMap` throws on duplicate keys (pass a merge function) and NPEs on null values; `groupingBy(k, TreeMap::new, downstream)` for deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) reports.
 - `count()` may skip `map`/`peek` (side effects not run); no side effects in intermediate ops.
 - Parallel streams: only large, CPU-bound, associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة), measured; they share the common pool; never blocking I/O.
 - `Optional`: return type only; `orElseThrow(() -> new DomainException(...))`, not `get()`; not for fields/parameters.

@@ -14,7 +14,7 @@ and an **AML (مكافحة غسل الأموال) structuring (تجزئة الإ
 ## Learning objectives
 - Predict execution order and laziness of a pipeline, and know which operations are stateful (يحتفظ بحالة بين الاستدعاءات) barriers.
 - Use `groupingBy`/`partitioningBy`/`toMap`/`teeing`/`reducing` with correct downstream (الخدمة التالية التي نستدعيها) collectors and map factories.
-- Aggregate `BigDecimal` exactly and deterministically (ordering matters for audit (التدقيق) reports).
+- Aggregate `BigDecimal` exactly and deterministically (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) (ordering matters for audit (التدقيق) reports).
 - Decide when a parallel stream helps and when it is wrong (shared state, I/O, common pool contention (تنافس الخيوط على المورد نفسه)).
 - Use `Optional` correctly (as a return type, never as a field, parameter or collection element).
 
@@ -107,7 +107,7 @@ anything in a latency-sensitive request path shared with other code using the co
 5. **How do you sum `BigDecimal` with a collector?** There is no `summingBigDecimal`; use `reducing(ZERO, mapper, BigDecimal::add)` or a custom `Collector.of`.
 6. **What does `Collectors.toMap` do on duplicate keys?** Throws `IllegalStateException` unless you provide a merge function.
 7. **`findFirst` vs `findAny`?** `findFirst` respects encounter order (slower in parallel); `findAny` returns any element.
-8. **Why avoid side effects in lambdas?** The runtime may reorder, elide (`count()`), or run them concurrently; results become non-deterministic.
+8. **Why avoid side effects in lambdas?** The runtime may reorder, elide (`count()`), or run them concurrently; results become non-deterministic (غير حتمي: قد تختلف النتيجة أو الترتيب بين التشغيلات).
 9. **`Stream.iterate` vs `Stream.generate`?** `iterate` builds each element from the previous (needs `limit`/`takeWhile`); `generate` uses a supplier.
 10. **When is a `for` loop better?** Index-based logic, early exit with complex state, hot paths where allocation matters, or when the stream version is harder to read.
 

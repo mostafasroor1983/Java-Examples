@@ -18,7 +18,7 @@ import java.util.stream.Stream;
  * 10,000 gross payments between 5 banks collapse to at most 4 settlement transfers per currency.
  *
  * <p>Stream techniques: {@code flatMap} (one payment becomes two signed legs), nested {@code groupingBy} with
- * {@code TreeMap} factories (deterministic ordering for audit (التدقيق)), {@code reducing(ZERO, BigDecimal::add)} for exact sums
+ * {@code TreeMap} factories (deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) ordering for audit (التدقيق)), {@code reducing(ZERO, BigDecimal::add)} for exact sums
  * (never {@code mapToDouble().sum()}), and a zero-sum invariant (ثابت يجب أن يبقى صحيحاً دائماً) check per currency.
  *
  * <p><b>APIs to know:</b>

@@ -283,6 +283,8 @@ GLOSSARY = [
     (r"copy-on-write", "النسخ عند الكتابة", False),
     (r"snapshots?", "لقطة متسقة للحالة في لحظة واحدة", False),
     (r"\bJIT\b", "المترجم الفوري أثناء التشغيل", True),
+    (r"non-deterministic(?:ally)?|nondeterministic(?:ally)?", "غير حتمي: قد تختلف النتيجة أو الترتيب بين التشغيلات", False),
+    (r"deterministic(?:ally)?", "حتمي: النتيجة والترتيب نفسهما في كل تشغيل", False),
     # ---- medium difficulty: engineering ------------------------------------------------------------------------
     (r"thread[- ]safe(?:ty)?", "آمن عند الاستخدام من عدة خيوط معاً", False),
     (r"immutab(?:le|ility)", "غير قابل للتغيير بعد الإنشاء", False),
