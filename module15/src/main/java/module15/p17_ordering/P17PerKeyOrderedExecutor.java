@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * P17 - Per-key ordered execution: events for the SAME account are applied strictly in submission order, events for
  * DIFFERENT accounts run in parallel.
  *
- * <p>Why: "deposit 100, then withdraw 80" applied in reverse order is rejected for insufficient funds. A plain thread pool
+ * <p>Why: "deposit 100, then withdraw 80" applied in reverse order is rejected for insufficient funds. A plain thread pool (مجموعة خيوط يُعاد استخدامها)
  * gives no ordering. A single thread gives ordering but no parallelism. Kafka solves it with partition-by-key (one consumer
  * thread per partition); this class is the in-process equivalent.
  *
@@ -22,9 +22,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code compute(k, (key, old) -> new)}: read-modify-write of one entry (atomic on ConcurrentHashMap); {@code null} removes.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
- *   <li>{@code exceptionally(fn)}: replace a failure with a fallback value.</li>
- *   <li>{@code whenComplete}: side effect on completion; does not change the result.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code exceptionally(fn)}: replace a failure with a fallback (بديل احتياطي عند الفشل) value.</li>
+ *   <li>{@code whenComplete}: side effect (أثر جانبي: تغيير حالة خارج الدالة) on completion; does not change the result.</li>
  *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
  * </ul>
  */

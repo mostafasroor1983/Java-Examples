@@ -4,7 +4,7 @@ import java.util.Objects;
 
 /**
  * GOOD: final class, getClass()-free instanceof is fine because the class cannot be subclassed,
- * equals and hashCode use the same fields, and both are consistent with the business identity (IBAN).
+ * equals and hashCode use the same fields, and both are consistent with the business identity (IBAN (رقم الحساب المصرفي الدولي)).
  *
  * <p><b>APIs to know:</b>
  * <ul>

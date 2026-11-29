@@ -5,27 +5,27 @@
 Package root: `module05`. Domain: typed IDs, repositories, transfer results.
 
 ## Overview
-Generics let the compiler reject whole classes of financial bugs before code ships: passing an account id where a
-wallet id is expected, adding euros to dollars, applying an FX rate in the wrong direction, or forgetting to handle a
-failed transfer. This module covers generic classes and methods, bounds, wildcards (PECS) and erasure, then applies
+Generics (الأنواع العامة) let the compiler reject whole classes of financial bugs before code ships: passing an account id where a
+wallet id is expected, adding euros to dollars, applying an FX rate (سعر صرف العملة) in the wrong direction, or forgetting to handle a
+failed transfer. This module covers generic classes and methods, bounds, wildcards (حرف البدل ? في الأنواع العامة) (PECS (المنتج extends والمستهلك super)) and erasure (محو الأنواع: معاملات النوع تختفي وقت التشغيل), then applies
 them to **phantom-typed currencies** (`p08_currency.Amount<C>`, `p08_currency.FxRate<F, T>`) and a **type-safe event bus**
 (`p09_events.TypedEventBus`).
 
 ## Learning objectives
 - Write generic types and methods with correct bounds and wildcards; explain PECS with a payments example.
-- Explain erasure and its consequences (no `new T[]`, no `instanceof List<String>`, heap pollution, type tokens).
-- Use phantom type parameters to encode domain rules (currency, id kind) at zero runtime cost.
+- Explain erasure and its consequences (no `new T[]`, no `instanceof List<String>`, heap pollution (تلوث الكومة: متغير عام يشير إلى نوع خاطئ), type tokens (تمرير كائن Class لاسترجاع النوع وقت التشغيل)).
+- Use phantom type (نوع شبحي: للتمييز وقت الترجمة فقط) parameters to encode domain rules (currency, id kind) at zero runtime cost.
 - Know where static typing stops (data from DB/JSON) and add runtime checks at that boundary.
 
 ## Prerequisites
-- Module01 and module02 (value objects). Sealed types and records (module07 covers them in depth).
+- Module01 and module02 (value objects (كائن قيمة: يُعرَّف بقيمته لا بهويته)). Sealed types (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) and records (module07 covers them in depth).
 
 ## Java version notes
 | Feature | Status | Where |
 |---|---|---|
 | Generics, wildcards, bounded types | Java 5+ | everywhere |
 | Sealed interfaces, records with type parameters | **Java 17** | `p07_result.Result`, `p08_currency.*` |
-| Record patterns over generic records (`case Ok<T,E>(var v)`) | **Java 21** final (preview in 19/20) | not used: module compiled with `--release 17` |
+| Record patterns (نمط السجل: فحص النوع وتفكيك الحقول معاً) over generic records (`case Ok<T,E>(var v)`) | **Java 21** final (preview in 19/20) | not used: module compiled with `--release 17` |
 
 ## Why generics matter in fintech code
 Type safety is cheap defence: `TypedId<Account>` can never be passed where `TypedId<Wallet>` is expected,
@@ -38,9 +38,9 @@ Type safety is cheap defence: `TypedId<Account>` can never be passed where `Type
 | Generic methods | `p02_methods.CollectionUtils` | `<T> List<T> filter(Collection<? extends T>, Predicate<? super T>)` |
 | Bounds | `p03_bounds.Bounds` | `T extends Summable<T> & Comparable<T>`; `T extends Comparable<? super T>`; recursive `B extends Builder<B>` |
 | Wildcards (PECS) | `p04_wildcards.Wildcards` | `? extends` to read, `? super` to write, `?` for Object-only |
-| Erasure | `p05_erasure.Erasure` | heap pollution, type tokens, `Class<T>` array creation, bridge methods |
+| Erasure | `p05_erasure.Erasure` | heap pollution, type tokens, `Class<T>` array creation, bridge methods (دالة جسر يولدها المترجم بسبب محو الأنواع) |
 | Repository | `p06_repository.*` | `Repository<T extends Entity<ID>, ID>` + `InMemoryRepository` + `PaymentRepository` specialisation |
-| Result | `p07_result.Result<T,E>` | sealed `Ok`/`Err`, `map`/`flatMap`/`mapErr`, exhaustive `switch` |
+| Result | `p07_result.Result<T,E>` | sealed `Ok`/`Err`, `map`/`flatMap`/`mapErr`, exhaustive (شمولية: تغطية كل الحالات الممكنة) `switch` |
 
 ## BAD vs GOOD
 ```java
@@ -66,9 +66,9 @@ Result<Receipt, TransferError> r = svc.transfer(from, to, amount);
 ```
 
 ## Key Takeaways
-- `List<CardTx>` is **not** a `List<Transaction>` (invariance). Arrays are covariant and therefore unsafe.
+- `List<CardTx>` is **not** a `List<Transaction>` (invariance). Arrays are covariant (تغاير: النوع يتبع اتجاه الوراثة) and therefore unsafe.
 - PECS: Producer `extends`, Consumer `super`. Return types rarely need wildcards.
-- `T extends Comparable<? super T>` is the correct bound for sortable things with inheritance.
+- `T extends Comparable<? super T>` is the correct bound for sortable things with inheritance (الوراثة من صنف أب).
 - Erasure means no `new T()`, no `T[]`, no `instanceof T`, and `List<String>.class` does not exist. Use `Class<T>` tokens.
 - A `@SuppressWarnings("unchecked")` must come with a comment proving why the cast is safe.
 - Prefer `Result<T,E>` for expected failures and exceptions for programming errors / infrastructure faults.
@@ -84,22 +84,22 @@ Result<Receipt, TransferError> r = svc.transfer(from, to, amount);
 | `List<? super T>` | write T, read Object |
 | `List<?>` | read Object, write nothing |
 | `Class<T>` | type token |
-| `B extends Builder<B>` | self type / recursive bound |
+| `B extends Builder<B>` | self type / recursive bound (قيد نوعي يشير إلى النوع نفسه) |
 
 ## 10 Interview Q&A
 1. **What is type erasure?** The compiler removes type parameters and inserts casts; at runtime `List<String>` is `List`. Keeps backward compatibility.
 2. **Why can't you create `new T[]`?** Erasure: the runtime does not know T. Use `Array.newInstance(type, n)` with a `Class<T>` token.
 3. **Explain PECS.** `? extends` for producers you read from, `? super` for consumers you write into. `Collections.copy(List<? super T> dest, List<? extends T> src)`.
-4. **Why is `List<Integer>` not a `List<Number>`?** Generics are invariant; otherwise you could add a `Double` to a `List<Integer>` through the `List<Number>` view.
+4. **Why is `List<Integer>` not a `List<Number>`?** Generics are invariant (ثابت يجب أن يبقى صحيحاً دائماً); otherwise you could add a `Double` to a `List<Integer>` through the `List<Number>` view.
 5. **What is heap pollution?** A variable of a parameterised type refers to an object that is not of that type, usually via raw types or unchecked casts; `ClassCastException` appears far from the cause.
 6. **What are bridge methods?** Synthetic methods the compiler generates so erased overrides still override, e.g. `compareTo(Object)` delegating to `compareTo(Money)`.
 7. **When would you use a recursive bound?** Fluent builders (`B extends Builder<B>`) and `Enum<E extends Enum<E>>` so that methods return the concrete subtype.
 8. **Can you overload `f(List<String>)` and `f(List<Integer>)`?** No, both erase to `f(List)`.
 9. **`Result` vs exceptions?** Result for expected, recoverable business outcomes you want callers to handle explicitly; exceptions for bugs and infrastructure failures.
-10. **How does `Class<T>.cast` help a heterogeneous container?** The token both keys the map and provides a runtime-checked cast, so the container is type-safe without unchecked warnings.
+10. **How does `Class<T>.cast` help a heterogeneous container (حاوية تحفظ أنواعاً مختلفة بأمان عبر مفاتيح Class)?** The token both keys the map and provides a runtime-checked cast, so the container is type-safe without unchecked warnings.
 
 ## Exercises for the reader
-1. Add `Result.sequence(List<Result<T,E>>) : Result<List<T>,E>` that short-circuits on the first error.
+1. Add `Result.sequence(List<Result<T,E>>) : Result<List<T>,E>` that short-circuits (إيقاف مبكر عند معرفة النتيجة) on the first error.
 2. Write `Repository.findPage(int offset, int limit, Comparator<? super T>)` and prove ordering with a test.
 3. Make `TypedId` implement `Comparable<TypedId<T>>` and sort a `List<TypedId<Account>>`.
 
@@ -119,10 +119,10 @@ FxRate<EUR, JPY> cross = eurUsd.then(usdJpy);    // middle currency must line up
 **Why it matters.** Currency-mixing bugs are silent: `10 EUR + 10 USD = 20` passes every unit test that uses a single currency.
 A runtime check (module01/02 `Money`) catches them in production; a type parameter catches them in the IDE.
 **Expected behaviour.** Scale is enforced per currency (`JPY` has 0 decimals, so `1.5 JPY` throws). Conversion rounds
-`HALF_EVEN` exactly once, at the end. `inverse()` keeps 10 dp so a round trip drifts by at most one minor unit (tested).
+`HALF_EVEN` exactly once, at the end. `inverse()` keeps 10 dp so a round trip drifts by at most one minor unit (أصغر وحدة للعملة مثل السنت) (tested).
 **Limitation and boundary.** Erasure removes `C` at runtime, so amounts read from DB/JSON are `Amount<?>` and must be narrowed with
 `Amount.as(untyped, EUR.INSTANCE)`, a runtime-checked cast. That is why `unit` is also a real component.
-**Trade-off.** Strong typing is great for code paths with a fixed currency (fee schedules, domestic rails). Multi-currency
+**Trade-off (مفاضلة بين مزايا وعيوب).** Strong typing is great for code paths with a fixed currency (fee schedules, domestic rails). Multi-currency
 wallets, where the currency is data, still need runtime-typed `Money`. Don't force phantom types where the currency is dynamic.
 
 ### Example 2: `p09_events.TypedEventBus`, a type-safe heterogeneous container
@@ -130,12 +130,12 @@ wallets, where the currency is data, still need runtime-typed `Money`. Don't for
 <E extends B> void subscribe(Class<E> type, Consumer<? super E> handler)
 ```
 - `Class<E>` is a **type token**: it survives erasure and ties the key to the handler's type.
-- `Consumer<? super E>` is **PECS** (consumer super): a generic audit handler `Consumer<PaymentEvent>` can subscribe to `PaymentSettled`.
-- Dispatch walks the class hierarchy, so a handler on the root type sees every event (the audit trail).
+- `Consumer<? super E>` is **PECS** (consumer super): a generic audit (التدقيق) handler `Consumer<PaymentEvent>` can subscribe to `PaymentSettled`.
+- Dispatch walks the class hierarchy, so a handler on the root type sees every event (the audit trail (سجل تدقيق لا يُعدَّل)).
 - **Failure isolation:** a throwing notifier does not prevent the audit handler from running. Failures are returned, not swallowed.
 
 **In-memory vs production.** This bus is synchronous and process-local. If the JVM dies after the DB commit but before
-`publish`, the event is lost. Cross-service events go through a transactional outbox to a broker (module15 `P16`),
+`publish`, the event is lost. Cross-service events go through a transactional outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل) to a broker (module15 `P16`),
 and consumers must deduplicate because brokers deliver at least once.
 
 ## Generics decision table
@@ -154,14 +154,14 @@ and consumers must deduplicate because brokers deliver at least once.
 - `@SuppressWarnings("unchecked")` on a whole class instead of the one proven-safe line, with a comment saying why.
 - Returning wildcard types (`List<? extends Payment>`), which forces every caller to deal with capture.
 - Assuming generic type information exists at runtime (`instanceof Amount<EUR>` is illegal).
-- Generic varargs (`List<T>...`) without `@SafeVarargs`, which risks heap pollution.
-- Over-engineering: a five-type-parameter abstraction nobody can read is worse than two concrete classes.
+- Generic varargs (معاملات متغيرة العدد) (`List<T>...`) without `@SafeVarargs`, which risks heap pollution.
+- Over-engineering: a five-type-parameter abstraction (التجريد: إظهار الأساسي وإخفاء التفاصيل) nobody can read is worse than two concrete classes.
 
 ## Production checklist
 - [ ] No raw types; compiler warnings treated as errors in CI (`-Xlint:all -Werror` where practical).
 - [ ] Every unchecked cast is isolated, commented and justified.
 - [ ] Domain distinctions that must never mix (currencies, id kinds) are encoded in types where they are static.
-- [ ] Runtime checks exist at the deserialisation boundary for anything typed only by convention.
+- [ ] Runtime checks exist at the deserialisation (إلغاء التسلسل: إعادة بناء الكائن من البايتات) boundary for anything typed only by convention.
 
 ---
 
@@ -182,10 +182,10 @@ errors, and be reusable for subtypes.
 **Stretch.** Return a sealed `Result<T, List<String>>` (module05 `p07_result.Result`) instead of a raw list.
 
 ### Exercise 2 - Keyset pagination (`p10_practice.Exercise2Page`)
-**Scenario.** The transaction history API pages with an opaque cursor so pages do not shift when new transactions arrive (as they
+**Scenario.** The transaction history API pages with an opaque cursor (مؤشر يحدد موضع الصفحة التالية) so pages do not shift when new transactions arrive (as they
 do with OFFSET).
 **Requirements.**
-1. `Page<T>(items, Optional<String> nextCursor)` is immutable.
+1. `Page<T>(items, Optional<String> nextCursor)` is immutable (غير قابل للتغيير بعد الإنشاء).
 2. `map(Function<? super T, ? extends R>)` converts items and keeps the cursor.
 3. `paginate(all, key, encode, decode, cursor, size)` is generic over any `T` and any `K extends Comparable<? super K>`.
 4. Items strictly after the cursor key, in key order. `nextCursor` is empty on the last page; `size < 1` is rejected.

@@ -7,8 +7,8 @@ import java.util.List;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
- *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock (رتيب: لا يرجع للخلف) for measuring durations, not the time of day.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception (استثناء مكبوت مرفق بالاستثناء الأساسي).</li>
  * </ul>
  */
 public final class TryWithResources {
@@ -52,7 +52,7 @@ public final class TryWithResources {
         }
     }
 
-    /** finally still has its place: for non-resource cleanup (metrics, MDC). */
+    /** finally still has its place: for non-resource cleanup (metrics, MDC (سياق تشخيصي يُضاف تلقائياً لكل سطر سجل)). */
     public static long timed(Runnable body, List<String> log) {
         long start = System.nanoTime();
         try {

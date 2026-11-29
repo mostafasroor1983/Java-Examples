@@ -6,8 +6,8 @@ import java.util.Objects;
  * Item 11 - Always override hashCode when you override equals.
  *
  * <p>Equal objects must have equal hash codes, or HashMap/HashSet/ConcurrentHashMap lookups fail and duplicates
- * appear (a deduplication set that lets the same payment through twice). Use the same fields as equals. For an
- * immutable class whose hash is expensive, the hash can be cached lazily (benign race: every thread computes the
+ * appear (a deduplication (إزالة التكرار) set that lets the same payment through twice). Use the same fields as equals. For an
+ * immutable (غير قابل للتغيير بعد الإنشاء) class whose hash is expensive, the hash can be cached lazily (benign race: every thread computes the
  * same value), as String does.
  *
  * <p><b>APIs to know:</b>

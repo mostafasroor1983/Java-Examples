@@ -7,14 +7,14 @@ import java.util.random.RandomGenerator;
 /**
  * Item 28 - Prefer lists to arrays.
  *
- * <p>Arrays are covariant and reified: {@code Object[] o = new String[1]; o[0] = 1;} compiles and fails at runtime
- * with ArrayStoreException. Generics are invariant and erased: {@code List<Object> o = new ArrayList<String>()} does
+ * <p>Arrays are covariant (تغاير: النوع يتبع اتجاه الوراثة) and reified: {@code Object[] o = new String[1]; o[0] = 1;} compiles and fails at runtime
+ * with ArrayStoreException. Generics (الأنواع العامة) are invariant (ثابت يجب أن يبقى صحيحاً دائماً) and erased: {@code List<Object> o = new ArrayList<String>()} does
  * not compile. Mixing the two produces unchecked warnings and generic array creation errors. Prefer {@code List<E>}.
  * {@link RandomGenerator} is the Java 17 random API (JEP 356).
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  * </ul>
  */
 public final class Item28ListsOverArrays {

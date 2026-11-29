@@ -7,8 +7,8 @@ import java.util.List;
  * Item 9 - Prefer try-with-resources to try-finally.
  *
  * <p>Nested try-finally blocks are verbose and, worse, an exception from {@code close()} in {@code finally}
- * REPLACES the original exception, hiding the root cause of a failed settlement upload. try-with-resources closes in
- * reverse order and attaches close() failures as SUPPRESSED exceptions to the primary one.
+ * REPLACES the original exception, hiding the root cause of a failed settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) upload. try-with-resources closes in
+ * reverse order and attaches close() failures as SUPPRESSED exceptions (استثناء مكبوت مرفق بالاستثناء الأساسي) to the primary one.
  *
  * <p><b>APIs to know:</b>
  * <ul>

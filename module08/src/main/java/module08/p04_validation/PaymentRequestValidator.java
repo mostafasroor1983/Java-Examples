@@ -8,23 +8,23 @@ import java.util.Set;
 /**
  * Accumulating validation for an incoming payment request.
  *
- * <p>Fail-fast (throw on the first problem) is right for internal invariants. At the API boundary it is hostile:
+ * <p>Fail-fast (فشل سريع: الإبلاغ عن الخطأ فوراً) (throw on the first problem) is right for internal invariants (ثابت يجب أن يبقى صحيحاً دائماً). At the API boundary it is hostile:
  * the client fixes one field, resubmits, and hits the next error. This validator collects ALL field errors and returns
  * them as data ({@link Result}); exceptions are reserved for unexpected failures.
  *
  * <p>Error messages are stable codes plus a human hint and NEVER echo the submitted value: rejected input is
- * exactly the kind of data (PANs pasted into the reference field, injection payloads) you don't want in logs.
+ * exactly the kind of data (PANs (رقم البطاقة الأساسي) pasted into the reference field, injection payloads (حمولة الطلب: البيانات المرسلة)) you don't want in logs.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive (شمولية: تغطية كل الحالات الممكنة).</li>
  *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code stripTrailingZeros()}: {@code 2.50} to {@code 2.5}; can produce {@code 1E+3}, print with {@code toPlainString()}.</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  * </ul>
  */
 public final class PaymentRequestValidator {
@@ -83,7 +83,7 @@ public final class PaymentRequestValidator {
         return iban.replace(" ", "").toUpperCase();
     }
 
-    /** ISO 13616 mod-97 check. */
+    /** ISO 13616 mod-97 (التحقق من IBAN بباقي القسمة على 97) check. */
     static boolean ibanChecksumValid(String iban) {
         if (!iban.matches("[A-Z]{2}\\d{2}[A-Z0-9]{11,30}")) return false;
         String rearranged = iban.substring(4) + iban.substring(0, 4);

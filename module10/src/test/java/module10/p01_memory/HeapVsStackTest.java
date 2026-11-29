@@ -38,7 +38,7 @@ class HeapVsStackTest {
         List<java.math.BigDecimal> keep = HeapVsStack.allocateOnHeap(200_000);
         long after = HeapVsStack.usedHeapBytes();
         assertEquals(200_000, keep.size());
-        // GC may run in between; we only assert the list is on the heap and alive, not a strict byte delta.
+        // GC may run in between; we only assert the list is on the heap (الكومة) and alive, not a strict byte delta.
         assertTrue(after >= 0 && before >= 0);
     }
 }

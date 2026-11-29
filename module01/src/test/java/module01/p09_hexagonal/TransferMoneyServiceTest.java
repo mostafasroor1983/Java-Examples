@@ -88,7 +88,7 @@ class TransferMoneyServiceTest {
             pool.submit(() -> {
                 start.await();
                 for (int i = 0; i < perThread; i++) {
-                    // every key is submitted twice (client retry) and directions alternate
+                    // every key is submitted twice (client retry (إعادة المحاولة)) and directions alternate
                     String key = "t" + id + "-" + i;
                     boolean ab = (id + i) % 2 == 0;
                     var cmd = new TransferCommand(key, ab ? "A" : "B", ab ? "B" : "A", Money.of("1", "EUR"));

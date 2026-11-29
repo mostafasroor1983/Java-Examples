@@ -9,7 +9,7 @@ import java.util.Objects;
 import java.util.TreeSet;
 
 /**
- * Exercise 2 (deep immutability) - a standing order (recurring payment). Reference solution.
+ * Exercise 2 (deep immutability (غير قابل للتغيير بعد الإنشاء)) - a standing order (أمر دفع دوري ثابت ينفذه البنك تلقائياً) (recurring payment). Reference solution.
  *
  * <p>Requirements: the execution schedule is a strictly increasing, duplicate-free list of dates; the record must be
  * deeply immutable (callers cannot change the schedule through the constructor argument or the accessor); every

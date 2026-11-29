@@ -11,9 +11,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DeadlockDetectorTest {
 
-    // Note: the detector reports EVERY deadlock in the JVM. Other tests in this module (module11.p03_deadlock) leave
+    // Note: the detector reports EVERY deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر) in the JVM. Other tests in this module (module11.p03_deadlock) leave
     // deliberately deadlocked daemon threads behind, so assertions filter by this test's unique thread names -
-    // exactly what you would do in production when correlating a report with a specific thread pool.
+    // exactly what you would do in production when correlating a report with a specific thread pool (مجموعة خيوط يُعاد استخدامها).
     private static final String PREFIX = "detector-test-";
 
     private static List<DeadlockDetector.DeadlockedThread> mine(DeadlockDetector d) {

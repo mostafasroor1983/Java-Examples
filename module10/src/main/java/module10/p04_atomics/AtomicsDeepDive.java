@@ -10,15 +10,15 @@ import java.util.concurrent.atomic.LongAdder;
 
 /**
  * Atomic toolbox: AtomicLong (CAS), LongAdder (striped), LongAccumulator (custom op),
- * AtomicReference (immutable value swap), AtomicIntegerArray, getAndUpdate/updateAndGet/accumulateAndGet.
+ * AtomicReference (immutable (غير قابل للتغيير بعد الإنشاء) value swap), AtomicIntegerArray, getAndUpdate/updateAndGet/accumulateAndGet.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry (إعادة المحاولة) in a loop (CAS).</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
- *   <li>{@code updateAndGet(fn)}: atomic update with a function; it may run more than once, so keep it side-effect free.</li>
- *   <li>{@code LongAdder}: striped counter, faster than AtomicLong under contention; {@code sum()} is not a snapshot.</li>
+ *   <li>{@code updateAndGet(fn)}: atomic update with a function; it may run more than once, so keep it side-effect (أثر جانبي: تغيير حالة خارج الدالة) free.</li>
+ *   <li>{@code LongAdder}: striped counter (تقسيم القفل/العداد إلى شرائح لتقليل التنافس), faster than AtomicLong under contention (تنافس الخيوط على المورد نفسه); {@code sum()} is not a snapshot (لقطة متسقة للحالة في لحظة واحدة).</li>
  * </ul>
  */
 public final class AtomicsDeepDive {
@@ -57,7 +57,7 @@ public final class AtomicsDeepDive {
         }
     }
 
-    /** Max observed latency with LongAccumulator; the op must be commutative and associative. */
+    /** Max observed latency (زمن الاستجابة) with LongAccumulator; the op must be commutative (تبديلي: ترتيب المعاملين لا يغيّر النتيجة) and associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة). */
     public static final class MaxLatency {
         private final LongAccumulator max = new LongAccumulator(Math::max, Long.MIN_VALUE);
 
@@ -70,7 +70,7 @@ public final class AtomicsDeepDive {
         }
     }
 
-    /** Per-shard counters without false sharing concerns handled by LongAdder's cells. */
+    /** Per-shard counters without false sharing (مشاركة زائفة: متغيرات مستقلة في سطر الذاكرة المؤقتة نفسه) concerns handled by LongAdder's cells. */
     public static final class RequestStats {
         private final LongAdder total = new LongAdder();
         private final LongAdder errors = new LongAdder();

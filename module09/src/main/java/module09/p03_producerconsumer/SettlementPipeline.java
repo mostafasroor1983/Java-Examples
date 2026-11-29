@@ -6,11 +6,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Producers publish settlement amounts; consumers sum them. Exact total proves no item is lost or duplicated.
+ * Producers publish settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) amounts; consumers sum them. Exact total proves no item is lost or duplicated.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code updateAndGet(fn)}: atomic update with a function; it may run more than once, so keep it side-effect free.</li>
+ *   <li>{@code updateAndGet(fn)}: atomic update with a function; it may run more than once, so keep it side-effect (أثر جانبي: تغيير حالة خارج الدالة) free.</li>
  *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
  * </ul>

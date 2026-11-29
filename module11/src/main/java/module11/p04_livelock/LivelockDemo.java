@@ -3,8 +3,8 @@ package module11.p04_livelock;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Livelock: threads are not blocked, they keep responding to each other and make no progress.
- * Two polite settlement workers each yield to the other whenever both want the same ledger page.
+ * Livelock (انشغال بلا تقدّم: خيوط تتراجع لبعضها باستمرار): threads are not blocked, they keep responding to each other and make no progress.
+ * Two polite settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) workers each yield to the other whenever both want the same ledger (دفتر الأستاذ: السجل المحاسبي للقيود) page.
  * Fix: randomised back-off or a tie-break rule (lower id wins).
  *
  * <p><b>APIs to know:</b>
@@ -23,7 +23,7 @@ public final class LivelockDemo {
         volatile int owner = -1; // -1 = free
     }
 
-    /** BAD: both detect contention and both back off, symmetrically, forever (bounded here by maxRounds). */
+    /** BAD: both detect contention (تنافس الخيوط على المورد نفسه) and both back off, symmetrically, forever (bounded here by maxRounds). */
     public static int politeWorkersBad(int maxRounds) throws InterruptedException {
         LedgerPage page = new LedgerPage();
         AtomicInteger completed = new AtomicInteger();

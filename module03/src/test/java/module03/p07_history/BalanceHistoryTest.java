@@ -41,7 +41,7 @@ class BalanceHistoryTest {
 
         h.post(D1, new BigDecimal("100"));
         h.post(D1.plusDays(10), new BigDecimal("50"));
-        h.post(D1.plusDays(3), new BigDecimal("-20")); // correction with an earlier value date
+        h.post(D1.plusDays(3), new BigDecimal("-20")); // correction with an earlier value date (تاريخ القيمة: متى يُحتسب أثر القيد)
 
         assertEquals(new BigDecimal("100"), h.balanceAsOf(D1.plusDays(2)));
         assertEquals(new BigDecimal("80"), h.balanceAsOf(D1.plusDays(3)));

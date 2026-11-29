@@ -4,6 +4,11 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * BAD (ISP violation): a refund-only integration forced to implement the whole fat {@link PaymentGateway} interface,
+ * so four of its five methods throw {@code UnsupportedOperationException}. Callers cannot tell from the type which
+ * methods are safe. See {@code isp.good} for role interfaces (واجهات أدوار صغيرة متخصصة).
+ */
 public class RefundOnlyGateway implements PaymentGateway {
     private final List<String> refunds = new ArrayList<>();
 

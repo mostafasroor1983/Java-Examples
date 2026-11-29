@@ -30,7 +30,7 @@ public final class ThreadBasics {
         return names;
     }
 
-    /** Cooperative cancellation: a worker that stops when interrupted. Returns iterations completed. */
+    /** Cooperative cancellation (الإلغاء): a worker that stops when interrupted. Returns iterations completed. */
     public static int interruptibleWorker(long spinUntilInterrupted) throws InterruptedException {
         int[] iterations = {0};
         Thread t = new Thread(() -> {

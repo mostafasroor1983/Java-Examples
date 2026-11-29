@@ -7,19 +7,19 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Exercise 1 (kata extension) - account with an arranged overdraft and a one-off fee. Reference solution.
+ * Exercise 1 (kata extension) - account with an arranged overdraft (سحب على المكشوف: رصيد سالب مسموح) and a one-off fee. Reference solution.
  *
  * <p>Rules: the balance may go negative down to {@code -overdraftLimit}; a withdrawal that would go below the limit is
  * DECLINED and changes nothing; the first time the balance crosses from >= 0 to < 0, a flat overdraft fee is charged in the
- * SAME critical section (and the fee itself may not push the balance beyond the limit, or the withdrawal is declined);
- * the statement records every movement including the fee. Thread-safe via a private lock.
+ * SAME critical section (المقطع الحرج الذي يحميه القفل) (and the fee itself may not push the balance beyond the limit, or the withdrawal is declined);
+ * the statement records every movement including the fee. Thread-safe (آمن عند الاستخدام من عدة خيوط معاً) via a private lock.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  * </ul>
  */
 public final class Exercise1OverdraftAccount {

@@ -5,7 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * GOOD: copies in, exposes an unmodifiable immutable copy, builder for changes.
+ * GOOD: copies in, exposes an unmodifiable immutable (غير قابل للتغيير بعد الإنشاء) copy, builder for changes.
  *
  * <p><b>APIs to know:</b>
  * <ul>

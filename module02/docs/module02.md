@@ -2,23 +2,23 @@
 
 > **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
 
-Package root: `module02`. Domain: accounts, payment keys, FX quotes, config.
+Package root: `module02`. Domain: accounts, payment keys, FX quotes (عرض سعر صالح لفترة محددة), config.
 
 ## Overview
-Every hash-based collection, cache, idempotency store and deduplicator in a payment system depends on correct
-`equals`/`hashCode`, and every safely shared object depends on immutability. This module shows the classic bugs
-(missing `hashCode`, asymmetric `equals`, mutable keys, `BigDecimal` scale) and then three production concerns:
-**sensitive data in value objects** (`p07_sensitive.CardNumber`), **defensive copying of arrays and collections inside records**
+Every hash-based collection, cache, idempotency (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) store and deduplicator in a payment system depends on correct
+`equals`/`hashCode`, and every safely shared object depends on immutability (غير قابل للتغيير بعد الإنشاء). This module shows the classic bugs
+(missing `hashCode`, asymmetric `equals`, mutable (قابل للتغيير بعد الإنشاء) keys, `BigDecimal` scale) and then three production concerns:
+**sensitive data in value objects (كائن قيمة: يُعرَّف بقيمته لا بهويته)** (`p07_sensitive.CardNumber`), **defensive copying (نسخة دفاعية تمنع التعديل من الخارج) of arrays and collections inside records**
 (`p06_defensive.SignedSettlementBatch`), and **allocating money without losing a cent** (`p08_allocation.MoneyAllocator`).
 
 ## Learning objectives
-- State and test the `equals`/`hashCode` contract, and explain what breaks in `HashMap`/`HashSet` when it is violated.
+- State and test the `equals`/`hashCode` contract (عقد: ما تضمنه الدالة للمستدعي), and explain what breaks in `HashMap`/`HashSet` when it is violated.
 - Build value objects that validate on construction, normalise their state and are safe as map keys.
 - Recognise the three record traps: shallow immutability, array components, and `toString` leaking secrets.
-- Split monetary amounts deterministically so the parts always sum to the whole (needed for reconciliation).
+- Split monetary amounts deterministically so the parts always sum to the whole (needed for reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك)).
 
 ## Prerequisites
-- Module01 (`Money`, encapsulation). Familiarity with `HashMap` buckets helps (module03 goes deep).
+- Module01 (`Money`, encapsulation (التغليف: إخفاء الحالة الداخلية خلف الدوال)). Familiarity with `HashMap` buckets (خانة في جدول التجزئة) helps (module03 goes deep).
 
 ## Java version notes
 | Feature | Status | Where |
@@ -81,11 +81,11 @@ BAD `MutableFxQuote`: setters, leaks `Date` and `List`. GOOD `FxQuote`: `final` 
 
 ## Key Takeaways
 - Override both or neither. Use the same fields in both.
-- Records solve 90 % of value-object boilerplate; still validate and copy in the compact constructor.
+- Records solve 90 % of value-object boilerplate (شيفرة متكررة لا تضيف منطقاً); still validate and copy in the compact constructor.
 - Never mutate an object after using it as a key. Prefer immutable keys.
 - `BigDecimal.equals` is scale-sensitive; normalise or compare with `compareTo`.
 - `Collections.unmodifiableX` is a view; `List.copyOf` / `Map.copyOf` are copies.
-- Immutable objects are inherently thread-safe and can be freely cached and shared.
+- Immutable objects are inherently thread-safe (آمن عند الاستخدام من عدة خيوط معاً) and can be freely cached and shared.
 
 ## Cheat Sheet
 | Question | Answer |
@@ -93,24 +93,24 @@ BAD `MutableFxQuote`: setters, leaks `Date` and `List`. GOOD `FxQuote`: `final` 
 | Fields in hashCode but not equals? | Allowed but useless |
 | Fields in equals but not hashCode? | **Bug** |
 | `instanceof` or `getClass()`? | `instanceof` if class is final or equality is "by contract"; `getClass()` to forbid subclass equality |
-| Records and inheritance? | Records cannot extend classes; they are implicitly final |
-| `Objects.hash` cost | Allocates a varargs array; fine unless on a hot path |
+| Records and inheritance (الوراثة من صنف أب)? | Records cannot extend classes; they are implicitly final |
+| `Objects.hash` cost | Allocates a varargs (معاملات متغيرة العدد) array; fine unless on a hot path |
 | Cache hashCode? | Only for immutable objects (String does it) |
 
 ## 10 Interview Q&A
 1. **What happens if hashCode is inconsistent with equals?** Equal objects can land in different buckets; `get` fails, duplicates appear in sets.
-2. **Can two unequal objects have the same hashCode?** Yes, that is a collision; HashMap resolves it via `equals` within the bucket.
-3. **Why is `Objects.hash(a, b)` sometimes avoided?** Varargs allocation plus boxing on hot paths; hand-roll `31 * h + ...` if measured.
+2. **Can two unequal objects have the same hashCode?** Yes, that is a collision (تصادم: مفتاحان في الخانة نفسها); HashMap resolves it via `equals` within the bucket.
+3. **Why is `Objects.hash(a, b)` sometimes avoided?** Varargs allocation plus boxing (تغليف القيم الأولية في كائنات وفكها) on hot paths; hand-roll `31 * h + ...` if measured.
 4. **Why do records make good map keys?** Final, structural equals/hashCode generated from all components, no setters.
 5. **What is wrong with `Date` in a value object?** It is mutable; return a copy or use `java.time` types.
 6. **How does `BigDecimal` break value semantics?** Scale is part of equality. `1.0 != 1.00`. Normalise scale or use `compareTo`.
 7. **Is `Collections.unmodifiableList(list)` immutable?** No, it is a read-only view over a possibly mutating list.
 8. **How do you make a class immutable with a mutable dependency?** Copy on the way in, copy or wrap on the way out, never expose the reference.
 9. **Why should value objects be `final`?** To keep `equals` symmetric; subclasses cannot redefine equality.
-10. **Thread-safety of immutable objects?** Safe publication is guaranteed by `final` fields (JMM final-field semantics) even without synchronisation.
+10. **Thread-safety of immutable objects?** Safe publication (نشر آمن: يرى الخيط الآخر الكائن مكتمل البناء) is guaranteed by `final` fields (JMM final-field semantics) even without synchronisation.
 
 ## Exercises for the reader
-1. Add an `Iban` value object with checksum validation (mod-97) and prove equality after normalising whitespace/case.
+1. Add an `Iban` value object with checksum (مجموع اختباري للتحقق من سلامة البيانات) validation (mod-97 (التحقق من IBAN بباقي القسمة على 97)) and prove equality after normalising whitespace/case.
 2. Write a `HashMap` stress test: insert 10 000 `PaymentRef`s then look them all up; count misses.
 3. Implement `ConfigHolder.v2` using a builder that validates that `fx.spread.bps` is an integer in [0, 10000].
 
@@ -120,26 +120,26 @@ BAD `MutableFxQuote`: setters, leaks `Date` and `List`. GOOD `FxQuote`: `final` 
 
 ### Example 1: `p07_sensitive.CardNumber`, a value object holding secret data
 **Why it matters.** A record prints all of its components in `toString()`. `log.info("charging {}", card)` or an exception
-message such as `"invalid " + request` would write a full PAN (card number) to logs, which breaches PCI-DSS. `CardNumber`:
-- validates once (12-19 digits, Luhn checksum) and **never echoes the invalid value** in the exception message;
+message such as `"invalid " + request` would write a full PAN (رقم البطاقة الأساسي) (card number) to logs, which breaches PCI-DSS (معيار أمان بيانات بطاقات الدفع). `CardNumber`:
+- validates once (12-19 digits, Luhn checksum (خوارزمية لون للتحقق من صحة رقم البطاقة)) and **never echoes the invalid value** in the exception message;
 - overrides `toString()` to mask everything except the last 4 digits, which is also safe when nested in a `Map`/`List`;
 - keeps value equality (formatting is normalised: `"4111 1111 ..."` equals `"4111111111111111"`);
 - provides `matches()` using `MessageDigest.isEqual`, a comparison that does not exit early and so avoids timing side channels.
 
-**Limitation (read this).** Holding a clear PAN in a `String` keeps it on the heap until GC, and it can appear in heap dumps.
+**Limitation (read this).** Holding a clear PAN in a `String` keeps it on the heap (الكومة) until GC, and it can appear in heap dumps.
 Real systems tokenise the PAN at the edge (vault/HSM), so most services only ever see a token. This class is the
 *minimum* hygiene for code that must touch PANs, not a replacement for a PCI-scoped vault.
 
 ### Example 2: `p06_defensive.SignedSettlementBatch`, records with arrays and lists
 | Trap | Default record behaviour | Fix in this class |
 |---|---|---|
-| `List` component | Stores the caller's list (aliasing) | `List.copyOf` (also rejects `null` elements) |
+| `List` component | Stores the caller's list (aliasing (تعدد المراجع إلى الكائن نفسه)) | `List.copyOf` (also rejects `null` elements) |
 | `byte[]` component | Stores the caller's array **and** the accessor returns it | `clone()` in the constructor and in the accessor |
 | `equals`/`hashCode` with an array | Reference equality, so two identical batches differ | `Arrays.equals` / `Arrays.hashCode` |
 | `toString` with an array | Prints `[B@1b6d3586` | Prints a short hex prefix |
 
 **Why it matters.** A signature that can be mutated after verification is a tampering vector. A batch that is not
-`equals` to its own copy breaks deduplication of re-sent settlement files.
+`equals` to its own copy breaks deduplication (إزالة التكرار) of re-sent settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) files.
 
 ### Example 3: `p08_allocation.MoneyAllocator`, splitting without losing money
 ```mermaid
@@ -151,9 +151,9 @@ flowchart LR
     R --> O[33.34, 33.33, 33.33]
 ```
 **Expected behaviour.** The sum of the parts always equals the total (proven by a 2,000-case randomised test with a fixed seed).
-Zero-ratio parties receive nothing, and negative totals (refund splits) work too. Currency scale is respected (JPY has 0 decimals).
-**Edge cases.** All ratios zero or any negative ratio is rejected. A total smaller than the number of parts gives some parts zero.
-**Trade-off.** Largest remainder is fair and deterministic. Some businesses instead require "the first party absorbs the
+Zero-ratio parties receive nothing, and negative totals (refund (استرداد المبلغ للعميل) splits) work too. Currency scale is respected (JPY has 0 decimals).
+**Edge cases (حالة حدّية نادرة).** All ratios zero or any negative ratio is rejected. A total smaller than the number of parts gives some parts zero.
+**Trade-off (مفاضلة بين مزايا وعيوب).** Largest remainder is fair and deterministic. Some businesses instead require "the first party absorbs the
 rounding" or "the bank absorbs the rounding". That is a business rule, so make it explicit and documented, never accidental.
 
 ## Money handling quick reference
@@ -168,7 +168,7 @@ rounding" or "the bank absorbs the rounding". That is a business rule, so make i
 
 ## Common pitfalls
 - A record with a secret component and the default `toString`.
-- Exception messages that include the invalid input (PANs, IBANs, emails), which ends up in logs and APM tools.
+- Exception messages that include the invalid input (PANs, IBANs (رقم الحساب المصرفي الدولي), emails), which ends up in logs and APM tools.
 - `Collections.unmodifiableList(list)` treated as immutable: it is a view, and the owner can still change it.
 - Array components in records; `java.util.Date` fields; getters returning internal mutable collections.
 - Splitting money with `divide` and rounding each part independently, which loses or creates cents.
@@ -188,7 +188,7 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 `module02.p12_practice`.
 
 ### Exercise 1 - BIC value object (`p12_practice.Exercise1Bic`)
-**Scenario.** A sanctions-screening list is keyed by BIC. `DEUTDEFF` and `DEUTDEFFXXX` are the same institution (8 characters =
+**Scenario.** A sanctions-screening list is keyed by BIC (رمز تعريف البنك، رمز SWIFT). `DEUTDEFF` and `DEUTDEFFXXX` are the same institution (8 characters =
 primary office = branch `XXX`), but a string-keyed `HashSet` treats them as different, so one spelling slips through screening.
 **Requirements.**
 1. Accept 8 or 11 characters (`AAAA BB CC [DDD]`), case and whitespace insensitive.

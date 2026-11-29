@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 /**
  * BAD: a plain field shared between threads. The JMM allows the reader to see a stale value forever
- * (JIT may hoist the read out of the loop) or to see a partially constructed object.
+ * (JIT (المترجم الفوري أثناء التشغيل) may hoist the read out of the loop) or to see a partially constructed object.
  * This class exists to be contrasted with SafePublication; its behaviour is unspecified by design.
  */
 public final class UnsafePublication {

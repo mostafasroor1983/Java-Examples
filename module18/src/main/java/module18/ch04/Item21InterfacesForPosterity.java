@@ -8,7 +8,7 @@ import java.util.List;
  * Item 21 - Design interfaces for posterity.
  *
  * <p>Adding a default method to a published interface injects behaviour into implementations written before it
- * existed, and the default may violate their invariants. Here {@code postAll} was added to {@code Journal} later; its
+ * existed, and the default may violate their invariants (ثابت يجب أن يبقى صحيحاً دائماً). Here {@code postAll} was added to {@code Journal} later; its
  * default calls {@code post} one by one, which breaks an implementation that guarantees ALL-OR-NOTHING batches.
  * Implementations with special guarantees must override such defaults, and interface designers should think hard
  * (and test against several implementations) before releasing.
@@ -16,7 +16,7 @@ import java.util.List;
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  * </ul>
  */
 public final class Item21InterfacesForPosterity {

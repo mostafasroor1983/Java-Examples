@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Exercise 1 (Build It extension) - smooth weighted round robin across payment providers. Reference solution.
+ * Exercise 1 (Build It extension) - smooth weighted round robin (الدور الدائري: كل خادم بدوره) across payment providers. Reference solution.
  *
  * <p>Route 50% of traffic to PSP A, 30% to B and 20% to C. The naive approach (A,A,A,A,A,B,B,B,C,C) sends bursts to one
  * provider. The "smooth" algorithm (used by nginx) interleaves: on each pick every backend's current weight grows by its
@@ -15,7 +15,7 @@ import java.util.Objects;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  * </ul>
  */
 public final class Exercise1WeightedRoundRobin {

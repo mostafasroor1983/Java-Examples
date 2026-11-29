@@ -13,7 +13,7 @@ import java.util.Objects;
  * a.plus(b);   // does not compile: plus(Amount<EUR>) cannot take Amount<USD>
  * }</pre>
  *
- * The runtime {@code unit} component is still kept (erasure removes {@code C} at runtime), so serialisation,
+ * The runtime {@code unit} component is still kept (erasure (محو الأنواع: معاملات النوع تختفي وقت التشغيل) removes {@code C} at runtime), so serialisation,
  * logging and defensive checks still know the currency. The type parameter is a compile-time guard on top,
  * which catches mixing currencies at build time instead of in production.
  *
@@ -23,7 +23,7 @@ import java.util.Objects;
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  *   <li>{@code toPlainString()}: the number without scientific notation ({@code 1000}, not {@code 1E+3}).</li>
  * </ul>
  */
@@ -31,7 +31,7 @@ public record Amount<C extends CurrencyUnit>(BigDecimal value, C unit) implement
     public Amount {
         Objects.requireNonNull(value, "value");
         Objects.requireNonNull(unit, "unit");
-        value = value.setScale(unit.scale(), RoundingMode.UNNECESSARY); // rejects sub-unit precision
+        value = value.setScale(unit.scale(), RoundingMode.UNNECESSARY); // rejects sub-unit precision (الدقة: عدد الأرقام المعنوية)
     }
 
     public static <C extends CurrencyUnit> Amount<C> of(String value, C unit) {

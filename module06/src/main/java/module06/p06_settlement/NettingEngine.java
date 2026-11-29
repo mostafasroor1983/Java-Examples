@@ -13,13 +13,13 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Multilateral netting, as done by clearing houses and for intra-group settlement: instead of settling every gross
+ * Multilateral netting (المقاصّة: حساب صافي المبالغ بين الأطراف), as done by clearing (المقاصّة قبل التسوية) houses and for intra-group settlement (التسوية: التحويل الفعلي للأموال بين الأطراف): instead of settling every gross
  * payment, compute each participant's NET position per currency and settle only the differences.
  * 10,000 gross payments between 5 banks collapse to at most 4 settlement transfers per currency.
  *
  * <p>Stream techniques: {@code flatMap} (one payment becomes two signed legs), nested {@code groupingBy} with
- * {@code TreeMap} factories (deterministic ordering for audit), {@code reducing(ZERO, BigDecimal::add)} for exact sums
- * (never {@code mapToDouble().sum()}), and a zero-sum invariant check per currency.
+ * {@code TreeMap} factories (deterministic ordering for audit (التدقيق)), {@code reducing(ZERO, BigDecimal::add)} for exact sums
+ * (never {@code mapToDouble().sum()}), and a zero-sum invariant (ثابت يجب أن يبقى صحيحاً دائماً) check per currency.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -27,7 +27,7 @@ import java.util.stream.Stream;
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
  *   <li>{@code ArrayDeque}: the default stack ({@code push}/{@code pop}) and queue ({@code offer}/{@code poll}); no {@code null}s.</li>
  *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
@@ -72,7 +72,7 @@ public final class NettingEngine {
     }
 
     /**
-     * Greedy settlement: match the largest payer with the largest receiver until all positions are flat.
+     * Greedy settlement: match the largest payer (الطرف الدافع) with the largest receiver until all positions are flat.
      * Produces at most (participants - 1) instructions per currency. Deterministic ordering for reproducibility.
      */
     public List<Instruction> settlementInstructions(List<Payment> payments) {

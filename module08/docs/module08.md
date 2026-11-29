@@ -2,28 +2,28 @@
 
 > **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
 
-Package root: `module08`. Domain: payment failures, provider outages, ledger resources, API error bodies.
+Package root: `module08`. Domain: payment failures, provider outages (انقطاع الخدمة), ledger (دفتر الأستاذ: السجل المحاسبي للقيود) resources, API error bodies.
 
 ## Overview
-In payments, error handling *is* business logic. A swallowed exception can mean a lost payment; a retried
+In payments, error handling *is* business logic. A swallowed exception can mean a lost payment; a retried (إعادة المحاولة)
 non-idempotent call can mean a double payment; an exception message can leak a card number into logs. This module
-covers the exception hierarchy, wrapping and translation, try-with-resources, retry plus circuit breaker, and API error
+covers the exception hierarchy, wrapping and translation, try-with-resources, retry plus circuit breaker (قاطع الدائرة: يوقف الاستدعاءات مؤقتاً لخدمة متعطلة), and API error
 bodies. It then adds three production concerns: **accumulating validation at the API boundary**, **log sanitisation**
-(PCI/GDPR), and the hardest one, **ambiguous outcomes**: what to do when a payment call times out.
+(PCI/GDPR), and the hardest one, **ambiguous outcomes (نتيجة غامضة: لا نعرف هل نُفذت العملية أم لا)**: what to do when a payment call times out.
 
 ## Learning objectives
 - Design a domain exception hierarchy with error codes and retryability, and translate technical exceptions at boundaries.
-- Choose between exceptions and result values (fail-fast invariants vs accumulated validation).
+- Choose between exceptions and result values (fail-fast (فشل سريع: الإبلاغ عن الخطأ فوراً) invariants (ثابت يجب أن يبقى صحيحاً دائماً) vs accumulated validation).
 - Never leak sensitive data through exception messages or logs; defend against log injection.
-- Handle timeouts on money movement correctly: query status by idempotency key, resubmit only when provably safe, park unknowns.
+- Handle timeouts (مهلة زمنية قصوى) on money movement correctly: query status by idempotency key (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة), resubmit only when provably safe, park unknowns.
 
 ## Prerequisites
-- Module01 (domain design), module07 (sealed types and switch).
+- Module01 (domain design), module07 (sealed types (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) and switch).
 
 ## Java version notes
 | Feature | Status | Where |
 |---|---|---|
-| try-with-resources, multi-catch, suppressed exceptions | Java 7+ | `p02_resources`, `p05_circuitbreaker` |
+| try-with-resources, multi-catch, suppressed exceptions (استثناء مكبوت مرفق بالاستثناء الأساسي) | Java 7+ | `p02_resources`, `p05_circuitbreaker` |
 | Sealed result types, records, enhanced `switch` | **Java 17** | `p04_validation`, `p08_ambiguity` |
 | Helpful NullPointerException messages (on by default) | Java 15+ | runtime behaviour, see pitfalls |
 | Module compiled with `--release 21` | build setting | new code uses only Java 17 features |
@@ -59,9 +59,9 @@ try (LedgerConnection c = new LedgerConnection(...)) { c.write(entry); }
 
 ## try-with-resources facts proven by tests
 - Resources close in **reverse** declaration order (`close replica` before `close primary`).
-- If body and `close()` both throw, the body exception propagates and `close()`'s is attached via `getSuppressed()`.
+- If body and `close()` both throw, the body exception propagates (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) and `close()`'s is attached via `getSuppressed()`.
 - Java 9+: an effectively final variable can be used directly: `try (existing) { ... }`.
-- `finally` is still right for non-resource cleanup (timers, MDC, metrics).
+- `finally` is still right for non-resource cleanup (timers, MDC (سياق تشخيصي يُضاف تلقائياً لكل سطر سجل), metrics).
 
 ## Circuit breaker (`module08.p05_circuitbreaker.CircuitBreaker`)
 ```
@@ -88,7 +88,7 @@ Unknown exceptions become `500 INTERNAL_ERROR / "Unexpected error"`: internals n
 ## Cheat Sheet
 | Situation | Do |
 |---|---|
-| Expected business outcome | return a `Result`/sealed type (module05/07) or throw a domain unchecked exception with a code |
+| Expected business outcome | return a `Result`/sealed type (module05/07) or throw a domain unchecked exception (استثناء لا يُلزم المترجم بمعالجته) with a code |
 | Infrastructure failure | wrap in domain exception, keep cause, mark retryable |
 | Caught `InterruptedException` | `Thread.currentThread().interrupt()` then rethrow/wrap |
 | Resource cleanup | try-with-resources |
@@ -98,19 +98,19 @@ Unknown exceptions become `500 INTERNAL_ERROR / "Unexpected error"`: internals n
 
 ## 10 Interview Q&A
 1. **Checked vs unchecked - when?** Checked when the immediate caller can realistically recover (missing file, retryable I/O); unchecked for programming errors and business rule violations that propagate to a boundary.
-2. **Why is swallowing exceptions dangerous in payments?** You lose the signal that money may be in an unknown state; silent `null` returns create reconciliation nightmares.
+2. **Why is swallowing exceptions dangerous in payments?** You lose the signal that money may be in an unknown state; silent `null` returns create reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك) nightmares.
 3. **What is exception chaining?** Passing the original exception as `cause` so the full stack trace survives translation between layers.
 4. **What happens if `finally` throws?** It replaces the exception from the `try` block; the original is lost. try-with-resources avoids this via suppression.
 5. **Order of `close()` in try-with-resources?** Reverse of declaration.
 6. **What is a suppressed exception?** An exception attached to another via `addSuppressed`, used when cleanup fails after a primary failure.
-7. **Why restore the interrupt flag?** Thread pools and higher-level code use it to stop work; swallowing it can make shutdown hang.
-8. **Circuit breaker states?** CLOSED (normal), OPEN (fail fast), HALF_OPEN (probe). Transition on failure threshold and cooldown.
-9. **Retry everything?** No. Retry only idempotent operations with retryable failures, with bounded attempts and backoff; never retry 4xx-class errors.
+7. **Why restore the interrupt flag?** Thread pools (مجموعة خيوط يُعاد استخدامها) and higher-level code use it to stop work; swallowing it can make shutdown hang.
+8. **Circuit breaker states?** CLOSED (normal), OPEN (fail fast), HALF_OPEN (probe). Transition on failure threshold (حد يُطلق إجراءً عند تجاوزه) and cooldown.
+9. **Retry everything?** No. Retry only idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) operations with retryable failures, with bounded attempts and backoff; never retry 4xx-class errors.
 10. **Cost of exceptions?** Creating one captures the stack trace (expensive); throwing/catching in hot paths is slow. Do not use exceptions for control flow.
 
 ## Exercises for the reader
-1. Add exponential backoff with jitter to `RetryPolicy` using an injected `Sleeper` interface so tests stay fast.
-2. Make `CircuitBreaker` count failures in a sliding window (rate-based) instead of consecutive failures.
+1. Add exponential backoff (تأخير أُسّي متزايد بين المحاولات) with jitter (عشوائية في التأخير لمنع تزامن المحاولات) to `RetryPolicy` using an injected `Sleeper` interface so tests stay fast.
+2. Make `CircuitBreaker` count failures in a sliding window (نافذة منزلقة تتحرك مع الزمن) (rate-based) instead of consecutive failures.
 3. Add a `traceId` to `PaymentErrorResponse` and prove it is present for every mapped exception.
 
 ---
@@ -124,18 +124,18 @@ Unknown exceptions become `500 INTERNAL_ERROR / "Unexpected error"`: internals n
 | Accumulated result | Untrusted input at the API edge | this validator returns `Valid` or `Invalid(List<FieldError>)` |
 
 **Expected behaviour.** All errors are returned in a stable order, each with `field`, a machine-readable `code` and a `hint`.
-IBANs are checked with ISO 13616 mod-97. Debtor and creditor must differ (after normalising case and spaces). Amounts must be
+IBANs (رقم الحساب المصرفي الدولي) are checked with ISO 13616 mod-97 (التحقق من IBAN بباقي القسمة على 97). Debtor (المدين: الطرف الذي تُخصم منه الأموال) and creditor (الدائن: الطرف الذي تُضاف إليه الأموال) must differ (after normalising case and spaces). Amounts must be
 positive, have at most 2 *significant* decimals (`10.500` is fine) and stay under the single-payment limit. The reference must
-use the SEPA character set.
-**Security.** Hints never echo submitted values: rejected input is exactly where PANs, scripts and injection payloads hide.
+use the SEPA (منطقة المدفوعات الموحدة باليورو) character set.
+**Security.** Hints never echo submitted values: rejected input is exactly where PANs (رقم البطاقة الأساسي), scripts and injection payloads (حمولة الطلب: البيانات المرسلة) hide.
 
 ### Example 2: `p07_redaction.LogSanitizer`, the safety net
-- PANs are masked only if they pass **Luhn**, so order numbers and timestamps stay readable.
+- PANs are masked only if they pass **Luhn (خوارزمية لون للتحقق من صحة رقم البطاقة)**, so order numbers and timestamps stay readable.
 - IBANs keep the country, check digits and last 4 characters; e-mails keep only the domain.
 - `\r` and `\n` are escaped, which prevents **log forging** (`ref=abc\nINFO payment approved`).
 - `describe(Throwable)` sanitises the whole cause chain, where leaks usually hide (a driver exception quoting a SQL parameter).
 
-> Redaction is defence in depth, not a design. The primary controls are: do not put secrets in messages, tokenise PANs at
+> Redaction (حجب البيانات الحساسة) is defence in depth, not a design. The primary controls are: do not put secrets in messages, tokenise PANs at
 > the edge, and use structured logging with an allow-list of fields.
 
 ### Example 3: `p08_ambiguity.AmbiguousOutcomeHandler`, timeout is not failure
@@ -155,7 +155,7 @@ the client retried as a *new* payment, so the customer paid twice. The opposite 
 customer paid again elsewhere, and the first payment settled anyway.
 **Expected behaviour (all tested).** A timeout followed by `ACCEPTED` produces no second submit. `NOT_FOUND` allows exactly one
 resubmission with the same key. A timeout after the resubmit never triggers a third submit. Anything still unresolved
-becomes `Unknown`. It is not shown as failed to the customer, and the end-of-day settlement file resolves it (module03 reconciler).
+becomes `Unknown`. It is not shown as failed to the customer, and the end-of-day (نهاية يوم العمل المصرفي حيث تُغلق الأرصدة وتُجرى التسويات) settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) file resolves it (module03 reconciler).
 
 ## Error-handling decision table
 | Failure | Retry? | Customer sees | Ops action |
@@ -200,14 +200,14 @@ The response must reflect the real cause, and must never leak internals.
 3. Survive cyclic cause chains.
 **Hints.** A `Set<Throwable>` of visited causes; order the `instanceof` checks from specific to general.
 **Acceptance tests.** `PracticeTest#exercise1_walksCauseChainToMostSpecificKnownCause`, `#exercise1_unknownErrorsNeverLeakInternals`.
-**Stretch.** Add a correlation id to every error response and log the full chain (sanitised with `LogSanitizer`) under that id.
+**Stretch.** Add a correlation id (معرّف ترابط لتتبع الطلب عبر الخدمات) to every error response and log the full chain (sanitised with `LogSanitizer`) under that id.
 
 ### Exercise 2 - Compensating transfer (`p09_practice.Exercise2CompensatingTransfer`)
-**Scenario.** Debit and credit live in two systems without a shared transaction. If the credit fails, the debit must be reversed.
-If the reversal also fails, operations must be told, with full details.
+**Scenario.** Debit (قيد خصم من الحساب) and credit live in two systems without a shared transaction. If the credit fails, the debit must be reversed.
+If the reversal (عكس القيد بقيد مقابل بدلاً من حذفه) also fails, operations must be told, with full details.
 **Requirements.**
 1. A debit failure propagates unchanged (nothing to undo).
-2. A credit failure triggers compensation (re-credit the source) and returns `COMPENSATED`.
+2. A credit failure triggers compensation (إجراء تعويضي يعكس أثر خطوة سابقة) (re-credit the source) and returns `COMPENSATED`.
 3. If compensation fails, throw `ManualInterventionRequired` with the credit failure as **cause** and the compensation failure as
    **suppressed**, including the transfer id.
 **Hints.** Nested try/catch; `addSuppressed` in the exception constructor.

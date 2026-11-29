@@ -6,7 +6,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
 /**
- * CopyOnWriteArrayList: every write copies the array; reads are lock-free and iterate a snapshot.
+ * CopyOnWriteArrayList: every write copies the array; reads are lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً) and iterate a snapshot (لقطة متسقة للحالة في لحظة واحدة).
  * Perfect for read-mostly listener/rule lists (thousands of reads per second, a handful of updates per day).
  * Terrible for write-heavy workloads (O(n) per write).
  *
@@ -14,7 +14,7 @@ import java.util.function.Predicate;
  * <ul>
  *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
  *   <li>{@code CopyOnWriteArrayList}: every write copies the array; reads never lock and never throw ConcurrentModificationException.</li>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  * </ul>
  */
 public final class FraudRuleRegistry {

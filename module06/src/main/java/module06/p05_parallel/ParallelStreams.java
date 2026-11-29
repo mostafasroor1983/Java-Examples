@@ -9,18 +9,18 @@ import java.util.stream.LongStream;
 
 /**
  * Parallel streams run on the common ForkJoinPool. Rules:
- * - stateless, non-interfering, associative operations only
+ * - stateless (عديم الحالة), non-interfering, associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة) operations only
  * - never mutate shared state from the lambda (use collect, not forEach-into-list)
  * - good for large, CPU-bound, splittable sources (ArrayList, arrays, ranges); bad for I/O, small data, LinkedList
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
- *   <li>{@code parallel()}: runs on the shared ForkJoinPool; only for CPU-heavy work without side effects.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
+ *   <li>{@code parallel()}: runs on the shared ForkJoinPool; only for CPU-heavy work without side effects (أثر جانبي: تغيير حالة خارج الدالة).</li>
  *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
  *   <li>{@code IntStream.range(a, b)}: a to b-1 ({@code rangeClosed} includes b).</li>
  *   <li>{@code boxed()}: converts a primitive stream to a stream of wrapper objects.</li>
- *   <li>{@code ForkJoinPool}: work-stealing pool; {@code fork()} schedules a subtask, {@code join()} waits for it.</li>
+ *   <li>{@code ForkJoinPool}: work-stealing (سرقة المهام: الخيط الفارغ يأخذ مهام غيره) pool; {@code fork()} schedules a subtask, {@code join()} waits for it.</li>
  * </ul>
  */
 public final class ParallelStreams {

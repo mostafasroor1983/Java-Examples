@@ -7,12 +7,12 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Exercise 1 (items 1, 2, 10, 11, 12, 14, 17) - immutable card product catalogue entry. Reference solution.
+ * Exercise 1 (items 1, 2, 10, 11, 12, 14, 17) - immutable (غير قابل للتغيير بعد الإنشاء) card product catalogue entry. Reference solution.
  *
  * <ul>
  *   <li>Item 2: builder for the many optional attributes, validating cross-field rules in {@code build()}.</li>
- *   <li>Item 1: named static factory {@code standardDebit(code)} for the common case.</li>
- *   <li>Item 17: final class, private final fields, defensive copy of the feature set.</li>
+ *   <li>Item 1: named static factory (دالة إنشاء ثابتة بدل المنشئ) {@code standardDebit(code)} for the common case.</li>
+ *   <li>Item 17: final class, private final fields, defensive copy (نسخة دفاعية تمنع التعديل من الخارج) of the feature set.</li>
  *   <li>Items 10/11: equality by product code (the business key), hashCode consistent with it.</li>
  *   <li>Item 14: natural order by tier, then monthly fee, then code, built with Comparator combinators.</li>
  *   <li>Item 12: informative toString.</li>
@@ -22,7 +22,7 @@ import java.util.Set;
  * <ul>
  *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code toPlainString()}: the number without scientific notation ({@code 1000}, not {@code 1E+3}).</li>
  *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>

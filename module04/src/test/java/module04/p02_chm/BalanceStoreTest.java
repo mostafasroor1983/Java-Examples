@@ -82,7 +82,7 @@ class BalanceStoreTest {
         runConcurrently(threads, () -> {
             for (int i = 0; i < per; i++) s.credit("A", BigDecimal.ONE);
         });
-        // Not asserting strict inequality (a lucky run could be exact); assert the invariant that must hold.
+        // Not asserting strict inequality (a lucky run could be exact); assert the invariant (ثابت يجب أن يبقى صحيحاً دائماً) that must hold.
         assertTrue(s.balance("A").compareTo(new BigDecimal(threads * per)) <= 0);
     }
 

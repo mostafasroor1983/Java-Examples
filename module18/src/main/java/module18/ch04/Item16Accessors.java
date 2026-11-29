@@ -6,7 +6,7 @@ import java.util.Objects;
 /**
  * Item 16 - In public classes, use accessor methods, not public fields.
  *
- * <p>Public mutable fields give up encapsulation: no validation, no invariants, no thread-safety, no way to change the
+ * <p>Public mutable (قابل للتغيير بعد الإنشاء) fields give up encapsulation (التغليف: إخفاء الحالة الداخلية خلف الدوال): no validation, no invariants (ثابت يجب أن يبقى صحيحاً دائماً), no thread-safety (آمن عند الاستخدام من عدة خيوط معاً), no way to change the
  * representation later. Accessors (or a record, whose accessors are generated) keep control. Exposing fields is
  * tolerable only in private or package-private helper classes.
  *

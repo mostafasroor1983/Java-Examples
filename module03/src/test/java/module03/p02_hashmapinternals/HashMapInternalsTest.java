@@ -20,7 +20,7 @@ class HashMapInternalsTest {
 
     @Test
     void capacityForAvoidsResize() {
-        // 100 entries / 0.75 = 133.3 -> 256 table; threshold 192 >= 100
+        // 100 entries / 0.75 = 133.3 -> 256 table; threshold (حد يُطلق إجراءً عند تجاوزه) 192 >= 100
         assertEquals(256, HashMapInternals.capacityFor(100));
         assertTrue(HashMapInternals.resizeThreshold(HashMapInternals.capacityFor(100)) >= 100);
         assertEquals(12, HashMapInternals.resizeThreshold(16));

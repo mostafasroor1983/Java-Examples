@@ -21,5 +21,5 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 |---|---|---|---|---|
 | 01 | `explanations.p01_sealed`<br>Sealed payment outcomes | `PaymentOutcome` with Success/Failure/Pending and practice exercises | none (entry point) | - |
 
-**Checkpoint before moving on:** You can model payment outcomes as a sealed interface with records and exhaustive switches.
+**Checkpoint before moving on:** You can model payment outcomes as a sealed interface (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) with records and exhaustive (شمولية: تغطية كل الحالات الممكنة) switches.
 

@@ -6,9 +6,9 @@ to compile time. Background: module05.
 | Concept | One line |
 |---|---|
 | Invariance | `List<CardPayment>` is not a `List<Payment>` |
-| Erasure | type arguments vanish at runtime, so no `new T[]`, no `instanceof List<String>` |
-| PECS | producer `extends`, consumer `super` |
-| Heap pollution | a variable of a parameterised type refers to an object of another type |
+| Erasure (محو الأنواع: معاملات النوع تختفي وقت التشغيل) | type arguments vanish at runtime, so no `new T[]`, no `instanceof List<String>` |
+| PECS (المنتج extends والمستهلك super) | producer `extends`, consumer `super` |
+| Heap pollution (تلوث الكومة: متغير عام يشير إلى نوع خاطئ) | a variable of a parameterised type refers to an object of another type |
 
 ---
 
@@ -30,12 +30,12 @@ on the narrowest scope (a local variable), with a comment explaining why.
 **Proof.** `item27_narrowSuppressionStillTypeSafe`.
 
 ## Item 28 - Prefer lists to arrays
-**In short.** Arrays are covariant and reified (errors at runtime); generics are invariant and erased (errors at compile time).
+**In short.** Arrays are covariant (تغاير: النوع يتبع اتجاه الوراثة) and reified (errors at runtime); generics (الأنواع العامة) are invariant (ثابت يجب أن يبقى صحيحاً دائماً) and erased (errors at compile time).
 Mixing them produces warnings and errors, so prefer `List<E>`.
 **Example.** `Object[] amounts = new String[1]; amounts[0] = 42;` throws `ArrayStoreException`. `Chooser<T>` picks a random
 provider from a `List` using the Java 17 `RandomGenerator` API.
 **Java 17/21.** `RandomGenerator`/`RandomGeneratorFactory` (JEP 356, Java 17) give pluggable, reproducible generators.
-**Pitfalls.** Generic varargs (item 32) are arrays in disguise.
+**Pitfalls.** Generic varargs (معاملات متغيرة العدد) (item 32) are arrays in disguise.
 **Proof.** `item28_arraysFailAtRuntimeListsAtCompileTime`.
 
 ## Item 29 - Favor generic types
@@ -45,16 +45,16 @@ provider from a `List` using the Java 17 `RandomGenerator` API.
 **Proof.** `item29_genericBoundedQueue`.
 
 ## Item 30 - Favor generic methods
-**In short.** Static utilities should be generic for inference and type safety. Use recursive bounds for comparable types,
-and a generic singleton factory for stateless function objects.
+**In short.** Static utilities should be generic for inference and type safety. Use recursive bounds (قيد نوعي يشير إلى النوع نفسه) for comparable types,
+and a generic singleton factory for stateless (عديم الحالة) function objects.
 **Example.** `union(Set<? extends E>, Set<? extends E>)`, `max(Collection<? extends E>)` with
 `<E extends Comparable<? super E>>`, and `identity()`.
 **Proof.** `item30_genericMethodsInferTypes`.
 
 ## Item 31 - Use bounded wildcards to increase API flexibility
-**In short.** PECS: a parameter you read from is `? extends E`; one you write to is `? super E`. Never use wildcards in return types.
+**In short.** PECS: a parameter you read from is `? extends E`; one you write to is `? super E`. Never use wildcards (حرف البدل ? في الأنواع العامة) in return types.
 **Example.** `Buffer<Payment>.pushAll(List<CardPayment>)` and `drainTo(List<Object>)` both compile only thanks to wildcards.
-**Why it matters.** Libraries like ledgers and event buses are used with many subtypes; rigid signatures force callers to copy collections.
+**Why it matters.** Libraries like ledgers (دفتر الأستاذ: السجل المحاسبي للقيود) and event buses are used with many subtypes; rigid signatures force callers to copy collections.
 **Proof.** `item31_pecs`.
 
 ## Item 32 - Combine generics and varargs judiciously
@@ -70,10 +70,10 @@ lets it escape; then annotate with `@SafeVarargs`.
 different types. `Class.cast` adds a runtime check.
 **Example.** `PaymentContext.put(String.class, "trace-42")`, `get(Integer.class)`. A raw-typed attempt to store a String
 under `Integer.class` throws.
-**Why it matters.** Request contexts carry trace ids, risk scores and tiers without unchecked `Map<String, Object>` casting.
-**Pitfalls.** Cannot use non-reifiable keys (`List<String>.class`); consider super type tokens or dedicated key objects.
+**Why it matters.** Request contexts carry trace ids, risk scores (درجة المخاطر المحسوبة للمعاملة) and tiers without unchecked `Map<String, Object>` casting.
+**Pitfalls.** Cannot use non-reifiable keys (`List<String>.class`); consider super type tokens (رمز نوع يحفظ النوع العام الكامل عبر صنف فرعي مجهول) or dedicated key objects.
 **Proof.** `item33_typesafeHeterogeneousContainer`.
 
 ---
 **Say it in an interview.** "No raw types, warnings treated as errors, lists over arrays, PECS for parameters, `@SafeVarargs`
-only when the array never escapes, and `Class<T>` keys for heterogeneous containers."
+only when the array never escapes, and `Class<T>` keys for heterogeneous containers (حاوية تحفظ أنواعاً مختلفة بأمان عبر مفاتيح Class)."

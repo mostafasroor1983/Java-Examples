@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 /**
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  * </ul>
  */
 

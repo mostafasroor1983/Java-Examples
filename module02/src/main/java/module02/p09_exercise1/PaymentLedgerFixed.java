@@ -6,12 +6,12 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Same ledger, correct key: idempotent record + reliable find.
+ * Same ledger (دفتر الأستاذ: السجل المحاسبي للقيود), correct key: idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) record + reliable find.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
- *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة) (required for parallel).</li>
  *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
  * </ul>
  */

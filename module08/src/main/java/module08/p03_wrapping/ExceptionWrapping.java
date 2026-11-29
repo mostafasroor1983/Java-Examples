@@ -9,7 +9,7 @@ import java.util.concurrent.TimeoutException;
 
 /**
  * Wrapping: translate low-level exceptions into domain exceptions at layer boundaries,
- * always preserving the cause chain. Also: suppressed exceptions and the "swallow" anti-pattern.
+ * always preserving the cause chain. Also: suppressed exceptions (استثناء مكبوت مرفق بالاستثناء الأساسي) and the "swallow" anti-pattern.
  *
  * <p><b>APIs to know:</b>
  * <ul>

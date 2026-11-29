@@ -7,14 +7,14 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.LongAdder;
 
 /**
- * Demonstrates lost updates with a plain HashMap vs. correct results with CHM.merge / LongAdder.
+ * Demonstrates lost updates (تحديث مفقود: كتابة خيطٍ تمحو كتابة خيطٍ آخر) with a plain HashMap vs. correct results with CHM.merge / LongAdder.
  * Each `run*` method spins N threads incrementing M times and returns the observed total.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
- *   <li>{@code LongAdder}: striped counter, faster than AtomicLong under contention; {@code sum()} is not a snapshot.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code LongAdder}: striped counter (تقسيم القفل/العداد إلى شرائح لتقليل التنافس), faster than AtomicLong under contention (تنافس الخيوط على المورد نفسه); {@code sum()} is not a snapshot (لقطة متسقة للحالة في لحظة واحدة).</li>
  *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
  *   <li>{@code Thread.ofPlatform()} (Java 21): builder for normal OS threads (name, daemon...).</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>

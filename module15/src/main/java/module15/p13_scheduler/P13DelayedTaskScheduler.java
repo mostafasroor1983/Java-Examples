@@ -13,7 +13,7 @@ import java.util.function.LongSupplier;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code PriorityQueue}: a heap; {@code poll()} returns the smallest by comparator, but iteration order is not sorted.</li>
+ *   <li>{@code PriorityQueue}: a heap (الكومة); {@code poll()} returns the smallest by comparator, but iteration order is not sorted.</li>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
  *   <li>{@code scheduleAtFixedRate}: if a run throws, all future runs are silently cancelled; catch inside the task.</li>
  * </ul>

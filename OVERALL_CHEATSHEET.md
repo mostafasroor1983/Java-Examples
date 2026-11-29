@@ -17,16 +17,16 @@ so try first), and **where to look** in the repo if something feels shaky.
 | Time | Block | Topic | Repo |
 |---|---|---|---|
 | 0:00-0:10 | 0 | Interview format, golden rules, how to talk | module16 `docs/01` |
-| 0:10-0:50 | 1 | Money, value objects, equals/hashCode, immutability, collections | 01, 02, 03 |
+| 0:10-0:50 | 1 | Money, value objects (كائن قيمة: يُعرَّف بقيمته لا بهويته), equals/hashCode, immutability (غير قابل للتغيير بعد الإنشاء), collections | 01, 02, 03 |
 | 0:50-1:35 | 2 | Concurrency fundamentals, JMM, volatile, atomics, CAS | 09, 10 |
-| 1:35-2:10 | 3 | Concurrent collections, locks, deadlocks, thread pools | 04, 11 |
+| 1:35-2:10 | 3 | Concurrent collections, locks, deadlocks (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر), thread pools (مجموعة خيوط يُعاد استخدامها) | 04, 11 |
 | 2:10-2:20 | - | **Break** (walk, water, no screen) | |
-| 2:20-2:55 | 4 | CompletableFuture, resilience, virtual threads, structured concurrency | 08, 12, 13 |
-| 2:55-3:25 | 5 | Modern Java 17/21, generics, streams, exceptions | 05, 06, 07, 08, explanations |
-| 3:25-3:45 | 6 | JVM, GC, JIT, performance | 14 |
+| 2:20-2:55 | 4 | CompletableFuture, resilience (المرونة والتعافي من الأعطال), virtual threads (خيوط افتراضية خفيفة تديرها JVM), structured concurrency (تزامن مُهيكل: المهام الفرعية تعيش داخل نطاق أبيها) | 08, 12, 13 |
+| 2:55-3:25 | 5 | Modern Java 17/21, generics (الأنواع العامة), streams, exceptions | 05, 06, 07, 08, explanations |
+| 3:25-3:45 | 6 | JVM, GC, JIT (المترجم الفوري أثناء التشغيل), performance | 14 |
 | 3:45-3:50 | - | **Break** | |
 | 3:50-4:30 | 7 | Live-coding templates: type them from memory | 15, 16, 17 |
-| 4:30-4:50 | 8 | System design: payments, ledger, outbox, idempotency, scaling | 15, 16 `docs/08-09` |
+| 4:30-4:50 | 8 | System design: payments, ledger (دفتر الأستاذ: السجل المحاسبي للقيود), outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل), idempotency (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة), scaling | 15, 16 `docs/08-09` |
 | 4:50-5:00 | 9 | Rapid-fire round, phrases that score, final checklist | this file |
 
 Progress tracker: - [ ] 0 - [ ] 1 - [ ] 2 - [ ] 3 - [ ] 4 - [ ] 5 - [ ] 6 - [ ] 7 - [ ] 8 - [ ] 9
@@ -36,17 +36,17 @@ Progress tracker: - [ ] 0 - [ ] 1 - [ ] 2 - [ ] 3 - [ ] 4 - [ ] 5 - [ ] 6 - [ ] 
 ## Block 0 (10 min) - Format and golden rules
 
 **Typical loop:** screening -> live coding (60-90 min, your IDE, tests expected) -> Java deep dive (they push until you reach your
-edge) -> system design (payments, ledger, exactly-once) -> behavioural.
+edge) -> system design (payments, ledger, exactly-once (مرة واحدة بالضبط)) -> behavioural.
 
-**Live-coding scoring order:** correctness and invariants -> tests -> clarity -> concurrency awareness -> communication.
-Working code with one missing edge case beats a perfect design without running tests.
+**Live-coding scoring order:** correctness and invariants (ثابت يجب أن يبقى صحيحاً دائماً) -> tests -> clarity -> concurrency awareness -> communication.
+Working code with one missing edge case (حالة حدّية نادرة) beats a perfect design without running tests.
 
 **The 6-step rhythm (say it, then do it):**
 1. Restate the problem; ask about money type, currencies, concurrency, idempotency, scale.
 2. List **invariants** out loud ("balance never negative", "money conserved", "each request applied once").
 3. Pick data structures and the synchronisation mechanism; say what you rejected and why.
 4. Smallest end-to-end slice + one test; run it.
-5. Add edge cases, then the concurrent test (latch start, timeout finish, exact totals).
+5. Add edge cases, then the concurrent test (latch start, timeout (مهلة زمنية قصوى) finish, exact totals).
 6. Close with production notes: DB constraints, outbox, metrics, what you skipped.
 
 **When you do not know:** "I haven't used X in production; my understanding is ... and I would verify by ...". Never bluff
@@ -60,18 +60,18 @@ numbers or API names.
 - `BigDecimal` always; `new BigDecimal("0.10")` or `BigDecimal.valueOf(double)`, **never** `new BigDecimal(0.1)` (= 0.1000000000000000055...).
 - Compare with `compareTo`; `equals` is scale-sensitive: `1.0` != `1.00`. Normalise scale in the constructor (`setScale(currencyDigits, ...)`).
 - `divide(x)` throws on 1/3: always `divide(x, scale, RoundingMode.HALF_EVEN)`. Round **once**, at the end.
-- `HALF_EVEN` (banker's) is the default for fairness; `DOWN` when the institution must never pay out unpriced fractions (FX payouts). State the policy.
+- `HALF_EVEN` (banker's) is the default for fairness; `DOWN` when the institution must never pay out unpriced fractions (FX payouts (صرف مبلغ إلى المستفيد)). State the policy.
 - Currency scale: EUR/USD/GBP 2, JPY 0, BHD/KWD 3 (`Currency.getDefaultFractionDigits()`).
 - Splitting 100.00 / 3 -> 33.34 + 33.33 + 33.33 (largest remainder), never lose a cent (module02 `MoneyAllocator`).
-- Hot paths may use `long` minor units + `Math.multiplyExact` (module14 `MinorUnitFees`), property-tested against `BigDecimal`.
+- Hot paths may use `long` minor units (أصغر وحدة للعملة مثل السنت) + `Math.multiplyExact` (module14 `MinorUnitFees`), property-tested against `BigDecimal`.
 - Messages and files: `toPlainString()` (never `1E+3`). DB: `NUMERIC(19,4)` + currency column, never `FLOAT`.
 
 ### Value objects and immutability
 - Records: final, `equals/hashCode/toString` from all components, compact constructor for validation.
 - Records are **shallowly** immutable: `List.copyOf` in the compact constructor; arrays must be cloned in **and** out, and need
   `Arrays.equals/hashCode` overrides (module02 `SignedSettlementBatch`).
-- A record's default `toString` prints secrets: override it to mask PANs (module02 `CardNumber`).
-- Immutable class recipe: `final` class, `private final` fields, no setters, defensive copies in/out, `java.time` not `Date`, no `this` escape.
+- A record's default `toString` prints secrets: override it to mask PANs (رقم البطاقة الأساسي) (module02 `CardNumber`).
+- Immutable class recipe: `final` class, `private final` fields, no setters, defensive copies (نسخة دفاعية تمنع التعديل من الخارج) in/out, `java.time` not `Date`, no `this` escape.
 - `Collections.unmodifiableList` is a **view**; `List.copyOf` is a **copy**. `List.of` rejects `null`.
 - Typed IDs: `record AccountId(String value)` so you cannot pass a wallet id as an account id.
 
@@ -87,7 +87,7 @@ Reflexive, symmetric, transitive, consistent, `x.equals(null) == false`; equal o
 ### Collections - choose in 10 seconds
 | Need | Use | Cost |
 |---|---|---|
-| List, index, iteration | `ArrayList` (grows 1.5x) | O(1) get, amortised O(1) add |
+| List, index, iteration | `ArrayList` (grows 1.5x) | O(1) get, amortised (متوسط التكلفة على المدى الطويل) O(1) add |
 | Stack / queue / deque | `ArrayDeque` (never `Stack`, rarely `LinkedList`) | O(1) ends |
 | Priority | `PriorityQueue` (heap; **iteration is not sorted**) | O(log n) offer/poll |
 | Key lookup | `HashMap` | O(1) avg |
@@ -96,17 +96,17 @@ Reflexive, symmetric, transitive, consistent, `x.equals(null) == false`; equal o
 | Enum keys | `EnumMap` / `EnumSet` | array-backed |
 
 ### HashMap internals (numbers they ask for)
-- Default capacity 16, load factor 0.75, resize when `size > capacity x 0.75`, capacity always a power of two.
+- Default capacity 16, load factor (معامل التحميل: نسبة الامتلاء قبل التوسيع) 0.75, resize when `size > capacity x 0.75`, capacity always a power of two.
 - `hash = h ^ (h >>> 16)`; index `= (n - 1) & hash`.
-- Bucket becomes a red-black tree at **8** nodes if the table has at least **64** buckets (otherwise it resizes); back to a list at **6**.
-- Treeified lookups are O(log n) only if keys are `Comparable`.
+- Bucket (خانة في جدول التجزئة) becomes a red-black tree (شجرة حمراء-سوداء متوازنة) at **8** nodes if the table has at least **64** buckets (otherwise it resizes); back to a list at **6**.
+- Treeified (تحويل سلسلة الدلو إلى شجرة) lookups are O(log n) only if keys are `Comparable`.
 - Resize splits each bucket into "lo" and "hi" lists, no rehash needed.
 - Pre-size: `new HashMap<>((int) (expected / 0.75f) + 1)`; `new HashMap<>(expected)` still resizes.
 - `HashMap`: one `null` key allowed; `ConcurrentHashMap` and `Hashtable`: no nulls. Iteration order unspecified and changes after resize.
 
 ### Fintech applications
-- Reconciliation = hash join: index statement by reference, walk the ledger once -> O(n + m) (module03 `StatementReconciler`).
-- Balance as of a date = `TreeMap.floorEntry`; back-valued posting updates `tailMap(valueDate, true)` (module03 `BalanceHistory`).
+- Reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك) = hash join: index statement by reference, walk the ledger once -> O(n + m) (module03 `StatementReconciler`).
+- Balance as of a date = `TreeMap.floorEntry`; back-valued posting (قيد مُرحَّل بتاريخ قيمة سابق، يعيد احتساب كل الأرصدة بعده) updates `tailMap(valueDate, true)` (module03 `BalanceHistory`).
 
 ### Self-quiz
 <details><summary>1. Why does <code>new BigDecimal("2.50").equals(new BigDecimal("2.5"))</code> return false, and what do you do about it?</summary>
@@ -116,10 +116,10 @@ Scale is part of equality (250x10^-2 vs 25x10^-1). Use <code>compareTo</code> fo
 hashCode not overridden (or inconsistent with equals); key mutated after insertion; equals broken (e.g. asymmetric or wrong parameter type <code>equals(Account)</code> overload instead of override).
 </details>
 <details><summary>3. Is a record immutable?</summary>
-Shallowly. Components are final, but a mutable component (List, array, Date) can still change unless copied in the compact constructor, and arrays must also be copied out.
+Shallowly. Components are final, but a mutable (قابل للتغيير بعد الإنشاء) component (List, array, Date) can still change unless copied in the compact constructor, and arrays must also be copied out.
 </details>
 <details><summary>4. How do you build an LRU cache in 10 lines?</summary>
-<code>LinkedHashMap</code> with <code>accessOrder = true</code> and override <code>removeEldestEntry(e) -> size() > capacity</code>. Not thread-safe: wrap with a lock or use Caffeine in production.
+<code>LinkedHashMap</code> with <code>accessOrder = true</code> and override <code>removeEldestEntry(e) -> size() > capacity</code>. Not thread-safe (آمن عند الاستخدام من عدة خيوط معاً): wrap with a lock or use Caffeine in production.
 </details>
 <details><summary>5. When is TreeMap better than HashMap?</summary>
 When you need ordering or range queries: tiered fees (<code>floorEntry(amount)</code>), balance as of a date, time-range history, top-N by key.
@@ -132,9 +132,9 @@ When you need ordering or range queries: tiered fees (<code>floorEntry(amount)</
 ## Block 2 (45 min) - Concurrency fundamentals, JMM, atomics
 
 ### The three guarantees
-| Tool | Atomicity | Visibility | Ordering |
+| Tool | Atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) | Visibility | Ordering |
 |---|---|---|---|
-| `synchronized` / `Lock` | yes (critical section) | yes (unlock happens-before next lock) | yes |
+| `synchronized` / `Lock` | yes (critical section (المقطع الحرج الذي يحميه القفل)) | yes (unlock happens-before (علاقة يحدث-قبل: تضمن أن يرى خيطٌ ما كتبه خيطٌ آخر) next lock) | yes |
 | `volatile` | **only single reads/writes** (also makes `long`/`double` writes atomic) | yes | yes (no reordering across it) |
 | `Atomic*` / `VarHandle` CAS | single variable read-modify-write | yes | yes |
 | `final` fields | n/a | yes, after constructor completes (if `this` did not escape) | n/a |
@@ -172,8 +172,8 @@ private static volatile Config instance;
 ### Threads and coordination
 - Lifecycle: NEW -> RUNNABLE -> BLOCKED (monitor) / WAITING / TIMED_WAITING -> TERMINATED.
 - Interruption is cooperative: blocking calls throw `InterruptedException` and **clear the flag**; restore with
-  `Thread.currentThread().interrupt()` or propagate. CPU loops poll `isInterrupted()`.
-- `wait()` always in a `while` loop (spurious wake-ups, stolen conditions); prefer `notifyAll()`; never lock on `this` or a String literal.
+  `Thread.currentThread().interrupt()` or propagate (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط). CPU loops poll `isInterrupted()`.
+- `wait()` always in a `while` loop (spurious wake-ups (استيقاظ زائف دون إشعار), stolen conditions); prefer `notifyAll()`; never lock on `this` or a String literal.
 - `CountDownLatch` one-shot event count; `CyclicBarrier` reusable meeting point; `Semaphore` permits / admission control; `Phaser` dynamic phases.
 - Executors: submit `Callable`, read `Future.get()` (exceptions arrive wrapped in `ExecutionException`); `execute(Runnable)` sends exceptions to the uncaught handler.
 - Shutdown: `shutdown()` -> `awaitTermination()` -> `shutdownNow()` -> `awaitTermination()`.
@@ -181,24 +181,24 @@ private static volatile Config instance;
 - `ThreadLocal` on pools: lost context (pool thread empty) and leaked context (not removed) -> capture at submit, restore and clear in `finally` (module09).
 
 ### Lock-free notes
-- CAS failure under contention = retries (CPU). Very hot counters: `LongAdder` (striped cells, sum on read).
+- CAS failure under contention (تنافس الخيوط على المورد نفسه) = retries (إعادة المحاولة) (CPU). Very hot counters: `LongAdder` (striped cells, sum on read).
 - ABA: value goes A -> B -> A and a CAS on a reference succeeds wrongly; fix with `AtomicStampedReference` or never reuse nodes. Not an issue for plain counters.
-- CAS functions in `updateAndGet`/`accumulateAndGet` may run several times: must be side-effect free.
+- CAS functions in `updateAndGet`/`accumulateAndGet` may run several times: must be side-effect (أثر جانبي: تغيير حالة خارج الدالة) free.
 
 ### Self-quiz
 <details><summary>1. Why does a reader thread spin forever on a plain <code>boolean running</code>?</summary>
 No happens-before edge: the JIT may hoist the read out of the loop or the CPU may keep a stale value. Make it <code>volatile</code> (or use an AtomicBoolean / lock).
 </details>
 <details><summary>2. Two volatile fields bid and ask, updated one after the other. What can a reader see?</summary>
-A torn pair: new bid with old ask, even a crossed market (bid > ask). Volatile is per field. Publish one immutable snapshot through a single volatile/AtomicReference.
+A torn pair: new bid with old ask, even a crossed market (bid > ask). Volatile is per field. Publish one immutable snapshot (لقطة متسقة للحالة في لحظة واحدة) through a single volatile/AtomicReference.
 </details>
 <details><summary>3. What does <code>synchronized</code> give you that <code>volatile</code> does not?</summary>
-Mutual exclusion, so compound actions (check-then-act, read-modify-write, multi-field updates) are atomic.
+Mutual exclusion (استبعاد متبادل: خيط واحد فقط في كل مرة), so compound actions (check-then-act, read-modify-write, multi-field updates) are atomic.
 </details>
 <details><summary>4. Why is <code>Thread.sleep</code> not a synchronisation tool in tests?</summary>
 No happens-before guarantee and timing-dependent: slow and flaky. Use latches, futures with timeouts, and assert invariants.
 </details>
-<details><summary>5. What is safe publication? Give three ways.</summary>
+<details><summary>5. What is safe publication (نشر آمن: يرى الخيط الآخر الكائن مكتمل البناء)? Give three ways.</summary>
 Making a fully constructed object visible to other threads with a happens-before edge: store into a volatile/atomic field, a final field of an object that is itself safely published, a concurrent collection, or under a lock; static initialiser also works.
 </details>
 <details><summary>6. When would you pick LongAdder over AtomicLong?</summary>
@@ -223,22 +223,22 @@ map.putIfAbsent(id, v);                          // idempotency claim: null retu
 map.computeIfPresent(id, (key, bal) -> { if (bal.compareTo(a) < 0) throw ...; return bal.subtract(a); });
 map.replace(id, expected, updated);              // CAS on the value
 ```
-- CHM (Java 8+): CAS into empty bins, `synchronized` on the bin head otherwise, lock-free reads, no global lock, no null keys/values.
+- CHM (Java 8+): CAS into empty bins, `synchronized` on the bin head otherwise, lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً) reads, no global lock, no null keys/values.
 - `size()`, `isEmpty()`, iteration: **weakly consistent** (no `ConcurrentModificationException`, may miss concurrent updates). Fine for metrics, never for money totals.
 - `compute*` functions: short, no I/O, **never touch the same map** (`IllegalStateException: Recursive update` or deadlock).
-- Memoizer without stampede: store `CompletableFuture`s, install atomically, load **outside** the bin lock, remove failed futures (module04 `FxRateCache`).
+- Memoizer (حفظ نتيجة الحساب لإعادة استخدامها) without stampede (تدافع: طلبات كثيرة تعيد حساب القيمة نفسها معاً): store `CompletableFuture`s, install atomically, load **outside** the bin lock, remove failed futures (module04 `FxRateCache`).
 
 | Need | Pick |
 |---|---|
 | Concurrent map / sorted map | `ConcurrentHashMap` / `ConcurrentSkipListMap` |
-| Bounded producer-consumer with back-pressure | `ArrayBlockingQueue` / `LinkedBlockingQueue(capacity)` |
+| Bounded producer-consumer (نمط المنتج والمستهلك عبر طابور) with back-pressure | `ArrayBlockingQueue` / `LinkedBlockingQueue(capacity)` |
 | Lock-free unbounded queue (no back-pressure!) | `ConcurrentLinkedQueue` |
 | Direct hand-off | `SynchronousQueue` |
 | Delayed retries | `DelayQueue` (`drainTo` only moves **expired** elements) |
 | Read-mostly listeners / rules | `CopyOnWriteArrayList` (O(n) per write, snapshot iteration) |
 | Hot counter | `LongAdder` |
 
-`BlockingQueue`: `put` blocks, `offer` returns false (or waits with timeout), `add` throws. Stop consumers with a poison pill per consumer or interruption.
+`BlockingQueue`: `put` blocks, `offer` returns false (or waits with timeout), `add` throws. Stop consumers with a poison pill (رسالة إيقاف خاصة تُنهي المستهلك) per consumer or interruption.
 
 ### Locks
 | Lock | When | Watch out |
@@ -246,15 +246,15 @@ map.replace(id, expected, updated);              // CAS on the value
 | `synchronized` | simple critical section | no timeout, not interruptible |
 | `ReentrantLock` | `tryLock(timeout)`, `lockInterruptibly`, fairness, several `Condition`s | `unlock()` in `finally` |
 | `ReentrantReadWriteLock` | read-mostly data; consistent snapshots (transfers take read, snapshot takes write) | no read->write upgrade (self-deadlock); downgrade OK |
-| `StampedLock` | very read-heavy, optimistic reads | not reentrant, no conditions |
+| `StampedLock` | very read-heavy, optimistic reads | not reentrant (قابل لإعادة الدخول: يمكن للخيط نفسه أخذ القفل مرة أخرى), no conditions |
 
-`Condition` rules: `await` in a `while`, `signalAll` when waiters wait for different predicates, use `awaitNanos(remaining)` for deadlines (module11 `FundingAwaitAccount`).
+`Condition` rules: `await` in a `while`, `signalAll` when waiters wait for different predicates, use `awaitNanos(remaining)` for deadlines (موعد نهائي مطلق لإنهاء العملية) (module11 `FundingAwaitAccount`).
 
 ### Deadlock, livelock, starvation
 - Coffman conditions: mutual exclusion + hold-and-wait + no pre-emption + circular wait. Break circular wait: **global lock order by account id**.
-- Alternative: `tryLock(timeout)` + release all + **jittered** back-off (no jitter -> livelock).
+- Alternative: `tryLock(timeout)` + release all + **jittered** back-off (no jitter (عشوائية في التأخير لمنع تزامن المحاولات) -> livelock (انشغال بلا تقدّم: خيوط تتراجع لبعضها باستمرار)).
 - Detect: `jstack <pid>` / `jcmd <pid> Thread.print` ("Found one Java-level deadlock"), `ThreadMXBean.findDeadlockedThreads()` in a watchdog (module11 `DeadlockDetector`). Threads stuck in `synchronized` cannot be interrupted; `lockInterruptibly` can.
-- Starvation: unfair locks, saturated pools; fair locks cost throughput.
+- Starvation (تجويع: خيط لا يحصل على المورد أبداً): unfair locks, saturated pools; fair locks cost throughput (الإنتاجية: عدد العمليات في وحدة الزمن).
 - Thread-pool deadlock: tasks blocking on sub-tasks queued in the same bounded pool.
 
 ```java
@@ -267,14 +267,14 @@ first.lock(); try { second.lock(); try { /* check, debit, credit */ } finally { 
 - Order: core threads -> **queue** -> extra threads up to max (only when the queue is full) -> rejection.
 - Rejection: `AbortPolicy` (throw; map to 429/503 for APIs), `CallerRunsPolicy` (natural back-pressure), `DiscardPolicy`, `DiscardOldestPolicy` (dangerous for payments).
 - `newFixedThreadPool`: unbounded `LinkedBlockingQueue` (hidden overload, OOM). `newCachedThreadPool`: unbounded threads. Production: explicit `ThreadPoolExecutor`, bounded queue, named threads, metrics.
-- Sizing: CPU-bound about `cores` (+1); I/O-bound `cores x (1 + wait/compute)`, capped by the downstream pool size.
+- Sizing: CPU-bound about `cores` (+1); I/O-bound `cores x (1 + wait/compute)`, capped by the downstream (الخدمة التالية التي نستدعيها) pool size.
 
 ### Self-quiz
 <details><summary>1. Why is <code>map.get</code> + <code>map.put</code> broken on ConcurrentHashMap if CHM is thread-safe?</summary>
 Each call is atomic, the pair is not: another thread can write between them, so updates are lost. Use merge/compute/putIfAbsent.
 </details>
 <details><summary>2. How do you get a consistent total of all balances while transfers run?</summary>
-Iterating a CHM is weakly consistent and can see a debit without its credit. Use a read-write gate (transfers hold read, snapshot holds write), an immutable snapshot, or the DB's snapshot isolation.
+Iterating a CHM is weakly consistent and can see a debit (قيد خصم من الحساب) without its credit. Use a read-write gate (transfers hold read, snapshot holds write), an immutable snapshot, or the DB's snapshot isolation (عزل اللقطة: كل معاملة ترى نسخة ثابتة من البيانات).
 </details>
 <details><summary>3. Your service hangs, CPU is idle. What do you do?</summary>
 Take 2-3 thread dumps a few seconds apart (jstack/jcmd), look for BLOCKED threads and a deadlock report, identify lock owners, check DB locks too. Fix with lock ordering or tryLock with timeouts.
@@ -283,7 +283,7 @@ Take 2-3 thread dumps a few seconds apart (jstack/jcmd), look for BLOCKED thread
 Only after the queue holds 100 tasks and a new task arrives. Many people expect threads to grow first.
 </details>
 <details><summary>5. When is CopyOnWriteArrayList wrong?</summary>
-Write-heavy or large lists: each write copies the array. Right for listeners, fraud rules, configuration read on every request.
+Write-heavy or large lists: each write copies the array. Right for listeners, fraud (الاحتيال) rules, configuration read on every request.
 </details>
 
 **If shaky, open:** `module04/docs/module04.md` ("When a concurrent collection is NOT enough"), `module11/docs/module11.md`.
@@ -316,12 +316,12 @@ common `ForkJoinPool` shared by parallel streams; recover per branch before `all
 ### Resilience layers (outermost first)
 | Layer | Why | Repo |
 |---|---|---|
-| Rate limiter | protect us from clients (429 + `Retry-After`) | 04, 15 P07, 16, 17 |
-| Timeout / deadline | bound latency to the caller's SLA | 12 |
-| Bulkhead | bound in-flight calls per dependency, fail fast | 12 `AsyncBulkhead` |
-| Circuit breaker | CLOSED -> OPEN -> HALF_OPEN; stop calling a dead dependency | 08 |
-| Retry | only retryable errors, capped exponential backoff + **full jitter**, max attempts, overall deadline, **same idempotency key** | 12 `AsyncRetry`, 15 P12 |
-| Fallback | cached FX rate with staleness limit, "processing" status, manual review | 04, 12 |
+| Rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) | protect us from clients (429 + `Retry-After`) | 04, 15 P07, 16, 17 |
+| Timeout / deadline | bound latency (زمن الاستجابة) to the caller's SLA (اتفاقية مستوى الخدمة مع العميل) | 12 |
+| Bulkhead (عزل الموارد كحواجز السفينة لمنع انتشار العطل) | bound in-flight calls per dependency, fail fast | 12 `AsyncBulkhead` |
+| Circuit breaker (قاطع الدائرة: يوقف الاستدعاءات مؤقتاً لخدمة متعطلة) | CLOSED -> OPEN -> HALF_OPEN; stop calling a dead dependency | 08 |
+| Retry | only retryable errors, capped exponential backoff (تأخير أُسّي متزايد بين المحاولات) + **full jitter**, max attempts, overall deadline, **same idempotency key (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة)** | 12 `AsyncRetry`, 15 P12 |
+| Fallback (بديل احتياطي عند الفشل) | cached FX rate (سعر صرف العملة) with staleness limit, "processing" status, manual review | 04, 12 |
 
 **Timeout is not failure (most important payments rule).** The provider may have executed the payment.
 Query status by idempotency key -> ACCEPTED/REJECTED: done; NOT_FOUND: resubmit **once** with the same key; still unknown:
@@ -330,18 +330,18 @@ park and reconcile. Never tell the customer "failed", never resubmit as a new pa
 ### Rate limiters
 | Algorithm | Memory/key | Accuracy | Bursts |
 |---|---|---|---|
-| Fixed window | O(1) | up to 2x at boundary | yes, at the boundary |
+| Fixed window (نافذة زمنية ثابتة تبدأ من جديد كل فترة) | O(1) | up to 2x at boundary | yes, at the boundary |
 | Sliding log | O(limit) | exact | no |
-| Sliding window counter | O(1) | approximate (weighted previous window) | smoothed |
-| Token bucket | O(1) | exact on average | up to capacity |
+| Sliding window (نافذة منزلقة تتحرك مع الزمن) counter | O(1) | approximate (weighted previous window) | smoothed |
+| Token bucket (دلو الرموز: رصيد يُعاد ملؤه بمعدل ثابت) | O(1) | exact on average | up to capacity |
 Distributed: per-node limiters allow N x limit; Redis `INCR`+`EXPIRE` or Lua; decide fail-open vs fail-closed (closed for login/OTP/payments).
 
 ### Virtual threads (Java 21 final; preview in 19/20)
 - Blocking unmounts the virtual thread from its carrier (small `ForkJoinPool`); millions are cheap.
 - One per task: `Executors.newVirtualThreadPerTaskExecutor()` in try-with-resources (`close()` waits).
 - **Never pool them**; limit downstream concurrency with a `Semaphore` sized to the DB/provider pool (module13 `BoundedVirtualFanOut`).
-- Good: I/O-bound handlers, batch fan-out. Bad: CPU-bound risk/pricing (use about `cores` platform threads), low-latency hot paths.
-- Pinning (JDK 21-23): blocking inside `synchronized` or native frames pins the carrier -> use `ReentrantLock`; diagnose with
+- Good: I/O-bound handlers, batch fan-out (توزيع العمل على عدة مهام بالتوازي). Bad: CPU-bound risk/pricing (use about `cores` platform threads), low-latency hot paths.
+- Pinning (تثبيت الخيط الافتراضي على خيطه الحامل فلا يُحرَّر) (JDK 21-23): blocking inside `synchronized` or native frames pins the carrier -> use `ReentrantLock`; diagnose with
   `-Djdk.tracePinnedThreads=full` or JFR `jdk.VirtualThreadPinned`. Fixed for `synchronized` in JDK 24 (JEP 491).
 - `ThreadLocal` caches multiplied by millions of threads = memory problem.
 - Structured concurrency (21 **preview**): `ShutdownOnFailure` (all required, first failure cancels siblings, `throwIfFailed`),
@@ -353,13 +353,13 @@ Distributed: per-node limiters allow N x limit; Redis `INCR`+`EXPIRE` or Lua; de
 thenApply maps a value (returns U); thenCompose chains a function returning a CompletableFuture&lt;U&gt; and flattens it. Using thenApply there gives CompletableFuture&lt;CompletableFuture&lt;U&gt;&gt;.
 </details>
 <details><summary>2. Why jitter in retries?</summary>
-Without it, all clients that failed together retry together (thundering herd) and knock the recovering service over again.
+Without it, all clients that failed together retry together (thundering herd (اندفاع جماعي: طلبات كثيرة في اللحظة نفسها)) and knock the recovering service over again.
 </details>
 <details><summary>3. With virtual threads, why still use a Semaphore?</summary>
-Threads are no longer the bottleneck, the DB/provider is. 10,000 virtual threads against a 20-connection pool need explicit admission control and timeouts.
+Threads are no longer the bottleneck (عنق الزجاجة الذي يحد الأداء), the DB/provider is. 10,000 virtual threads against a 20-connection pool need explicit admission control and timeouts.
 </details>
-<details><summary>4. A card authorisation call times out. Exact steps?</summary>
-Do not approve, do not decline. Query status by idempotency key; resubmit only on NOT_FOUND with the same key; otherwise mark UNKNOWN, show "processing", reconcile with the provider's settlement file.
+<details><summary>4. A card authorisation (تفويض البطاقة: حجز المبلغ مؤقتاً قبل التحصيل) call times out. Exact steps?</summary>
+Do not approve, do not decline. Query status by idempotency key; resubmit only on NOT_FOUND with the same key; otherwise mark UNKNOWN, show "processing", reconcile with the provider's settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) file.
 </details>
 <details><summary>5. Circuit breaker vs retry vs bulkhead?</summary>
 Retry absorbs transient faults; breaker stops calls to a failing dependency (fail fast, give it time); bulkhead caps concurrency so one slow dependency cannot exhaust shared resources.
@@ -374,9 +374,9 @@ Retry absorbs transient faults; breaker stops calls to a failing dependency (fai
 ### Java version map (say this precisely)
 | Feature | 17 | 19 / 20 | 21 |
 |---|---|---|---|
-| Records (16), sealed types (17), `instanceof` patterns (16), switch expressions (14), text blocks (15), `Stream.toList()` (16) | final | final | final |
+| Records (16), sealed types (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) (17), `instanceof` patterns (16), switch expressions (14), text blocks (15), `Stream.toList()` (16) | final | final | final |
 | `switch` type patterns, guards `when`, `case null` | preview | preview | **final** |
-| Record patterns (deconstruction, nested) | - | preview | **final** |
+| Record patterns (نمط السجل: فحص النوع وتفكيك الحقول معاً) (deconstruction, nested) | - | preview | **final** |
 | Virtual threads | - | preview | **final** |
 | Structured concurrency | - | incubator | preview |
 | Scoped values | - | incubator (20) | preview |
@@ -395,14 +395,14 @@ return switch (outcome) {                                 // no default: adding 
 };
 ```
 State machines: one record per state carrying only valid data; pure transition function `(state, command) -> state`
-(module07 `TransactionLifecycle`; Java 17 version uses `instanceof` chains without exhaustiveness checking).
+(module07 `TransactionLifecycle`; Java 17 version uses `instanceof` chains without exhaustiveness (شمولية: تغطية كل الحالات الممكنة) checking).
 
 ### Generics
 - Invariance: `List<Card>` is not a `List<PaymentMethod>`.
-- **PECS**: producer `? extends T` (read), consumer `? super T` (write); `Comparator<? super T>`; `<T extends Comparable<? super T>>`.
-- Erasure: no `new T[]`, no `instanceof List<String>`, type tokens `Class<T>`, bridge methods, heap pollution with generic varargs (`@SafeVarargs`).
-- Never return wildcards; isolate and comment each `@SuppressWarnings("unchecked")`.
-- Phantom types: `Amount<EUR>` + `Amount<USD>` does not compile (module05); runtime check at the deserialisation boundary.
+- **PECS (المنتج extends والمستهلك super)**: producer `? extends T` (read), consumer `? super T` (write); `Comparator<? super T>`; `<T extends Comparable<? super T>>`.
+- Erasure (محو الأنواع: معاملات النوع تختفي وقت التشغيل): no `new T[]`, no `instanceof List<String>`, type tokens (تمرير كائن Class لاسترجاع النوع وقت التشغيل) `Class<T>`, bridge methods (دالة جسر يولدها المترجم بسبب محو الأنواع), heap pollution (تلوث الكومة: متغير عام يشير إلى نوع خاطئ) with generic varargs (معاملات متغيرة العدد) (`@SafeVarargs`).
+- Never return wildcards (حرف البدل ? في الأنواع العامة); isolate and comment each `@SuppressWarnings("unchecked")`.
+- Phantom types (نوع شبحي: للتمييز وقت الترجمة فقط): `Amount<EUR>` + `Amount<USD>` does not compile (module05); runtime check at the deserialisation (إلغاء التسلسل: إعادة بناء الكائن من البايتات) boundary.
 - `Result<T, E>` sealed `Ok`/`Err` for expected failures.
 
 ### Streams
@@ -410,7 +410,7 @@ State machines: one record per state carrying only valid data; pure transition f
 - Money: `reduce(BigDecimal.ZERO, BigDecimal::add)` or `reducing(...)`, never `mapToDouble().sum()`.
 - `toMap` throws on duplicate keys (pass a merge function) and NPEs on null values; `groupingBy(k, TreeMap::new, downstream)` for deterministic reports.
 - `count()` may skip `map`/`peek` (side effects not run); no side effects in intermediate ops.
-- Parallel streams: only large, CPU-bound, associative, measured; they share the common pool; never blocking I/O.
+- Parallel streams: only large, CPU-bound, associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة), measured; they share the common pool; never blocking I/O.
 - `Optional`: return type only; `orElseThrow(() -> new DomainException(...))`, not `get()`; not for fields/parameters.
 
 ### Exceptions
@@ -443,22 +443,22 @@ Either is defensible; modern practice: unchecked domain exception or, better at 
 
 - **Memory areas:** heap (young: eden + survivors, old), metaspace (class metadata, replaced PermGen in 8), thread stacks, code cache. String pool lives in the heap (since 7).
 - **Class loading:** bootstrap -> platform -> application, parent-first delegation; initialisation on first active use; compile-time constants are inlined and do not trigger init; class init is thread-safe (holder idiom).
-- **JIT:** interpreter -> C1 -> C2 (hot after about 10k invocations); inlining of monomorphic call sites; megamorphic (3+ types) sites are slower; escape analysis can remove allocations; first requests after deploy are slow (warm-up, CDS/AOT).
-- **GC:** most objects die young; allocation rate drives young GC frequency; medium-lived objects get promoted and cause expensive old-gen work.
+- **JIT:** interpreter -> C1 -> C2 (hot after about 10k invocations); inlining (تضمين: نسخ جسم الدالة مكان استدعائها) of monomorphic (استدعاء يرى نوعاً واحداً فقط فيسهل تضمينه) call sites; megamorphic (استدعاء يرى أنواعاً كثيرة فيمنع التضمين) (3+ types) sites are slower; escape analysis (تحليل الهروب: إزالة التخصيص إن لم يخرج الكائن من الدالة) can remove allocations; first requests after deploy are slow (warm-up (الإحماء: تشغيل أولي حتى يُحسِّن JIT الشيفرة), CDS/AOT).
+- **GC:** most objects die young; allocation rate (معدل تخصيص الذاكرة) drives young GC frequency; medium-lived objects get promoted and cause expensive old-gen work.
 
 | GC | Pauses | Fit |
 |---|---|---|
-| G1 (default since 9) | target via `-XX:MaxGCPauseMillis`, tens of ms | most services |
-| ZGC (prod since 15, generational in 21) | sub-millisecond | latency-critical APIs |
+| G1 (جامع القمامة الافتراضي بهدف لزمن التوقف) (default since 9) | target via `-XX:MaxGCPauseMillis`, tens of ms | most services |
+| ZGC (جامع قمامة بتوقفات أقل من ميلي ثانية) (prod since 15, generational in 21) | sub-millisecond | latency-critical APIs |
 | Parallel | longer pauses, best throughput | batch (EOD, statements) |
 
-- **Boxing:** `Integer` cache -128..127 (`==` works by accident inside it); `Long sum` in loops allocates; use primitives/primitive streams.
-- **False sharing:** independent hot fields on one 64-byte cache line -> padding / `@Contended` / `LongAdder`-style striping.
+- **Boxing (تغليف القيم الأولية في كائنات وفكها):** `Integer` cache -128..127 (`==` works by accident inside it); `Long sum` in loops allocates; use primitives/primitive streams.
+- **False sharing (مشاركة زائفة: متغيرات مستقلة في سطر الذاكرة المؤقتة نفسه):** independent hot fields on one 64-byte cache line (سطر ذاكرة التخزين المؤقت للمعالج، عادة 64 بايت) -> padding / `@Contended` / `LongAdder`-style striping.
 - **Contention:** shorter critical sections, striping, CHM, fewer shared writes.
 - **Strings:** `+` in loops is O(n^2); `StringBuilder` with capacity; parameterised logging (`log.debug("{}", x)`).
 - **Measure:** JMH for micro-benchmarks (warm-up, forks, blackholes; never time in unit tests), JFR (`jcmd <pid> JFR.start duration=60s filename=rec.jfr`), async-profiler, GC logs `-Xlog:gc*`, heap dump `jcmd <pid> GC.heap_dump`.
 - **Containers:** `-XX:MaxRAMPercentage`, check `availableProcessors()` vs CPU quota.
-- **Investigation order:** SLO (p99) -> reproduce under load -> profile (CPU, alloc, locks, I/O) -> change one thing -> re-measure the same percentile.
+- **Investigation order:** SLO (هدف مستوى الخدمة الداخلي مثل زمن الاستجابة) (p99 (المئين 99: زمن أبطأ 1٪ من الطلبات)) -> reproduce under load -> profile (CPU, alloc, locks, I/O) -> change one thing -> re-measure the same percentile.
 
 <details><summary>Self-quiz: p99 latency spikes every few minutes. Approach?</summary>
 Correlate spikes with GC logs (pause times, promotion, full GCs) and JFR; check allocation rate and old-gen growth; check lock contention and pool saturation; then reduce allocation or tune/choose GC (G1 pause target, ZGC). Verify with the same load test.
@@ -509,7 +509,7 @@ public TransferResult transfer(TransferRequest req) {
     return result;
 }
 ```
-Say: same id + different payload should be a conflict; idempotency records need a TTL; in a DB this is a `UNIQUE` key + transaction.
+Say: same id + different payload (حمولة الطلب: البيانات المرسلة) should be a conflict; idempotency records need a TTL (مدة الصلاحية قبل الحذف التلقائي); in a DB this is a `UNIQUE` key + transaction.
 
 ### T3. Idempotent payment with concurrent duplicates (module15 P05)
 ```java
@@ -578,8 +578,8 @@ Bonus points: `@RepeatedTest`, opposite-direction transfers, every request id su
 - [ ] Interrupts handled; executors shut down.
 - [ ] Production notes ready (next block).
 
-**Build It prompts to rehearse (module17, 45-60 min each):** load balancer, shopping cart, money transfer with daily limit,
-subscription proration, currency exchange with stale quotes, URL shortener, tiered rate limiter, double-entry ledger with reversals.
+**Build It prompts to rehearse (module17, 45-60 min each):** load balancer (موازنة الحمل بين عدة خوادم), shopping cart, money transfer with daily limit,
+subscription proration (احتساب نسبي حسب المدة المستخدمة), currency exchange with stale quotes, URL shortener, tiered rate limiter, double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه) ledger with reversals (عكس القيد بقيد مقابل بدلاً من حذفه).
 See `REVOLUT_BUILD_IT_PROBLEMS.md`.
 
 ---
@@ -599,13 +599,13 @@ See `REVOLUT_BUILD_IT_PROBLEMS.md`.
 
 ### Core building blocks
 - **Double-entry ledger:** every movement debits one account and credits another; legs sum to zero per currency; journal is
-  append-only; balances are projections; corrections are reversing entries; reconcile nightly (module17 `Ledger`, module04).
-- **Idempotency:** client-supplied key on every write API; unique constraint is the final guard; store the response for replays; reject same key + different payload; TTL.
-- **Transactional outbox:** business row + outbox row in one transaction; relay publishes (at-least-once); consumers dedup by
+  append-only (إلحاق فقط: لا تعديل ولا حذف); balances are projections; corrections are reversing entries; reconcile nightly (module17 `Ledger`, module04).
+- **Idempotency:** client-supplied key on every write API; unique constraint (قيد تفرّد يمنع تكرار القيمة في قاعدة البيانات) is the final guard; store the response for replays; reject same key + different payload; TTL.
+- **Transactional outbox:** business row + outbox row in one transaction; relay publishes (at-least-once (مرة واحدة على الأقل، وقد يتكرر)); consumers dedup (إزالة التكرار) by
   event id **in the same transaction as their effect** -> effectively once.
-- **Delivery semantics:** at-most-once (lossy, not for money) / at-least-once (default) / "exactly-once" = at-least-once + idempotent consumer.
-- **Consistency:** strong per account (single writer, partition by account); cross-account or cross-shard via **saga** (reserve -> credit -> confirm, or compensate) + reconciliation for stuck sagas.
-- **Locking in the DB:** optimistic `version` column for low contention; `SELECT ... FOR UPDATE` in id order for hot accounts; hot merchant accounts -> sub-accounts or batched credits.
+- **Delivery semantics:** at-most-once (مرة واحدة على الأكثر، وقد يضيع) (lossy, not for money) / at-least-once (default) / "exactly-once" = at-least-once + idempotent consumer.
+- **Consistency:** strong per account (single writer, partition by account); cross-account or cross-shard via **saga (سلسلة معاملات محلية مع خطوات تعويض عند الفشل)** (reserve -> credit -> confirm, or compensate) + reconciliation for stuck sagas.
+- **Locking in the DB:** optimistic `version` column for low contention; `SELECT ... FOR UPDATE` in id order for hot accounts; hot merchant (التاجر) accounts -> sub-accounts or batched credits.
 - **Reconciliation:** compare ledger vs bank/scheme statements daily; breaks = amount mismatch, missing, unexpected, duplicate (module03).
 
 ### Design answer skeleton (say it in this order)
@@ -613,14 +613,14 @@ See `REVOLUT_BUILD_IT_PROBLEMS.md`.
 2. API: `POST /payments` with `Idempotency-Key`, `GET /payments/{id}` for status (needed for timeouts).
 3. Data: accounts, ledger entries (append-only), payments (state + version), idempotency keys, outbox.
 4. Flow: validate -> reserve funds (conditional update) -> call provider (timeout, bulkhead, breaker, retry with same key) -> record outcome -> outbox event.
-5. Failure modes: provider timeout (unknown outcome, status query, reconcile), DB failover, broker down (outbox holds events), duplicate requests.
+5. Failure modes: provider timeout (unknown outcome, status query, reconcile), DB failover (التحويل التلقائي إلى نظام احتياطي عند العطل), broker down (outbox holds events), duplicate requests.
 6. Scale: shard by account/customer, partition events by account, read replicas for history, cache with explicit staleness.
-7. Observability: metrics per outcome, p99, outbox lag, unknown-outcome backlog, reconciliation breaks; traces with correlation id; sanitised logs.
-8. Security and regulation: PCI tokenisation, least privilege, maker-checker for manual adjustments, audit trail, retention vs GDPR.
+7. Observability (قابلية المراقبة عبر السجلات والمقاييس والتتبع): metrics per outcome, p99, outbox lag, unknown-outcome backlog, reconciliation breaks; traces with correlation id (معرّف ترابط لتتبع الطلب عبر الخدمات); sanitised logs.
+8. Security and regulation: PCI (معيار أمان بيانات بطاقات الدفع) tokenisation (استبدال البيانات الحساسة برمز بديل), least privilege (أقل صلاحيات لازمة لأداء المهمة), maker-checker (مُنشئ ومُراجع: موافقة شخصين مختلفين) for manual adjustments, audit trail (سجل تدقيق لا يُعدَّل), retention vs GDPR.
 
 ### Questions to ask back
 Consistency required between customer debit and merchant credit? Expected TPS and p99, peak multipliers? Data residency and
-audit retention? Synchronous confirmation or "processing" acceptable?
+audit (التدقيق) retention? Synchronous confirmation or "processing" acceptable?
 
 <details><summary>Self-quiz: why not publish to Kafka directly after the DB commit?</summary>
 Dual write: a crash between commit and publish loses the event; publishing first may announce a payment that rolls back. The outbox puts the event in the same transaction.
@@ -634,7 +634,7 @@ Not with JVM locks. Conditional update in the DB (<code>UPDATE ... SET balance =
 ## Block 9 (10 min) - Rapid fire, phrases, final checklist
 
 ### 30 rapid-fire questions (answer in one sentence each, out loud)
-1. `HashMap` treeify thresholds? -> 8 nodes per bin and 64 buckets; untreeify at 6.
+1. `HashMap` treeify thresholds (حد يُطلق إجراءً عند تجاوزه)? -> 8 nodes per bin and 64 buckets; untreeify at 6.
 2. Load factor and default capacity? -> 0.75, 16.
 3. CHM allows null? -> No keys, no values.
 4. `volatile` makes `count++` safe? -> No, visibility only.
@@ -660,7 +660,7 @@ Not with JVM locks. Conditional update in the DB (<code>UPDATE ... SET balance =
 24. Structured concurrency status in 21? -> Preview.
 25. Record patterns final in? -> 21 (preview in 19/20).
 26. `BigDecimal` compare? -> `compareTo`.
-27. Rounding mode for banking? -> `HALF_EVEN` unless the policy says otherwise.
+27. Rounding mode (طريقة التقريب) for banking? -> `HALF_EVEN` unless the policy says otherwise.
 28. `toMap` duplicate key? -> `IllegalStateException`; pass a merge function.
 29. Exactly-once? -> At-least-once delivery + idempotent consumer (dedup in the same transaction).
 30. Ledger correction? -> New reversing entry; never update history.
@@ -724,9 +724,9 @@ java -Djdk.tracePinnedThreads=full ... # virtual thread pinning (JDK 21-23)
 | Collections, HashMap internals, reconciliation, as-of balances | `module03/docs/module03.md` |
 | Concurrent collections, DelayQueue, ledger snapshots, memoizer | `module04/docs/module04.md` |
 | Generics, phantom currency types, typed event bus | `module05/docs/module05.md` |
-| Streams, netting, AML rule | `module06/docs/module06.md` |
+| Streams, netting (المقاصّة: حساب صافي المبالغ بين الأطراف), AML (مكافحة غسل الأموال) rule | `module06/docs/module06.md` |
 | Java 17/21 features, lifecycle state machine, text blocks | `module07/docs/module07.md` |
-| Exceptions, validation, log sanitising, ambiguous outcomes | `module08/docs/module08.md` |
+| Exceptions, validation, log sanitising, ambiguous outcomes (نتيجة غامضة: لا نعرف هل نُفذت العملية أم لا) | `module08/docs/module08.md` |
 | Concurrency basics, schedulers, context propagation, delivery semantics | `module09/docs/module09.md` |
 | JMM, snapshots, CAS with VarHandle | `module10/docs/module10.md` |
 | Locks, conditions, deadlock detection, pool sizing | `module11/docs/module11.md` |

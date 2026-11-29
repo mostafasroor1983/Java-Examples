@@ -5,23 +5,23 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 /**
- * Primary Account Number (PAN) value object.
+ * Primary Account Number (PAN (رقم البطاقة الأساسي)) value object (كائن قيمة: يُعرَّف بقيمته لا بهويته).
  *
  * <p>Trap: a record's generated {@code toString()} prints every component. {@code log.info("charging {}", card)}
- * would write the full PAN to logs, a PCI-DSS violation. This record overrides toString to mask it, and
+ * would write the full PAN to logs, a PCI-DSS (معيار أمان بيانات بطاقات الدفع) violation. This record overrides toString to mask it, and
  * exposes only {@link #last4()} / {@link #masked()} for display.
  *
- * <p>Validation happens once, at construction: digits only, 12..19 long, Luhn checksum valid.
+ * <p>Validation happens once, at construction: digits only, 12..19 long, Luhn checksum (خوارزمية لون للتحقق من صحة رقم البطاقة) valid.
  * Equality is by value (two instances with the same PAN are equal), so it is safe as a map key.
  *
  * <p>Production note: in a real system the PAN never reaches most services. It is tokenised at the edge
- * (a vault / HSM returns a token), and only the PCI-scoped vault holds the clear value.
+ * (a vault / HSM (وحدة أمان عتادية لحفظ المفاتيح التشفيرية) returns a token), and only the PCI-scoped vault holds the clear value.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code String.repeat(n)} (Java 11): the string repeated n times.</li>
- *   <li>{@code MessageDigest.isEqual}: constant-time comparison, so timing does not leak secrets.</li>
- *   <li>{@code MessageDigest}/{@code Mac}: hashing and HMAC signatures.</li>
+ *   <li>{@code MessageDigest.isEqual}: constant-time (بزمن ثابت لا يكشف معلومات عبر التوقيت) comparison, so timing does not leak secrets.</li>
+ *   <li>{@code MessageDigest}/{@code Mac}: hashing (التجزئة: تحويل المفتاح إلى رقم) and HMAC (توقيع بمفتاح سري يثبت سلامة الرسالة ومصدرها) signatures.</li>
  * </ul>
  */
 public record CardNumber(String pan) {

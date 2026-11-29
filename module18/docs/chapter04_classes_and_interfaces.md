@@ -1,7 +1,7 @@
 # Chapter 4 - Classes and interfaces (items 15-25)
 
-Package `module18.ch04`, tests in `Chapter04Test`. Theme: encapsulation, immutability, composition, and designing types
-that can evolve safely. In Java 17/21 this chapter is where **records** and **sealed types** change the most.
+Package `module18.ch04`, tests in `Chapter04Test`. Theme: encapsulation (التغليف: إخفاء الحالة الداخلية خلف الدوال), immutability (غير قابل للتغيير بعد الإنشاء), composition (التركيب: بناء الكائن من كائنات أخرى), and designing types
+that can evolve safely. In Java 17/21 this chapter is where **records** and **sealed types (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً)** change the most.
 
 ```mermaid
 flowchart TD
@@ -18,17 +18,17 @@ flowchart TD
 
 ## Item 15 - Minimize the accessibility of classes and members
 **In short.** Make everything as private as possible. The public API is a permanent commitment; private details can change.
-Never expose a mutable array through a `public static final` field.
+Never expose a mutable (قابل للتغيير بعد الإنشاء) array through a `public static final` field.
 **Example.** `SUPPORTED_ARRAY` (public final array): the test overwrites an element. `SUPPORTED` (`List.of`) and `supportedCopy()` are safe.
 **Why it matters.** A mutable public array of supported currencies or blocked countries can be changed by any library on the
-classpath, which is a compliance and security risk.
+classpath, which is a compliance (الامتثال للأنظمة واللوائح) and security risk.
 **Java 17/21.** JPMS modules (`exports` only API packages) add a stronger boundary. Records' components are always exposed via
 accessors, so don't make implementation details record components.
 **Pitfalls.** Making members package-private "for tests" then public "for convenience". `protected` is also public API for subclasses.
 **Proof.** `item15_publicArrayIsMutableListIsNot`.
 
 ## Item 16 - In public classes, use accessor methods, not public fields
-**In short.** Public mutable fields give up validation, invariants, thread safety and freedom to change representation.
+**In short.** Public mutable fields give up validation, invariants (ثابت يجب أن يبقى صحيحاً دائماً), thread safety (آمن عند الاستخدام من عدة خيوط معاً) and freedom to change representation.
 **Example.** `PublicFieldsLimit.dailyLimit = -1` is accepted. `DailyLimit` (record) validates in its compact constructor.
 **Why it matters.** Limits, balances and rates must never be writable without checks.
 **Java 17/21.** Records are the modern answer for data carriers: final fields, generated accessors, and validation.
@@ -37,10 +37,10 @@ accessors, so don't make implementation details record components.
 
 ## Item 17 - Minimize mutability
 **In short.** Immutable objects are simple, thread-safe, shareable and great map keys. No mutators, final class, private final
-fields, defensive copies, and methods that return new instances. Cache common values.
+fields, defensive copies (نسخة دفاعية تمنع التعديل من الخارج), and methods that return new instances. Cache common values.
 **Example.** `InterestRate`: `plusBasisPoints` returns a new rate, `ZERO` is cached, and `dailyInterest` is pure.
-**Why it matters.** Rates, money, FX quotes and fee schedules are read concurrently everywhere. Immutability removes a whole
-class of race conditions (module10).
+**Why it matters.** Rates, money, FX quotes (عرض سعر صالح لفترة محددة) and fee schedules are read concurrently everywhere. Immutability removes a whole
+class of race conditions (حالة تسابق: النتيجة تعتمد على توقيت الخيوط) (module10).
 **Java 17/21.** Records are shallowly immutable; still copy mutable components (`List.copyOf`).
 **Pitfalls.** A "final" class with a mutable `Date` or array field; publishing `this` from the constructor.
 **Proof.** `item17_immutableWithWithers`.
@@ -50,7 +50,7 @@ class of race conditions (module10).
 interface and works with any implementation.
 **Example.** `CountingHashSet.addAll` of 3 cards counts **6** (`HashSet.addAll` calls `add`). `CountingSet` wraps any `Set`
 and counts 3.
-**Why it matters.** Audit counters, fraud velocity counters and metrics silently double-count, with wrong alerts as the result.
+**Why it matters.** Audit (التدقيق) counters, fraud (الاحتيال) velocity counters (فحص سرعة تكرار المعاملات) and metrics silently double-count, with wrong alerts as the result.
 **Java 17/21.** Unchanged. Sealed hierarchies are for designed-for-extension types you own, not a way to extend JDK classes.
 **Pitfalls.** Wrappers are not suitable for callback frameworks that pass `this` (the "SELF problem").
 **Proof.** `item18_inheritanceDoubleCountsCompositionDoesNot`.
@@ -81,7 +81,7 @@ types; default methods add convenience; a skeletal implementation (`AbstractXxx`
 their guarantees.
 **Example.** `Journal.postAll` (added "in v2") posts one by one. `StrictJournal` ends up with a partial batch. `AtomicStrictJournal`
 overrides it to validate first, so batches are all-or-nothing.
-**Why it matters.** Ledger batches must be atomic. A default method can silently break that.
+**Why it matters.** Ledger (دفتر الأستاذ: السجل المحاسبي للقيود) batches must be atomic. A default method can silently break that.
 **Java 17/21.** Unchanged (the JDK learned this with `Collection.removeIf` on synchronized wrappers).
 **Pitfalls.** Releasing an interface without at least three implementations and client tests.
 **Proof.** `item21_defaultMethodBreaksAtomicityUnlessOverridden`.
@@ -96,7 +96,7 @@ or enum that owns them, or in a noninstantiable holder.
 ## Item 23 - Prefer class hierarchies to tagged classes
 **In short.** A tagged class (a `kind` field plus fields for every kind plus a switch everywhere) is verbose and error-prone.
 Model each variant as its own type.
-**Example.** `TaggedFee` vs `sealed interface Fee permits Flat, Percentage, Tiered` with an exhaustive record-pattern `switch`.
+**Example.** `TaggedFee` vs `sealed interface Fee permits Flat, Percentage, Tiered` with an exhaustive (شمولية: تغطية كل الحالات الممكنة) record-pattern `switch`.
 The test checks both give the same fee.
 **Why it matters.** Fee, payment-method and outcome types grow over time. With a sealed hierarchy the compiler flags every
 switch that misses a new variant.
@@ -126,4 +126,4 @@ used to violate this item: `javac -Xlint` reported "auxiliary class ... should n
 
 ---
 **Say it in an interview.** "Private by default, records for values, sealed interfaces plus pattern switches instead of
-tagged classes, composition over inheritance of concrete classes, and I check `-Xlint:this-escape` on Java 21."
+tagged classes, composition over inheritance (الوراثة من صنف أب) of concrete classes, and I check `-Xlint:this-escape` on Java 21."

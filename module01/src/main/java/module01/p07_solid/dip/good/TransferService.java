@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * GOOD: depends on the Ledger abstraction, injected by the caller.
+ * GOOD: depends on the Ledger (دفتر الأستاذ: السجل المحاسبي للقيود) abstraction (التجريد: إظهار الأساسي وإخفاء التفاصيل), injected by the caller.
  *
  * <p><b>APIs to know:</b>
  * <ul>

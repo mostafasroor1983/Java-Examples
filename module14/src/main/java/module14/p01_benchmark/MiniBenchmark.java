@@ -10,16 +10,16 @@ import java.util.function.LongSupplier;
  *
  * <p>What it handles:
  * <ol>
- *   <li><b>Warm-up</b>: early iterations run in the interpreter/C1; measuring them reports JIT compilation, not code.</li>
- *   <li><b>Dead-code elimination</b>: results are folded into a "blackhole" sink, so the JIT cannot delete the work.</li>
- *   <li><b>Distribution, not average</b>: reports median and p99, because latency SLAs are percentiles.</li>
+ *   <li><b>Warm-up (الإحماء: تشغيل أولي حتى يُحسِّن JIT الشيفرة)</b>: early iterations run in the interpreter/C1; measuring them reports JIT (المترجم الفوري أثناء التشغيل) compilation, not code.</li>
+ *   <li><b>Dead-code elimination (حذف الشيفرة التي لا تؤثر في النتيجة)</b>: results are folded into a "blackhole" sink, so the JIT cannot delete the work.</li>
+ *   <li><b>Distribution, not average</b>: reports median and p99 (المئين 99: زمن أبطأ 1٪ من الطلبات), because latency (زمن الاستجابة) SLAs (اتفاقية مستوى الخدمة مع العميل) are percentiles.</li>
  * </ol>
  * What it does NOT handle (JMH does): forking fresh JVMs, constant folding of inputs, loop-unrolling artefacts, GC noise
  * isolation, CPU frequency scaling, and statistical error bounds. Never put timing assertions in unit tests: CI hardware varies.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock (رتيب: لا يرجع للخلف) for measuring durations, not the time of day.</li>
  * </ul>
  */
 public final class MiniBenchmark {

@@ -8,18 +8,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
- * Idempotency keys for payment APIs: the first caller with a key executes the operation,
+ * Idempotency keys (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة) for payment APIs: the first caller with a key executes the operation,
  * concurrent callers with the same key get the same result (or wait for it), later callers get the cached response.
  *
  * computeIfAbsent runs the supplier at most once per key - this is the atomic "claim" step.
- * Entries carry a TTL and are evicted lazily on access and eagerly via purgeExpired().
+ * Entries carry a TTL (مدة الصلاحية قبل الحذف التلقائي) and are evicted lazily on access and eagerly (فوري: يُحسب مباشرة لا عند الحاجة) via purgeExpired().
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
  *   <li>{@code compute(k, (key, old) -> new)}: read-modify-write of one entry (atomic on ConcurrentHashMap); {@code null} removes.</li>
  *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  * </ul>
  */
 public final class IdempotencyCache<R> {

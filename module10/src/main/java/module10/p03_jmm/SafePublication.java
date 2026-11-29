@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicReference;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies (نسخ سطحي: الكائنات الداخلية مشتركة); the usual way to defensively copy arrays.</li>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
  * </ul>
  */

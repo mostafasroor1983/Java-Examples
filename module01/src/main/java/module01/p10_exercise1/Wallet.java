@@ -8,15 +8,15 @@ import java.util.Objects;
 
 /**
  * Exercise 1: a Wallet that encapsulates its balance, enforces non-negativity, rejects
- * cross-currency operations and records every movement. Thread-safe via intrinsic lock.
+ * cross-currency operations and records every movement. Thread-safe (آمن عند الاستخدام من عدة خيوط معاً) via intrinsic lock (القفل الضمني لكل كائن المستخدم مع synchronized).
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  * </ul>
  */
 public final class Wallet {

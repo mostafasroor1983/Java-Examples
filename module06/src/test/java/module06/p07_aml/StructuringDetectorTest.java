@@ -22,7 +22,7 @@ class StructuringDetectorTest {
         var alerts = detector.scan(List.of(
                 cash("ACC-1", DAY, "9500"), cash("ACC-1", DAY, "9900"),          // flagged
                 cash("ACC-2", DAY, "9500"), cash("ACC-2", DAY.plusDays(1), "9500"), // different days
-                cash("ACC-3", DAY, "10000"), cash("ACC-3", DAY, "12000"),         // reported anyway (>= threshold)
+                cash("ACC-3", DAY, "10000"), cash("ACC-3", DAY, "12000"),         // reported anyway (>= threshold (حد يُطلق إجراءً عند تجاوزه))
                 new Deposit("ACC-4", DAY, new BigDecimal("9500"), false),
                 new Deposit("ACC-4", DAY, new BigDecimal("9500"), false)));       // not cash
         assertEquals(1, alerts.size());

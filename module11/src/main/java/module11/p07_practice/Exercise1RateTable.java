@@ -10,17 +10,17 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Supplier;
 
 /**
- * Exercise 1 (ReentrantReadWriteLock + lock downgrading) - FX rate table refreshed when stale. Reference solution.
+ * Exercise 1 (ReentrantReadWriteLock + lock downgrading) - FX rate (سعر صرف العملة) table refreshed when stale. Reference solution.
  *
- * <p>Thousands of readers price payments concurrently (read lock, shared). When the table is older than the TTL, ONE
+ * <p>Thousands of readers price payments concurrently (read lock, shared). When the table is older than the TTL (مدة الصلاحية قبل الحذف التلقائي), ONE
  * thread refreshes it from the provider (write lock, exclusive), re-checking staleness after acquiring the write lock
  * (another thread may have refreshed meanwhile). After refreshing it DOWNGRADES: acquires the read lock before releasing
  * the write lock, so it reads the fresh table without another writer slipping in. Upgrading read to write is not
- * supported and would deadlock, so the read lock is released before acquiring the write lock.
+ * supported and would deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر), so the read lock is released before acquiring the write lock.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
  *   <li>{@code ReadWriteLock}: many readers or one writer; a read lock cannot be upgraded to a write lock.</li>

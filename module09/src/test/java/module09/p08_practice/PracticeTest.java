@@ -27,7 +27,7 @@ class PracticeTest {
                 start.await();
                 client.call(() -> {
                     try {
-                        Thread.sleep(2); // provider latency
+                        Thread.sleep(2); // provider latency (زمن الاستجابة)
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                     }

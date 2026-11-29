@@ -9,12 +9,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Production thread pools: explicit ThreadPoolExecutor with a bounded queue, named threads, and a
+ * Production thread pools (مجموعة خيوط يُعاد استخدامها): explicit ThreadPoolExecutor with a bounded queue, named threads, and a
  * rejection policy you chose on purpose. Executors.newFixedThreadPool hides an unbounded queue.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code BlockingQueue}: {@code put()} blocks when full, {@code take()} blocks when empty, which gives natural backpressure.</li>
+ *   <li>{@code BlockingQueue}: {@code put()} blocks when full, {@code take()} blocks when empty, which gives natural backpressure (ضغط عكسي: إبطاء المنتج عندما يتأخر المستهلك).</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
  *   <li>{@code ThreadPoolExecutor}: core/max threads, a bounded queue and a rejection policy for overload.</li>
  *   <li>{@code shutdownNow()}: interrupts running tasks and returns the queued ones.</li>
@@ -63,7 +63,7 @@ public final class PoolFactory {
         return (int) Math.ceil(cores * targetUtilisation * (1 + waitMillis / computeMillis));
     }
 
-    /** Graceful shutdown with a hard deadline. Returns true if everything terminated. */
+    /** Graceful shutdown (إيقاف منظم بعد إنهاء العمل الجاري) with a hard deadline (موعد نهائي مطلق لإنهاء العملية). Returns true if everything terminated. */
     public static boolean shutdown(ExecutorService pool, long timeout, TimeUnit unit) throws InterruptedException {
         pool.shutdown();
         if (pool.awaitTermination(timeout, unit)) return true;

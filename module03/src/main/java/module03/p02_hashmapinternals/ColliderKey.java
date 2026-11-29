@@ -3,9 +3,9 @@ package module03.p02_hashmapinternals;
 import java.util.Objects;
 
 /**
- * Key whose hashCode is constant: every entry lands in the same bucket.
- * Once the bucket has 8+ nodes and table >= 64 the bucket becomes a red-black tree.
- * Because ColliderKey implements Comparable, lookups in the treeified bucket are O(log n)
+ * Key whose hashCode is constant: every entry lands in the same bucket (خانة في جدول التجزئة).
+ * Once the bucket has 8+ nodes and table >= 64 the bucket becomes a red-black tree (شجرة حمراء-سوداء متوازنة).
+ * Because ColliderKey implements Comparable, lookups in the treeified (تحويل سلسلة الدلو إلى شجرة) bucket are O(log n)
  * instead of O(n). Without Comparable, HashMap falls back to identity/class-name tiebreaks.
  *
  * <p><b>APIs to know:</b>

@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Kata 1: "Implement a bank account". Invariants: balance never negative, every change recorded,
- * single currency, thread-safe. Lock is private so callers cannot interfere.
+ * Kata 1: "Implement a bank account". Invariants (ثابت يجب أن يبقى صحيحاً دائماً): balance never negative, every change recorded,
+ * single currency, thread-safe (آمن عند الاستخدام من عدة خيوط معاً). Lock is private so callers cannot interfere.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  * </ul>
  */
 public final class Account {

@@ -43,9 +43,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 01 | `module12.p01_executors`<br>Async executors | default pool vs dedicated executor | none (entry point) | `p02_composition` |
-| 02 | `module12.p02_composition`<br>Composition | thenApply/thenCompose/thenCombine/allOf | `p01_executors` | `p03_errors`, `p04_timeouts`, `p06_bulkhead`, `p07_priceservice`, `p08_paymentworkflow` |
+| 02 | `module12.p02_composition`<br>Composition (التركيب: بناء الكائن من كائنات أخرى) | thenApply/thenCompose/thenCombine/allOf | `p01_executors` | `p03_errors`, `p04_timeouts`, `p06_bulkhead`, `p07_priceservice`, `p08_paymentworkflow` |
 | 03 | `module12.p03_errors`<br>Error handling | exceptionally, handle, whenComplete | `p02_composition` | `p04_timeouts`, `p05_retry`, `p08_paymentworkflow` |
-| 04 | `module12.p04_timeouts`<br>Timeouts | orTimeout, completeOnTimeout | `p02_composition`, `p03_errors` | `p05_retry`, `p07_priceservice`, `p10_practice` |
+| 04 | `module12.p04_timeouts`<br>Timeouts (مهلة زمنية قصوى) | orTimeout, completeOnTimeout | `p02_composition`, `p03_errors` | `p05_retry`, `p07_priceservice`, `p10_practice` |
 
 **Checkpoint before moving on:** You can compose, combine, handle errors and add timeouts without blocking.
 
@@ -53,8 +53,8 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 05 | `module12.p05_retry`<br>Async retry | backoff with jitter, non-retryable short-circuit | `p03_errors`, `p04_timeouts` | - |
-| 06 | `module12.p06_bulkhead`<br>Async bulkhead | limit in-flight calls per dependency | `p02_composition` | - |
+| 05 | `module12.p05_retry`<br>Async retry (إعادة المحاولة) | backoff with jitter (عشوائية في التأخير لمنع تزامن المحاولات), non-retryable short-circuit (إيقاف مبكر عند معرفة النتيجة) | `p03_errors`, `p04_timeouts` | - |
+| 06 | `module12.p06_bulkhead`<br>Async bulkhead (عزل الموارد كحواجز السفينة لمنع انتشار العطل) | limit in-flight calls per dependency | `p02_composition` | - |
 
 **Checkpoint before moving on:** You can implement async retry with jitter and a bulkhead.
 
@@ -62,17 +62,17 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 07 | `module12.p07_priceservice`<br>Price aggregation | fan-out to providers, best quote | `p02_composition`, `p04_timeouts` | `p10_practice` |
-| 08 | `module12.p08_paymentworkflow`<br>Payment workflow | validate, fraud check, debit, notify | `p02_composition`, `p03_errors` | `p09_orderfulfilment` |
-| 09 | `module12.p09_orderfulfilment`<br>Order fulfilment | parallel steps with compensation | `p08_paymentworkflow` | - |
+| 07 | `module12.p07_priceservice`<br>Price aggregation | fan-out (توزيع العمل على عدة مهام بالتوازي) to providers, best quote | `p02_composition`, `p04_timeouts` | `p10_practice` |
+| 08 | `module12.p08_paymentworkflow`<br>Payment workflow | validate, fraud (الاحتيال) check, debit (قيد خصم من الحساب), notify | `p02_composition`, `p03_errors` | `p09_orderfulfilment` |
+| 09 | `module12.p09_orderfulfilment`<br>Order fulfilment | parallel steps with compensation (إجراء تعويضي يعكس أثر خطوة سابقة) | `p08_paymentworkflow` | - |
 
-**Checkpoint before moving on:** You can build a fan-out price service and a payment workflow with fallbacks.
+**Checkpoint before moving on:** You can build a fan-out price service and a payment workflow with fallbacks (بديل احتياطي عند الفشل).
 
 ## Stage 4 - Practice
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 10 | `module12.p10_practice`<br>Practice exercises | quote aggregator and hedged request | `p04_timeouts`, `p07_priceservice` | - |
+| 10 | `module12.p10_practice`<br>Practice exercises | quote aggregator and hedged request (طلب احتياطي موازٍ لتقليل زمن الاستجابة البطيء) | `p04_timeouts`, `p07_priceservice` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
 

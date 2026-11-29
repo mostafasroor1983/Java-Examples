@@ -48,7 +48,7 @@ class CreditLimitReserverTest {
                     long amt = rnd.nextLong(1, 500);
                     if (r.tryReserve(amt)) {
                         granted.addAndGet(amt);
-                        if (rnd.nextInt(4) == 0) { r.release(amt); granted.addAndGet(-amt); } // reversal
+                        if (rnd.nextInt(4) == 0) { r.release(amt); granted.addAndGet(-amt); } // reversal (عكس القيد بقيد مقابل بدلاً من حذفه)
                     }
                     if (r.reserved() > limit) overLimitSeen.set(true);
                 }

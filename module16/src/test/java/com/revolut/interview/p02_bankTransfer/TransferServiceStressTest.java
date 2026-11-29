@@ -24,9 +24,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Stress test: random transfers across many accounts from many threads, with every request submitted twice
- * (simulating client retries), repeated a few times to shake out rare interleavings.
- * Invariants: money conserved, no negative balance, each request id completes at most once,
- * and every account's transaction history replays exactly to its balance (audit trail is complete).
+ * (simulating client retries (إعادة المحاولة)), repeated a few times to shake out rare interleavings.
+ * Invariants (ثابت يجب أن يبقى صحيحاً دائماً): money conserved, no negative balance, each request id completes at most once,
+ * and every account's transaction history replays exactly to its balance (audit trail (سجل تدقيق لا يُعدَّل) is complete).
  */
 class TransferServiceStressTest {
     private static final Currency EUR = Currency.getInstance("EUR");

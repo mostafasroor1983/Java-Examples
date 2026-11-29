@@ -10,7 +10,7 @@ class PinningDemoTest {
 
     @Test
     void bothVariantsCompleteAllTasks() throws Exception {
-        // Correctness holds either way; pinning is a throughput problem, which the doc explains and -Djdk.tracePinnedThreads reveals.
+        // Correctness holds either way; pinning (تثبيت الخيط الافتراضي على خيطه الحامل فلا يُحرَّر) is a throughput (الإنتاجية: عدد العمليات في وحدة الزمن) problem, which the doc explains and -Djdk.tracePinnedThreads reveals.
         assertEquals(50, PinningDemo.blockInsideSynchronized(50, 5));
         assertEquals(50, PinningDemo.blockWithReentrantLock(50, 5));
     }

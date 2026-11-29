@@ -5,10 +5,10 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * Item 85 - Prefer alternatives to Java serialization.
+ * Item 85 - Prefer alternatives to Java serialization (التسلسل: تحويل الكائن إلى بايتات).
  *
- * <p>Deserializing untrusted bytes can execute "gadget chains" from classes on the classpath (remote code execution)
- * or exhaust memory/CPU ("deserialization bombs"). The best defence is to never deserialize untrusted data: use
+ * <p>Deserializing untrusted bytes can execute "gadget chains (سلسلة أدوات تُستغل عند إلغاء التسلسل لتنفيذ شيفرة)" from classes on the classpath (remote code execution)
+ * or exhaust memory/CPU ("deserialization (إلغاء التسلسل: إعادة بناء الكائن من البايتات) bombs"). The best defence is to never deserialize untrusted data: use
  * cross-platform structured formats (JSON, Protocol Buffers, Avro) mapped to explicit DTOs. If you cannot avoid it,
  * install an ALLOW-LIST {@link ObjectInputFilter} (Java 9, JEP 290; JVM-wide filter factories since Java 17, JEP 415)
  * with limits on depth, references and array sizes. Deny-lists are never complete.

@@ -76,7 +76,7 @@ class BankAccountTest {
 
 
     /*Concurrent threads are depositing & withdrawing money, each one 1$ added and 1$ subtracted => balance = 0.
-    There is no race condition in this case, because if we have thread on deposit the entire bank account object
+    There is no race condition (حالة تسابق: النتيجة تعتمد على توقيت الخيوط) in this case, because if we have thread on deposit the entire bank account object
     will be locked => no another thread on withdraw method.
      */
     @Test

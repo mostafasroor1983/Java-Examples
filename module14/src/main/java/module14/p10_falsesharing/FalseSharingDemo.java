@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 
 /**
- * False sharing: two threads write to different variables that live on the same 64-byte cache line;
+ * False sharing (مشاركة زائفة: متغيرات مستقلة في سطر الذاكرة المؤقتة نفسه): two threads write to different variables that live on the same 64-byte cache line (سطر ذاكرة التخزين المؤقت للمعالج، عادة 64 بايت);
  * each write invalidates the other core's line, so independent counters crawl.
  * Fixes: padding (@Contended needs -XX:-RestrictContended), striping (LongAdder), or per-thread accumulation.
  *
@@ -13,10 +13,10 @@ import java.util.concurrent.atomic.LongAdder;
  * <ul>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
- *   <li>{@code LongAdder}: striped counter, faster than AtomicLong under contention; {@code sum()} is not a snapshot.</li>
+ *   <li>{@code LongAdder}: striped counter (تقسيم القفل/العداد إلى شرائح لتقليل التنافس), faster than AtomicLong under contention (تنافس الخيوط على المورد نفسه); {@code sum()} is not a snapshot (لقطة متسقة للحالة في لحظة واحدة).</li>
  *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
- *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock (رتيب: لا يرجع للخلف) for measuring durations, not the time of day.</li>
  * </ul>
  */
 public final class FalseSharingDemo {

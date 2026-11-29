@@ -19,11 +19,11 @@ flowchart LR
 ---
 
 ## Item 1 - Consider static factory methods instead of constructors
-**In short.** A static factory has a name, can return a cached instance, can return any subtype, and can validate or
+**In short.** A static factory (دالة إنشاء ثابتة بدل المنشئ) has a name, can return a cached instance, can return any subtype, and can validate or
 normalise before creating anything. Constructors can do none of that.
 **Example.** `Item01StaticFactories.Money` has a private constructor and `of`, `ofMinor`, `parse` and `zero`.
 `zero("EUR")` always returns the same cached instance, and `ofMinor(1250, "EUR")` cannot be confused with `of("1250", "EUR")`.
-**Why it matters in fintech.** Money creation is where scale errors creep in. A named factory makes "minor units" vs "major
+**Why it matters in fintech.** Money creation is where scale errors creep in. A named factory makes "minor units (أصغر وحدة للعملة مثل السنت)" vs "major
 units" explicit, and the factory is the one place where scale is normalised.
 **Java 17/21.** Records still have a public canonical constructor, so add static factories to records for named variants.
 JDK conventions: `List.of`, `Instant.parse`, `BigDecimal.valueOf`, `Currency.getInstance`.
@@ -32,21 +32,21 @@ JDK conventions: `List.of`, `Instant.parse`, `BigDecimal.valueOf`, `Currency.get
 **Proof.** `item01_namedAndCachingFactories`: parsing equals construction, `zero` is the same instance, and sub-cent input throws.
 
 ## Item 2 - Consider a builder when faced with many constructor parameters
-**In short.** With many optional parameters, telescoping constructors are unreadable and JavaBeans setters leave
-half-built mutable objects. A builder names each optional value and validates the cross-field rules once, in `build()`.
+**In short.** With many optional parameters, telescoping constructors (منشئات متتالية بعدد معاملات متزايد يصعب قراءتها) are unreadable and JavaBeans setters leave
+half-built mutable (قابل للتغيير بعد الإنشاء) objects. A builder names each optional value and validates the cross-field rules once, in `build()`.
 **Example.** `Item02Builder.PaymentInstruction.builder(debtor, creditor, amount).reference(..).priority(URGENT).build()`.
-`build()` rejects debtor == creditor, instant payments over 100,000, and references over 140 characters.
+`build()` rejects debtor (المدين: الطرف الذي تُخصم منه الأموال) == creditor (الدائن: الطرف الذي تُضاف إليه الأموال), instant payments over 100,000, and references over 140 characters.
 **Why it matters.** Payment instructions have many optional fields (reference, execution date, priority, instant flag,
 purpose code). Positional `true, false, null` arguments are how payments end up sent with the wrong flags.
-**Java 17/21.** The product is a **record** (immutable, generated equals/hashCode). For small records with few optional
+**Java 17/21.** The product is a **record** (immutable (غير قابل للتغيير بعد الإنشاء), generated equals/hashCode). For small records with few optional
 fields, a couple of static factories may be enough.
-**Pitfalls.** Validating in setters instead of in `build()` misses cross-field rules. A builder is mutable and not thread-safe,
+**Pitfalls.** Validating in setters instead of in `build()` misses cross-field rules. A builder is mutable and not thread-safe (آمن عند الاستخدام من عدة خيوط معاً),
 so keep it local.
 **Proof.** `item02_builderValidatesOnce`.
 
 ## Item 3 - Enforce the singleton property with a private constructor or an enum type
 **In short.** A single-element enum is the most robust singleton: one instance guaranteed by the JVM, safe under
-serialization and reflection. With a private-constructor singleton you must defend against reflection (and serialization;
+serialization (التسلسل: تحويل الكائن إلى بايتات) and reflection (الانعكاس: فحص الأصناف واستدعاؤها وقت التشغيل). With a private-constructor singleton you must defend against reflection (and serialization;
 see item 89) yourself.
 **Example.** `PaymentReferenceGenerator.INSTANCE` (enum). `LegacyRegistry`'s constructor throws if called a second time; the
 test calls it reflectively and gets `IllegalStateException`.
@@ -76,12 +76,12 @@ dates) are untestable with `LocalDate.now()`.
 
 ## Item 6 - Avoid creating unnecessary objects
 **In short.** Reuse immutable objects that are expensive to create (compiled regex `Pattern`s), and beware hidden
-allocations (autoboxing, `String.matches`). Do not pool cheap objects: modern GCs make short-lived allocations cheap.
+allocations (autoboxing (تغليف القيم الأولية في كائنات وفكها), `String.matches`). Do not pool cheap objects: modern GCs make short-lived allocations cheap.
 **Example.** `looksLikeIban` (static `Pattern`) vs `looksLikeIbanSlow` (`String.matches` compiles every call). `sumBoxed`
 (Long accumulator) vs `sum`.
-**Why it matters.** Validating millions of IBANs or card numbers per day with `String.matches` wastes CPU on every request.
-**Java 17/21.** Unchanged. Escape analysis can remove some allocations, but don't rely on it. Measure (module14).
-**Pitfalls.** "Optimising" by sharing mutable objects across threads. Skipping defensive copies (item 50) to save allocation.
+**Why it matters.** Validating millions of IBANs (رقم الحساب المصرفي الدولي) or card numbers per day with `String.matches` wastes CPU on every request.
+**Java 17/21.** Unchanged. Escape analysis (تحليل الهروب: إزالة التخصيص إن لم يخرج الكائن من الدالة) can remove some allocations, but don't rely on it. Measure (module14).
+**Pitfalls.** "Optimising" by sharing mutable objects across threads. Skipping defensive copies (نسخة دفاعية تمنع التعديل من الخارج) (item 50) to save allocation.
 **Proof.** `item06_sameResultWithoutWastefulAllocation` (identical results; for speed see module14 benchmarks).
 
 ## Item 7 - Eliminate obsolete object references
@@ -95,18 +95,18 @@ array slots, and eventually hit an OOM at month-end peak.
 **Proof.** `item07_popClearsObsoleteReference`.
 
 ## Item 8 - Avoid finalizers and cleaners
-**In short.** Finalizers and cleaners run unpredictably (maybe never), cost performance and can open security holes. Release
+**In short.** Finalizers (دالة إنهاء قديمة لا يُضمن تنفيذها) and cleaners run unpredictably (maybe never), cost performance and can open security holes. Release
 resources with `AutoCloseable`. A `Cleaner` is acceptable only as a safety net that reports a forgotten `close()`.
 **Example.** `StatementExport` registers a `Cleaner` action on a static nested `State` (it must not reference the outer
 object). `close()` is the real cleanup; the cleaner counts leaks.
-**Why it matters.** HSM sessions, DB connections and file handles are scarce; waiting for GC to release them causes outages.
+**Why it matters.** HSM (وحدة أمان عتادية لحفظ المفاتيح التشفيرية) sessions, DB connections and file handles are scarce; waiting for GC to release them causes outages (انقطاع الخدمة).
 **Java 17/21.** **Finalization is deprecated for removal (JEP 421, Java 18)** and can be disabled with `--finalization=disabled`.
 **Pitfalls.** A cleaning action that captures `this` (the object never becomes unreachable). Relying on `System.gc()`.
 **Proof.** `item08_closeIsTheRealCleanupCleanerOnlyASafetyNet`.
 
 ## Item 9 - Prefer try-with-resources to try-finally
 **In short.** try-with-resources closes resources in reverse order and keeps the primary exception, adding `close()`
-failures as suppressed exceptions. try-finally lets the close failure replace the real one.
+failures as suppressed exceptions (استثناء مكبوت مرفق بالاستثناء الأساسي). try-finally lets the close failure replace the real one.
 **Example.** `uploadTryFinally` loses "upload failed" (you see only "close failed"). `uploadTryWithResources` keeps it, with
 2 suppressed exceptions, and closes `file` before `sftp`.
 **Why it matters.** Incident analysis depends on the root cause. "close failed" for a failed settlement-file upload sends

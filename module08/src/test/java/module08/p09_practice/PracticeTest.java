@@ -79,7 +79,7 @@ class PracticeTest {
     void exercise2_doubleFailureEscalatesWithBothCauses() {
         Bank src = new Bank().with("A", "100"), dst = new Bank().with("B", "0");
         dst.failCredits = true;
-        src.failCredits = true; // compensation fails too
+        src.failCredits = true; // compensation (إجراء تعويضي يعكس أثر خطوة سابقة) fails too
         var ex = assertThrows(ManualInterventionRequired.class,
                 () -> Exercise2CompensatingTransfer.transfer("t9", src, "A", dst, "B", BigDecimal.TEN));
         assertEquals("t9", ex.transferId());

@@ -50,10 +50,10 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module01.p01_encapsulation`<br>Encapsulation and invariants | private state guarded by methods; balance can never go negative; `exercise` sub-package compares locking and lock-free accounts | none (entry point) | `p03_abstraction`, `p08_ddd`, `p10_exercise1` |
-| 02 | `module01.p02_immutability`<br>Immutable value types | `Money` and `Transfer` as final, validated, thread-safe values | none (entry point) | `p08_ddd`, `p09_hexagonal`, `p10_exercise1` |
+| 01 | `module01.p01_encapsulation`<br>Encapsulation (التغليف: إخفاء الحالة الداخلية خلف الدوال) and invariants (ثابت يجب أن يبقى صحيحاً دائماً) | private state guarded by methods; balance can never go negative; `exercise` sub-package compares locking and lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً) accounts | none (entry point) | `p03_abstraction`, `p08_ddd`, `p10_exercise1` |
+| 02 | `module01.p02_immutability`<br>Immutable (غير قابل للتغيير بعد الإنشاء) value types | `Money` and `Transfer` as final, validated, thread-safe (آمن عند الاستخدام من عدة خيوط معاً) values | none (entry point) | `p08_ddd`, `p09_hexagonal`, `p10_exercise1` |
 | 03 | `module01.p03_abstraction`<br>Abstract classes | template method in `PaymentProcessor`; card vs bank transfer processors | `p01_encapsulation` | `p04_interfaces`, `p05_polymorphism` |
-| 04 | `module01.p04_interfaces`<br>Interfaces as contracts | `FxRateProvider` port with an in-memory adapter | `p03_abstraction` | `p05_polymorphism`, `p06_composition`, `p07_solid`, `p09_hexagonal` |
+| 04 | `module01.p04_interfaces`<br>Interfaces as contracts (عقد: ما تضمنه الدالة للمستدعي) | `FxRateProvider` port with an in-memory adapter | `p03_abstraction` | `p05_polymorphism`, `p06_composition`, `p07_solid`, `p09_hexagonal` |
 
 **Checkpoint before moving on:** You can explain why `BankAccount` hides its balance, why `Money` is immutable, and the difference between an abstract class and an interface.
 
@@ -61,8 +61,8 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 05 | `module01.p05_polymorphism`<br>Polymorphism | fee calculation dispatched on `PaymentMethod` subtypes | `p03_abstraction`, `p04_interfaces` | `p06_composition`, `p07_solid`, `p11_exercise2` |
-| 06 | `module01.p06_composition`<br>Composition over inheritance | `FraudEngine` composed of pluggable `FraudCheck`s | `p04_interfaces`, `p05_polymorphism` | `p07_solid`, `p12_practice` |
+| 05 | `module01.p05_polymorphism`<br>Polymorphism (تعدد الأشكال: الاستدعاء نفسه بسلوك مختلف حسب النوع) | fee calculation dispatched on `PaymentMethod` subtypes | `p03_abstraction`, `p04_interfaces` | `p06_composition`, `p07_solid`, `p11_exercise2` |
+| 06 | `module01.p06_composition`<br>Composition (التركيب: بناء الكائن من كائنات أخرى) over inheritance (الوراثة من صنف أب) | `FraudEngine` composed of pluggable `FraudCheck`s | `p04_interfaces`, `p05_polymorphism` | `p07_solid`, `p12_practice` |
 
 **Checkpoint before moving on:** You can replace a type switch with polymorphism and explain composition over inheritance using `FraudEngine`.
 
@@ -78,10 +78,10 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 08 | `module01.p08_ddd`<br>Domain-driven design | aggregate `PaymentInstruction`, domain events, separation-of-duties policy | `p02_immutability` (code), `p01_encapsulation`, `p07_solid` | `p09_hexagonal` |
-| 09 | `module01.p09_hexagonal`<br>Hexagonal architecture | `TransferMoneyService` behind an `AccountRepository` port | `p02_immutability` (code), `p04_interfaces`, `p07_solid`, `p08_ddd` | - |
+| 08 | `module01.p08_ddd`<br>Domain-driven design | aggregate `PaymentInstruction`, domain events (حدث مجال: شيء مهم حدث في العمل), separation-of-duties policy | `p02_immutability` (code), `p01_encapsulation`, `p07_solid` | `p09_hexagonal` |
+| 09 | `module01.p09_hexagonal`<br>Hexagonal architecture (المعمارية السداسية: منافذ ومحوّلات) | `TransferMoneyService` behind an `AccountRepository` port | `p02_immutability` (code), `p04_interfaces`, `p07_solid`, `p08_ddd` | - |
 
-**Checkpoint before moving on:** You can draw a hexagonal transfer service, name its ports and adapters, and explain an aggregate invariant.
+**Checkpoint before moving on:** You can draw a hexagonal transfer service, name its ports and adapters, and explain an aggregate invariant (تجميع: مجموعة كائنات تحمي ثوابتها كوحدة).
 
 ## Stage 5 - Practice
 

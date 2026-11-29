@@ -3,13 +3,13 @@ package module14.p02_jit;
 import java.math.BigDecimal;
 
 /**
- * JIT: bytecode is interpreted first; hot methods are compiled by C1 (fast, light) then C2 (slow, optimised).
- * Consequences: warm-up matters for latency-sensitive services, micro-benchmarks need JMH, dead code is eliminated,
- * monomorphic call sites get inlined, megamorphic ones do not.
+ * JIT (المترجم الفوري أثناء التشغيل): bytecode is interpreted first; hot methods are compiled by C1 (fast, light) then C2 (slow, optimised).
+ * Consequences: warm-up (الإحماء: تشغيل أولي حتى يُحسِّن JIT الشيفرة) matters for latency-sensitive services, micro-benchmarks need JMH, dead code is eliminated,
+ * monomorphic (استدعاء يرى نوعاً واحداً فقط فيسهل تضمينه) call sites get inlined, megamorphic (استدعاء يرى أنواعاً كثيرة فيمنع التضمين) ones do not.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock (رتيب: لا يرجع للخلف) for measuring durations, not the time of day.</li>
  * </ul>
  */
 public final class JitDemo {
@@ -45,7 +45,7 @@ public final class JitDemo {
         return acc;
     }
 
-    /** Megamorphic: three+ types at one site -> vtable/itable dispatch, no inlining. Same result, slower steady state. */
+    /** Megamorphic: three+ types at one site -> vtable/itable dispatch, no inlining (تضمين: نسخ جسم الدالة مكان استدعائها). Same result, slower steady state. */
     public static long megamorphic(Fee[] fees, long iterations) {
         long acc = 0;
         for (long i = 0; i < iterations; i++) acc += fees[(int) (i % fees.length)].apply(i);
@@ -64,7 +64,7 @@ public final class JitDemo {
         return perBatch;
     }
 
-    /** Dead-code elimination trap: without using the result, the JIT may remove the whole loop. Always consume results. */
+    /** Dead-code elimination (حذف الشيفرة التي لا تؤثر في النتيجة) trap: without using the result, the JIT may remove the whole loop. Always consume results. */
     public static BigDecimal consumed(int n) {
         BigDecimal acc = BigDecimal.ZERO;
         for (int i = 0; i < n; i++) acc = acc.add(BigDecimal.ONE);

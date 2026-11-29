@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Sealed hierarchy: the set of outcomes is closed, so a switch over it is exhaustive without `default`.
+ * Sealed hierarchy (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً): the set of outcomes is closed, so a switch over it is exhaustive (شمولية: تغطية كل الحالات الممكنة) without `default`.
  * Adding a new outcome breaks compilation at every switch - which is exactly what you want.
  *
  * <p><b>APIs to know:</b>

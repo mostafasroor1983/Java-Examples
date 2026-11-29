@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Streams are lazy: nothing runs until a terminal operation, and elements flow one at a time through
- * the whole pipeline (vertical processing). Short-circuiting ops (findFirst, limit, anyMatch) stop early.
+ * Streams are lazy: nothing runs until a terminal operation (عملية طرفية تشغّل الـStream), and elements flow one at a time through
+ * the whole pipeline (vertical processing). Short-circuiting (إيقاف مبكر عند معرفة النتيجة) ops (findFirst, limit, anyMatch) stop early.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  * </ul>
  */
 public final class LazyEvaluation {
@@ -36,7 +36,7 @@ public final class LazyEvaluation {
                 .toList();
     }
 
-    /** sorted() is a stateful barrier: it must see all elements before emitting any. */
+    /** sorted() is a stateful (يحتفظ بحالة بين الاستدعاءات) barrier: it must see all elements before emitting any. */
     public static int elementsVisitedBeforeFirstAfterSort(List<Integer> input) {
         int[] visited = {0};
         input.stream().peek(i -> visited[0]++).sorted().findFirst();

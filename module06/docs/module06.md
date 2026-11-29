@@ -5,21 +5,21 @@
 Package root: `module06`. Domain: transaction statements, risk reports, FX conversion batches.
 
 ## Overview
-Streams are how most reporting, reconciliation, risk and statement code is written in modern Java. They are also a
-common source of subtle money bugs: `double` sums, `toMap` collisions, side effects that silently do not run,
-and parallel streams sharing mutable state. This module builds the mental model (lazy, vertical, single-use pipelines),
-covers every important collector, and applies them to **multilateral netting for settlement** (`p06_settlement.NettingEngine`)
-and an **AML structuring rule** (`p07_aml.StructuringDetector`).
+Streams are how most reporting, reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك), risk and statement code is written in modern Java. They are also a
+common source of subtle money bugs: `double` sums, `toMap` collisions (تصادم: مفتاحان في الخانة نفسها), side effects (أثر جانبي: تغيير حالة خارج الدالة) that silently do not run,
+and parallel streams sharing mutable (قابل للتغيير بعد الإنشاء) state. This module builds the mental model (lazy, vertical, single-use pipelines),
+covers every important collector, and applies them to **multilateral netting (المقاصّة: حساب صافي المبالغ بين الأطراف) for settlement (التسوية: التحويل الفعلي للأموال بين الأطراف)** (`p06_settlement.NettingEngine`)
+and an **AML (مكافحة غسل الأموال) structuring (تجزئة الإيداعات للتهرب من حد الإبلاغ) rule** (`p07_aml.StructuringDetector`).
 
 ## Learning objectives
-- Predict execution order and laziness of a pipeline, and know which operations are stateful barriers.
-- Use `groupingBy`/`partitioningBy`/`toMap`/`teeing`/`reducing` with correct downstream collectors and map factories.
-- Aggregate `BigDecimal` exactly and deterministically (ordering matters for audit reports).
-- Decide when a parallel stream helps and when it is wrong (shared state, I/O, common pool contention).
+- Predict execution order and laziness of a pipeline, and know which operations are stateful (يحتفظ بحالة بين الاستدعاءات) barriers.
+- Use `groupingBy`/`partitioningBy`/`toMap`/`teeing`/`reducing` with correct downstream (الخدمة التالية التي نستدعيها) collectors and map factories.
+- Aggregate `BigDecimal` exactly and deterministically (ordering matters for audit (التدقيق) reports).
+- Decide when a parallel stream helps and when it is wrong (shared state, I/O, common pool contention (تنافس الخيوط على المورد نفسه)).
 - Use `Optional` correctly (as a return type, never as a field, parameter or collection element).
 
 ## Prerequisites
-- Lambdas and functional interfaces; module03 collections; module02 `BigDecimal` rules.
+- Lambdas and functional interfaces (واجهة بدالة مجردة واحدة تُستخدم مع lambda); module03 collections; module02 `BigDecimal` rules.
 
 ## Java version notes
 | Feature | Status | Where |
@@ -33,7 +33,7 @@ and an **AML structuring rule** (`p07_aml.StructuringDetector`).
 ## Mental model
 A stream is a lazy pipeline: *source -> intermediate ops -> terminal op*. Elements flow **one at a time**
 through all stages (vertical processing) until a stateful barrier (`sorted`, `distinct`) or the end.
-Nothing runs without a terminal operation, and a stream can be consumed once.
+Nothing runs without a terminal operation (عملية طرفية تشغّل الـStream), and a stream can be consumed once.
 
 ## Map of the module
 | Package | Contents |
@@ -72,7 +72,7 @@ values.stream().map(v -> { counter++; return v; }).count();
 ```
 
 ## Parallel streams: when
-Yes: large in-memory `ArrayList`/array/range, CPU-bound, stateless, associative reduction, no I/O, you measured.
+Yes: large in-memory `ArrayList`/array/range, CPU-bound, stateless (عديم الحالة), associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة) reduction, no I/O, you measured.
 No: small collections, I/O or blocking calls (starves the common pool), `LinkedList`/`Iterator` sources, order-dependent logic,
 anything in a latency-sensitive request path shared with other code using the common pool.
 
@@ -91,19 +91,19 @@ anything in a latency-sensitive request path shared with other code using the co
 | sum money | `.map(Tx::amount).reduce(ZERO, BigDecimal::add)` |
 | group + sum | `groupingBy(key, reducing(ZERO, mapper, BigDecimal::add))` |
 | group + count | `groupingBy(key, counting())` |
-| two buckets | `partitioningBy(predicate)` |
+| two buckets (خانة في جدول التجزئة) | `partitioningBy(predicate)` |
 | key -> value | `toMap(k, v, merge)` |
 | top-N | `.sorted(cmp.reversed()).limit(n)` |
 | first match | `.filter(p).findFirst()` |
 | flatten | `.flatMap(List::stream)` |
-| avoid boxing | `IntStream`/`LongStream`/`mapToInt` |
+| avoid boxing (تغليف القيم الأولية في كائنات وفكها) | `IntStream`/`LongStream`/`mapToInt` |
 | CSV | `.collect(joining(",", "[", "]"))` |
 
 ## 10 Interview Q&A
 1. **Intermediate vs terminal operations?** Intermediate return a stream and are lazy (`filter`, `map`, `sorted`); terminal trigger execution (`collect`, `reduce`, `forEach`, `count`).
 2. **What is a stateful intermediate op?** One that needs to see all/previous elements: `sorted`, `distinct`, `limit`, `skip`. They break pure vertical processing.
 3. **Why must `reduce`'s operator be associative?** Parallel execution splits the source and combines partial results in an arbitrary tree; non-associative ops give different answers.
-4. **Which thread pool do parallel streams use?** The common `ForkJoinPool` (parallelism = cores - 1). Blocking in it starves every other parallel stream in the JVM.
+4. **Which thread pool (مجموعة خيوط يُعاد استخدامها) do parallel streams use?** The common `ForkJoinPool` (parallelism = cores - 1). Blocking in it starves every other parallel stream in the JVM.
 5. **How do you sum `BigDecimal` with a collector?** There is no `summingBigDecimal`; use `reducing(ZERO, mapper, BigDecimal::add)` or a custom `Collector.of`.
 6. **What does `Collectors.toMap` do on duplicate keys?** Throws `IllegalStateException` unless you provide a merge function.
 7. **`findFirst` vs `findAny`?** `findFirst` respects encounter order (slower in parallel); `findAny` returns any element.
@@ -130,7 +130,7 @@ flowchart LR
     V -->|yes| S[greedy match largest payer with largest receiver]
     S --> I[at most n-1 instructions per currency]
 ```
-**Why it matters.** Clearing houses and treasury teams settle *net* positions: fewer transfers, lower liquidity
+**Why it matters.** Clearing (المقاصّة قبل التسوية) houses and treasury teams settle *net* positions: fewer transfers, lower liquidity (السيولة: توفر النقد للوفاء بالالتزامات)
 needs and lower fees. A wrong net position means real money sent to the wrong bank.
 **Expected behaviour.** Positions are grouped per currency (never netted across currencies), flat participants are
 dropped, and `TreeMap` factories make output ordering deterministic. A randomised test with 10,000 payments proves that
@@ -139,11 +139,11 @@ replaying the instructions reproduces exactly the net positions.
 must stop, not "settle what we can". Netting is only legally valid under a netting agreement; this is the arithmetic, not the legal construct.
 
 ### Example 2: `p07_aml.StructuringDetector`
-**Why it matters.** Splitting cash deposits to stay under a reporting threshold is itself a reportable offence in most
+**Why it matters.** Splitting cash deposits to stay under a reporting threshold (حد يُطلق إجراءً عند تجاوزه) is itself a reportable offence in most
 jurisdictions. Detection rules like this feed case management for human analysts.
 **Techniques.** A record `AccountDay` as a composite grouping key (no `accountId + "|" + date` strings), filtering *before*
 grouping to shrink the data, ordering alerts by total and then a stable key, and `Optional` only as a return type.
-**Edge cases.** The band is inclusive at the bottom and exclusive at the threshold (tested at `8999.99` / `9000` / `9999.99`).
+**Edge cases (حالة حدّية نادرة).** The band is inclusive at the bottom and exclusive at the threshold (tested at `8999.99` / `9000` / `9999.99`).
 Non-cash deposits and different days are not combined. Production rules use rolling windows across days and channels.
 **Security and privacy.** Alerts contain personal data and are subject to "tipping-off" restrictions: never expose them to
 the customer, log them minimally, and restrict access by role.
@@ -167,7 +167,7 @@ the customer, log them minimally, and restrict access by role.
 - Long pipelines nobody can debug. Extract named methods and intermediate records.
 
 ## Production checklist
-- [ ] Money aggregations are exact (`BigDecimal`) and checked by an invariant (totals, zero-sum).
+- [ ] Money aggregations are exact (`BigDecimal`) and checked by an invariant (ثابت يجب أن يبقى صحيحاً دائماً) (totals, zero-sum).
 - [ ] Output ordering is deterministic for anything a human or auditor compares.
 - [ ] No hidden side effects; no parallel streams without a benchmark and a dedicated pool.
 - [ ] Large datasets are processed in streaming fashion from the DB, not materialised in memory.
@@ -191,12 +191,12 @@ more than they earned.
 **Stretch.** Add a rolling 3-month average net with a loop (and explain why a loop is clearer there).
 
 ### Exercise 2 - Duplicate payment detector (`p11_practice.Exercise2DuplicatePaymentDetector`)
-**Scenario.** Customers double-tap "pay", or clients retry without an idempotency key. Operations wants a daily report of likely
-duplicates to refund proactively.
+**Scenario.** Customers double-tap "pay", or clients retry (إعادة المحاولة) without an idempotency key (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة). Operations wants a daily report of likely
+duplicates to refund (استرداد المبلغ للعميل) proactively.
 **Requirements.**
-1. Duplicates share account, merchant and amount **by value** (`3.5` equals `3.50`).
+1. Duplicates share account, merchant (التاجر) and amount **by value** (`3.5` equals `3.50`).
 2. They occur within a time window (boundary inclusive); each pair of time-neighbours is reported.
 3. Deterministic output order; a non-positive window is rejected.
 **Hints.** A private record key with `amount.stripTrailingZeros()`; sort each group by time, then compare neighbours.
 **Acceptance tests.** `PracticeTest#exercise2_detectsDoubleTapsOnly`, `#exercise2_chainsAndValidation`.
-**Stretch.** Exclude pairs where the second payment carries the same idempotency key (already deduplicated upstream).
+**Stretch.** Exclude pairs where the second payment carries the same idempotency (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) key (already deduplicated upstream (الخدمة السابقة التي تستدعينا أو ترسل إلينا)).

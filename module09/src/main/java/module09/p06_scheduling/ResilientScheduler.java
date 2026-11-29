@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
- * Periodic jobs (FX rate refresh, interest accrual, stale-payment sweeps) on a {@link ScheduledExecutorService}.
+ * Periodic jobs (FX rate (سعر صرف العملة) refresh, interest accrual (استحقاق الفائدة تدريجياً), stale-payment sweeps) on a {@link ScheduledExecutorService}.
  *
  * <p>The trap, documented in {@code ScheduledExecutorService#scheduleAtFixedRate}: "If any execution of the task
  * encounters an exception, subsequent executions are suppressed." One NullPointerException at 02:00 and the
@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
  *   <li>{@code scheduleAtFixedRate}: if a run throws, all future runs are silently cancelled; catch inside the task.</li>
  *   <li>{@code shutdownNow()}: interrupts running tasks and returns the queued ones.</li>

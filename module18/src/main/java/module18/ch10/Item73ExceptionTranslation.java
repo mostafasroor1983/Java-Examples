@@ -4,11 +4,11 @@ import java.sql.SQLException;
 import java.sql.SQLTransientConnectionException;
 
 /**
- * Item 73 - Throw exceptions appropriate to the abstraction.
+ * Item 73 - Throw exceptions appropriate to the abstraction (التجريد: إظهار الأساسي وإخفاء التفاصيل).
  *
- * <p>A ledger service should not leak {@link SQLException} to its callers: they cannot handle it meaningfully and it
+ * <p>A ledger (دفتر الأستاذ: السجل المحاسبي للقيود) service should not leak {@link SQLException} to its callers: they cannot handle it meaningfully and it
  * ties them to JDBC. Translate at the boundary to a domain exception, and CHAIN the cause so the root cause and stack
- * trace survive for debugging. Classify while translating (transient vs permanent) so callers know whether to retry.
+ * trace survive for debugging. Classify while translating (transient vs permanent) so callers know whether to retry (إعادة المحاولة).
  */
 public final class Item73ExceptionTranslation {
     private Item73ExceptionTranslation() {

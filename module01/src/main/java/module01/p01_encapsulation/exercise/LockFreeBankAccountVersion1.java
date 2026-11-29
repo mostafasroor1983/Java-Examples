@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 /*
-* This version encapsulates both the balance and history into a single immutable record (State).
+* This version encapsulates both the balance and history into a single immutable (غير قابل للتغيير بعد الإنشاء) record (State).
 * It guarantees transactional consistency:
 * - the balance and the history log are always updated together as a single atomic unit.
 *
@@ -23,20 +23,20 @@ import java.util.concurrent.atomic.AtomicReference;
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
  *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
- *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry (إعادة المحاولة) in a loop (CAS).</li>
  * </ul>
  */
 public final class LockFreeBankAccountVersion1 {
 
     /**
      * Immutable state container holding both balance and history.
-     * Encapsulating both prevents race conditions where balance updates
+     * Encapsulating both prevents race conditions (حالة تسابق: النتيجة تعتمد على توقيت الخيوط) where balance updates
      * outpace or desynchronize from transaction logs.
      */
     private record State(BigDecimal balance, List<String> history) {
         public State(BigDecimal balance, List<String> history) {
             this.balance = balance;
-            // Defensive copy using List.copyOf ensures the inner list
+            // Defensive copy (نسخة دفاعية تمنع التعديل من الخارج) using List.copyOf ensures the inner list
             // cannot be mutated externally after state creation.
             this.history = List.copyOf(history);
         }
@@ -60,7 +60,7 @@ public final class LockFreeBankAccountVersion1 {
     public void deposit(BigDecimal amount) {
         requirePositive(amount);
 
-        // CAS (Compare-And-Set) Retry Loop:
+        // CAS (Compare-And-Set (مقارنة ثم تبديل ذرّي)) Retry Loop:
         // Because multiple threads might modify the state concurrently,
         // we read the latest state, compute the new state, and try to swap it atomically.
         // If another thread modified 'stateRef' in the meantime, CAS fails and retries.
@@ -72,7 +72,7 @@ public final class LockFreeBankAccountVersion1 {
             List<String> newHistory = new ArrayList<>(current.history);
             newHistory.add("DEPOSIT " + amount);
 
-            // Attempt atomic installation of the new state snapshot
+            // Attempt atomic installation of the new state snapshot (لقطة متسقة للحالة في لحظة واحدة)
             if (stateRef.compareAndSet(current, new State(newBalance, newHistory))) {
                 return;
             }

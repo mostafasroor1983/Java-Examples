@@ -21,6 +21,6 @@ public abstract class PaymentException extends RuntimeException {
         return code;
     }
 
-    /** Whether a client may retry the same request unchanged. */
+    /** Whether a client may retry (إعادة المحاولة) the same request unchanged. */
     public abstract boolean retryable();
 }

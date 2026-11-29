@@ -2,21 +2,21 @@
 
 > **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
 
-Package root: `module09`. Domain: settlement workers, balance counters, account transfers, provider call limits.
+Package root: `module09`. Domain: settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) workers, balance counters, account transfers, provider call limits.
 
 ## Overview
 Every payment platform is concurrent: HTTP request threads, settlement workers, schedulers, consumers. This module
 builds the fundamentals: thread lifecycle and interruption, `synchronized`/`volatile`/atomics, executors and graceful
-shutdown, coordination primitives, and producer-consumer. It then adds two failure modes that cause real incidents:
+shutdown, coordination primitives, and producer-consumer (نمط المنتج والمستهلك عبر طابور). It then adds two failure modes that cause real incidents:
 **periodic jobs that die silently** (`p06_scheduling.ResilientScheduler`) and **request context lost or leaked across thread
 pools** (`p07_context.*`).
 
 ## Learning objectives
-- Explain the guarantees of `synchronized` (atomicity + visibility), `volatile` (visibility + ordering) and atomics.
-- Use executors correctly: `Callable`/`Future`, exceptions, timeouts, cancellation, graceful shutdown.
+- Explain the guarantees of `synchronized` (atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) + visibility), `volatile` (visibility + ordering) and atomics.
+- Use executors correctly: `Callable`/`Future`, exceptions, timeouts (مهلة زمنية قصوى), cancellation (الإلغاء), graceful shutdown (إيقاف منظم بعد إنهاء العمل الجاري).
 - Coordinate threads with latches, barriers and semaphores, and write deterministic concurrency tests.
 - Run periodic jobs that survive failures and make those failures visible.
-- Propagate (and clean up) per-request context across thread pools.
+- Propagate (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) (and clean up) per-request context across thread pools (مجموعة خيوط يُعاد استخدامها).
 
 ## Prerequisites
 - Core Java. Module01 (domain model). The JMM theory is in module10; locks and pool sizing are in module11.
@@ -27,7 +27,7 @@ pools** (`p07_context.*`).
 | `java.util.concurrent` executors, latches, atomics, `LongAdder` | Java 5/8 | everywhere |
 | Records | **Java 17** | `p06_scheduling.ResilientScheduler.JobStats` |
 | `ExecutorService` implements `AutoCloseable` (`close()` waits) | **Java 19+** | not used: module compiles with `--release 17` |
-| Virtual threads, `ScopedValue` | Java 21 final / 21 preview (19/20 preview/incubator) | module13 |
+| Virtual threads (خيوط افتراضية خفيفة تديرها JVM), `ScopedValue` | Java 21 final / 21 preview (19/20 preview/incubator) | module13 |
 
 ## Map
 | Package | What it proves |
@@ -81,7 +81,7 @@ blocking methods throw `InterruptedException` and clear it; CPU loops must poll 
 | `new ThreadPoolExecutor(...)` | your choice | production: bounded queue + rejection policy (module11) |
 
 ## Key Takeaways
-- `synchronized` gives atomicity + visibility; `volatile` gives visibility only; atomics give lock-free atomicity for single variables.
+- `synchronized` gives atomicity + visibility; `volatile` gives visibility only; atomics give lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً) atomicity for single variables.
 - Always `wait()` in a `while` loop and prefer `notifyAll()`.
 - Lock on private final objects; order locks globally when you need more than one.
 - Submit `Callable`s and call `get()` so exceptions do not vanish; `execute(Runnable)` sends them to the thread handler.
@@ -95,13 +95,13 @@ blocking methods throw `InterruptedException` and clear it; CPU loops must poll 
 | `CyclicBarrier` | reusable | N threads meet, optional action |
 | `Semaphore` | n/a | limit permits / admission control |
 | `Phaser` | reusable, dynamic | advanced phased work |
-| `wait/notifyAll` | n/a | condition waiting on an intrinsic lock |
+| `wait/notifyAll` | n/a | condition waiting on an intrinsic lock (القفل الضمني لكل كائن المستخدم مع synchronized) |
 | `Condition` | n/a | same with `ReentrantLock` (module11) |
 
 ## 10 Interview Q&A
 1. **Why does `volatile long count; count++` lose updates?** `++` is read, add, write; two threads can read the same value. Volatile only guarantees each read sees the latest write.
-2. **What does `synchronized` guarantee?** Mutual exclusion on the monitor and a happens-before edge between unlock and subsequent lock, so writes are visible.
-3. **Why `while` around `wait()`?** Spurious wake-ups are allowed by the spec and `notifyAll` wakes threads whose condition may still be false.
+2. **What does `synchronized` guarantee?** Mutual exclusion (استبعاد متبادل: خيط واحد فقط في كل مرة) on the monitor and a happens-before (علاقة يحدث-قبل: تضمن أن يرى خيطٌ ما كتبه خيطٌ آخر) edge between unlock and subsequent lock, so writes are visible.
+3. **Why `while` around `wait()`?** Spurious wake-ups (استيقاظ زائف دون إشعار) are allowed by the spec and `notifyAll` wakes threads whose condition may still be false.
 4. **`notify` vs `notifyAll`?** `notify` wakes one arbitrary waiter; if it is the wrong kind (a producer when a consumer was needed) the signal is lost. `notifyAll` is safe.
 5. **How do you stop a thread?** Interrupt it and have it check `isInterrupted()` / handle `InterruptedException`. `Thread.stop` is removed.
 6. **What happens to an exception thrown inside `submit()`?** Captured in the `Future`; rethrown wrapped in `ExecutionException` on `get()`.
@@ -132,41 +132,41 @@ sequenceDiagram
 ```
 **Why it matters.** From the `scheduleAtFixedRate`/`WithFixedDelay` Javadoc: *"If any execution of the task encounters an
 exception, subsequent executions are suppressed."* The exception sits inside a `ScheduledFuture` nobody calls `get()` on.
-FX rates, interest accrual or timeout sweeps stop silently, which is discovered days later in reconciliation.
+FX rates (سعر صرف العملة), interest accrual (استحقاق الفائدة تدريجياً) or timeout sweeps stop silently, which is discovered days later in reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك).
 **Expected behaviour (tested).** The naive job stops after its first exception (`ExecutionException` visible only via the future).
 The guarded job keeps running, and `stats()` exposes `runs`/`failures`, which are what you alert on.
-**Trade-offs.** `Error`s are *not* caught: after an `OutOfMemoryError` the JVM state is unknown, so let it crash and restart.
+**Trade-offs (مفاضلة بين مزايا وعيوب).** `Error`s are *not* caught: after an `OutOfMemoryError` the JVM state is unknown, so let it crash and restart.
 Prefer **fixed delay** for jobs calling external systems; fixed rate "catches up" with bursts after a slow run.
-**Distributed caveat.** With three service instances the job runs three times. Singleton jobs (end-of-day interest) need
-a DB lease/lock (e.g. ShedLock-style row), and the job itself must be idempotent per business date.
+**Distributed caveat.** With three service instances the job runs three times. Singleton jobs (end-of-day (نهاية يوم العمل المصرفي حيث تُغلق الأرصدة وتُجرى التسويات) interest) need
+a DB lease/lock (e.g. ShedLock-style row), and the job itself must be idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) per business date.
 
 ### Example 2: `p07_context.CorrelationContext` + `ContextPropagatingExecutor`
 | Bug | Cause | Consequence |
 |---|---|---|
 | Lost context | `ThreadLocal` is per thread; pool threads start empty | half the payment flow's logs have no trace id |
-| Leaked context | task sets the `ThreadLocal`, never removes it; the thread is reused | customer A's data logged under customer B's trace (privacy + audit issue) |
+| Leaked context | task sets the `ThreadLocal`, never removes it; the thread is reused | customer A's data logged under customer B's trace (privacy + audit (التدقيق) issue) |
 
 The decorator captures the id **on the submitting thread**, sets it on the worker, and restores the worker's previous
 state in `finally`. Tests use a single-thread executor so leaks are deterministic and visible.
-Alternatives: `ScopedValue` (Java 21 preview, module13), which is immutable and scope-bound so it cannot leak, or
+Alternatives: `ScopedValue` (Java 21 preview, module13), which is immutable (غير قابل للتغيير بعد الإنشاء) and scope-bound so it cannot leak, or
 OpenTelemetry context wrappers in production.
 
 ## Concurrency bugs and how to debug them
 | Symptom | Likely cause | Tooling |
 |---|---|---|
-| Totals slightly off under load | lost update (non-atomic read-modify-write) | stress test with exact totals; review compound actions |
-| Threads stuck, CPU idle | deadlock or waiting on a never-signalled condition | `jstack <pid>`, `jcmd <pid> Thread.print` (look for "Found one Java-level deadlock") |
-| Threads busy, no progress | livelock / spin | repeated thread dumps show changing but useless stacks |
-| Some requests always slow | starvation (unfair lock, saturated pool) | pool queue-depth metrics, JFR lock profiling |
+| Totals slightly off under load | lost update (تحديث مفقود: كتابة خيطٍ تمحو كتابة خيطٍ آخر) (non-atomic read-modify-write) | stress test with exact totals; review compound actions |
+| Threads stuck, CPU idle | deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر) or waiting on a never-signalled condition | `jstack <pid>`, `jcmd <pid> Thread.print` (look for "Found one Java-level deadlock") |
+| Threads busy, no progress | livelock (انشغال بلا تقدّم: خيوط تتراجع لبعضها باستمرار) / spin | repeated thread dumps show changing but useless stacks |
+| Some requests always slow | starvation (تجويع: خيط لا يحصل على المورد أبداً) (unfair lock, saturated pool) | pool queue-depth metrics, JFR lock profiling |
 | Thread count grows forever | thread leak (executors never shut down, `newCachedThreadPool` under load) | `jcmd Thread.print | grep -c`, JFR thread events |
 | Periodic job stopped | exception suppressed the schedule | job run/failure metrics, "last success" timestamp alert |
 
 ## Idempotency, ordering and delivery semantics (concepts used throughout modules 04-17)
 | Semantics | Meaning | How to get it |
 |---|---|---|
-| At-most-once | may lose messages, never duplicates | fire-and-forget; acceptable for metrics, **not** for payments |
-| At-least-once | never loses, may duplicate | retries + persistence; the default of brokers |
-| "Exactly-once" (effectively once) | each message's *effect* applied once | at-least-once delivery **plus** idempotent consumer (dedup by key in the same transaction as the effect) |
+| At-most-once (مرة واحدة على الأكثر، وقد يضيع) | may lose messages, never duplicates | fire-and-forget; acceptable for metrics, **not** for payments |
+| At-least-once (مرة واحدة على الأقل، وقد يتكرر) | never loses, may duplicate | retries (إعادة المحاولة) + persistence; the default of brokers |
+| "Exactly-once (مرة واحدة بالضبط)" (effectively once) | each message's *effect* applied once | at-least-once delivery **plus** idempotent consumer (dedup (إزالة التكرار) by key in the same transaction as the effect) |
 | Per-key ordering | events for one account applied in order | single writer per key (partition by account id), see module15 `P17` |
 
 ## Common pitfalls
@@ -182,7 +182,7 @@ OpenTelemetry context wrappers in production.
 - [ ] Every executor is named (thread factory), bounded, monitored and shut down gracefully.
 - [ ] Periodic jobs are guarded, emit run/failure/last-success metrics, and are idempotent and leased if singleton.
 - [ ] Context (trace id, tenant, user) is propagated explicitly and cleared after use.
-- [ ] Concurrency tests use latches and exact invariants, and run repeatedly in CI to catch flakiness.
+- [ ] Concurrency tests use latches and exact invariants (ثابت يجب أن يبقى صحيحاً دائماً), and run repeatedly in CI to catch flakiness.
 
 ---
 
@@ -191,14 +191,14 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 `module09.p08_practice`.
 
 ### Exercise 1 - Concurrency-limited PSP client (`p08_practice.Exercise1ConcurrencyLimitedClient`)
-**Scenario.** The payment provider's contract allows at most N concurrent connections. Exceeding it gets your merchant account throttled.
+**Scenario.** The payment provider's contract (عقد: ما تضمنه الدالة للمستدعي) allows at most N concurrent connections. Exceeding it gets your merchant (التاجر) account throttled (إبطاء أو تقييد معدل الطلبات).
 **Requirements.**
 1. At most N calls in flight at any time (measured as the peak).
 2. A caller waits at most `maxWait` for a permit, then gets `TooBusyException` (counted).
 3. Permits are released even when the provider call throws.
 **Hints.** `Semaphore(n, true)`, `tryAcquire(timeout)`, release in `finally`; `AtomicInteger.accumulateAndGet(.., Math::max)` for the peak.
 **Acceptance tests.** `PracticeTest#exercise1_neverMoreThanNInFlight`, `#exercise1_rejectsWhenBusyAndReleasesOnFailure`.
-**Stretch.** Different limits for authorisations and refunds sharing one global cap.
+**Stretch.** Different limits for authorisations and refunds (استرداد المبلغ للعميل) sharing one global cap.
 
 ### Exercise 2 - End-of-day settlement barrier (`p08_practice.Exercise2EndOfDaySettlement`)
 **Scenario.** Each region computes its daily subtotal in parallel. The grand total may be published only when every region has
@@ -209,4 +209,4 @@ finished, and a single failing region must abort the whole settlement.
 3. Bounded waits: `await(timeout)` ensures termination even for regions that arrive after a reset.
 **Hints.** The barrier action runs in the last arriving thread, before the others are released.
 **Acceptance tests.** `PracticeTest#exercise2_grandTotalAfterAllRegions`, `#exercise2_oneFailingRegionAbortsTheSettlement`.
-**Stretch.** Rewrite with `Phaser` so a late region can be deregistered after a deadline and reported separately.
+**Stretch.** Rewrite with `Phaser` so a late region can be deregistered after a deadline (موعد نهائي مطلق لإنهاء العملية) and reported separately.

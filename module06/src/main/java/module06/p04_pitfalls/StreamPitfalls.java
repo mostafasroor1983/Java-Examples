@@ -11,10 +11,10 @@ import java.util.stream.Collectors;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code Collectors.toMap}: throws on duplicate keys unless you pass a merge function.</li>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
- *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة) (required for parallel).</li>
  *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
  * </ul>
  */
@@ -46,7 +46,7 @@ public final class StreamPitfalls {
         return ids.stream().findFirst().orElseThrow(() -> new IllegalArgumentException("no ids"));
     }
 
-    /** BAD: side effects in map; GOOD: use peek for debugging only, otherwise forEach at the end. */
+    /** BAD: side effects (أثر جانبي: تغيير حالة خارج الدالة) in map; GOOD: use peek for debugging only, otherwise forEach at the end. */
     public static int sideEffectsInMapBad(List<Integer> values) {
         int[] counter = {0};
         values.stream().map(v -> { counter[0]++; return v; }).count(); // count() may skip map() entirely since Java 9!

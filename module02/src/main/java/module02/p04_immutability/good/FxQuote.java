@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * GOOD: final class, final fields, immutable types (Instant, List.copyOf), no setters.
+ * GOOD: final class, final fields, immutable (غير قابل للتغيير بعد الإنشاء) types (Instant, List.copyOf), no setters.
  * Changes produce new instances. Safe to publish across threads without synchronisation.
  *
  * <p><b>APIs to know:</b>
@@ -22,7 +22,7 @@ import java.util.Objects;
 public final class FxQuote {
     private final String pair;
     private final BigDecimal rate;
-    // Instant is immutable and thread-safe class
+    // Instant is immutable and thread-safe (آمن عند الاستخدام من عدة خيوط معاً) class
     private final Instant validUntil;
     private final List<String> venues;
 

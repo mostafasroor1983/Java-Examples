@@ -10,7 +10,7 @@ import java.util.random.RandomGeneratorFactory;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Chapter 5 - Generics (items 26-33). */
+/** Chapter 5 - Generics (الأنواع العامة) (items 26-33). */
 class Chapter05Test {
 
     @Test

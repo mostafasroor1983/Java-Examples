@@ -39,10 +39,10 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module04.p01_races`<br>Lost updates | check-then-act races on a plain map | none (entry point) | `p02_chm`, `p03_cow`, `p04_queues` |
+| 01 | `module04.p01_races`<br>Lost updates (تحديث مفقود: كتابة خيطٍ تمحو كتابة خيطٍ آخر) | check-then-act races on a plain map | none (entry point) | `p02_chm`, `p03_cow`, `p04_queues` |
 | 02 | `module04.p02_chm`<br>ConcurrentHashMap | `compute`/`merge` vs broken get-then-put balance store | `p01_races` | `p05_idempotency`, `p06_cache`, `p07_ratelimiter`, `p09_ledger`, `p10_practice` |
-| 03 | `module04.p03_cow`<br>CopyOnWriteArrayList | read-mostly fraud rule registry | `p01_races` | - |
-| 04 | `module04.p04_queues`<br>Blocking queues | payment event pipeline with backpressure | `p01_races` | `p07_ratelimiter`, `p08_delay`, `p10_practice` |
+| 03 | `module04.p03_cow`<br>CopyOnWriteArrayList | read-mostly fraud (الاحتيال) rule registry | `p01_races` | - |
+| 04 | `module04.p04_queues`<br>Blocking queues | payment event pipeline with backpressure (ضغط عكسي: إبطاء المنتج عندما يتأخر المستهلك) | `p01_races` | `p07_ratelimiter`, `p08_delay`, `p10_practice` |
 
 **Checkpoint before moving on:** You can reproduce a lost update and explain why CHM compound operations must be atomic.
 
@@ -50,11 +50,11 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 05 | `module04.p05_idempotency`<br>Idempotency cache | `putIfAbsent` deduplication of payment requests | `p02_chm` | - |
-| 06 | `module04.p06_cache`<br>Single-flight cache | `computeIfAbsent` FX rate cache with expiry | `p02_chm` | - |
-| 07 | `module04.p07_ratelimiter`<br>Sliding-window rate limiter | per-key deque inside CHM | `p02_chm`, `p04_queues` | - |
-| 08 | `module04.p08_delay`<br>Delayed retries | DelayQueue-based payment retry scheduler | `p04_queues` | - |
-| 09 | `module04.p09_ledger`<br>Double-entry ledger | concurrent double-entry postings that always balance | `p02_chm` | - |
+| 05 | `module04.p05_idempotency`<br>Idempotency (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) cache | `putIfAbsent` deduplication (إزالة التكرار) of payment requests | `p02_chm` | - |
+| 06 | `module04.p06_cache`<br>Single-flight (طلب واحد مشترك لكل مفتاح بدلاً من طلبات مكررة) cache | `computeIfAbsent` FX rate (سعر صرف العملة) cache with expiry | `p02_chm` | - |
+| 07 | `module04.p07_ratelimiter`<br>Sliding-window (نافذة منزلقة تتحرك مع الزمن) rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) | per-key deque inside CHM | `p02_chm`, `p04_queues` | - |
+| 08 | `module04.p08_delay`<br>Delayed retries (إعادة المحاولة) | DelayQueue-based payment retry scheduler | `p04_queues` | - |
+| 09 | `module04.p09_ledger`<br>Double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه) ledger (دفتر الأستاذ: السجل المحاسبي للقيود) | concurrent double-entry postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) that always balance | `p02_chm` | - |
 
 **Checkpoint before moving on:** You can build an idempotency cache, a single-flight FX cache, a rate limiter and a retry scheduler.
 

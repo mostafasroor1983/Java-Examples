@@ -20,7 +20,7 @@ class TypedEventBusTest {
         bus.subscribe(PaymentSettled.class, e -> settled.add(e.id()));
         Consumer<PaymentEvent> auditor = e -> audit.add(e.getClass().getSimpleName() + ":" + e.id());
         bus.subscribe(PaymentEvent.class, auditor);
-        bus.subscribe(PaymentSettled.class, auditor); // PECS: Consumer<PaymentEvent> accepted for PaymentSettled
+        bus.subscribe(PaymentSettled.class, auditor); // PECS (المنتج extends والمستهلك super): Consumer<PaymentEvent> accepted for PaymentSettled
 
         assertTrue(bus.publish(new PaymentSettled("P1")).isEmpty());
         bus.publish(new PaymentFailed("P2", "declined"));

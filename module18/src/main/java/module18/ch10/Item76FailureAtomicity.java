@@ -5,9 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Item 76 - Strive for failure atomicity.
+ * Item 76 - Strive for failure atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ).
  *
- * <p>A failed method call should leave the object in the state it was in before the call. Techniques: immutable
+ * <p>A failed method call should leave the object in the state it was in before the call. Techniques: immutable (غير قابل للتغيير بعد الإنشاء)
  * objects (nothing to roll back); check parameters and state BEFORE mutating; order the computation so anything that
  * can fail happens first; work on a temporary copy and swap it in at the end. {@link BrokenBatch} posts entries one by
  * one and leaves half a batch on failure; {@link AtomicBatch} validates everything first, then commits.

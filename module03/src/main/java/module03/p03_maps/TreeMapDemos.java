@@ -7,7 +7,7 @@ import java.util.NavigableMap;
 import java.util.TreeMap;
 
 /**
- * TreeMap = red-black tree: sorted keys, O(log n), navigation methods (floor/ceiling/subMap).
+ * TreeMap = red-black tree (شجرة حمراء-سوداء متوازنة): sorted keys, O(log n), navigation methods (floor/ceiling/subMap).
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -19,7 +19,7 @@ public final class TreeMapDemos {
     private TreeMapDemos() {
     }
 
-    /** Fee tiers: amount threshold -> fee rate. floorEntry picks the applicable tier. */
+    /** Fee tiers: amount threshold (حد يُطلق إجراءً عند تجاوزه) -> fee rate. floorEntry picks the applicable tier. */
     public static final class FeeTiers {
         private final NavigableMap<BigDecimal, BigDecimal> tiers = new TreeMap<>();
 

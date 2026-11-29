@@ -9,22 +9,22 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Splits a {@link Money} amount by ratios without creating or losing a single minor unit.
+ * Splits a {@link Money} amount by ratios without creating or losing a single minor unit (أصغر وحدة للعملة مثل السنت).
  *
- * <p>Naive approach: {@code 100.00 / 3 = 33.33} x 3 = 99.99, so one cent disappears from the ledger and
- * reconciliation fails. Here the amount is converted to minor units (cents), each share gets
+ * <p>Naive approach: {@code 100.00 / 3 = 33.33} x 3 = 99.99, so one cent disappears from the ledger (دفتر الأستاذ: السجل المحاسبي للقيود) and
+ * reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك) fails. Here the amount is converted to minor units (cents), each share gets
  * {@code total * ratio / sum} truncated toward zero, and the leftover cents go one each to the shares with the largest
- * remainders (ties broken by position, so results are deterministic and reproducible for audit).
+ * remainders (ties broken by position, so results are deterministic and reproducible for audit (التدقيق)).
  *
  * <p>Typical uses: splitting a bill between users, allocating interest across sub-accounts, pro-rata fee sharing.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
  *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  * </ul>
  */
 public final class MoneyAllocator {
@@ -48,7 +48,7 @@ public final class MoneyAllocator {
         for (int i = 0; i < ratios.size(); i++) {
             BigDecimal exact = minorTotal.multiply(BigDecimal.valueOf(ratios.get(i)));
             BigDecimal[] qr = exact.divideAndRemainder(sum);
-            // divideAndRemainder truncates toward zero: for negative totals (refund splits) the leftover is negative
+            // divideAndRemainder truncates toward zero: for negative totals (refund (استرداد المبلغ للعميل) splits) the leftover is negative
             // and is handed out as -1 minor units below, so the sum is still exact
             shares[i] = qr[0];
             remainders[i] = qr[1];

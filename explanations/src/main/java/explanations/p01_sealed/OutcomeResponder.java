@@ -5,9 +5,9 @@ import java.time.Instant;
 
 /**
  * Turns a {@link PaymentOutcome} into (a) the HTTP response the client sees and (b) the internal follow-up action.
- * One exhaustive switch with record patterns and guards (Java 21 final; preview in 19/20) replaces scattered if/else.
+ * One exhaustive (شمولية: تغطية كل الحالات الممكنة) switch with record patterns (نمط السجل: فحص النوع وتفكيك الحقول معاً) and guards (Java 21 final; preview in 19/20) replaces scattered if/else.
  *
- * <p>Security rule encoded in the type-driven switch: a FRAUD decline must look EXACTLY like a generic decline to the
+ * <p>Security rule encoded in the type-driven switch: a FRAUD (الاحتيال) decline must look EXACTLY like a generic decline to the
  * client (same status, same code, same message). Telling a fraudster "blocked for fraud" helps them tune their next
  * attempt; internally, a case is opened for analysts. INVALID_REQUEST is the only failure whose detail is safe to reveal.
  *
@@ -15,7 +15,7 @@ import java.time.Instant;
  * <ul>
  *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
  *   <li>Record pattern (Java 21): {@code case Type(var a, var b) ->} checks the type and unpacks the record in one step.</li>
- *   <li>Pattern matching for switch (Java 21): {@code case Type t ->}; {@code when} adds a guard; no {@code default} needed for sealed types.</li>
+ *   <li>Pattern matching for switch (Java 21): {@code case Type t ->}; {@code when} adds a guard; no {@code default} needed for sealed types (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً).</li>
  *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
  *   <li>{@code toPlainString()}: the number without scientific notation ({@code 1000}, not {@code 1E+3}).</li>
  *   <li>{@code Duration.between(a, b)}: elapsed time between two instants.</li>

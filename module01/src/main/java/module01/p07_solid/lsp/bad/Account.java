@@ -15,7 +15,7 @@ public class Account {
         this.balance = balance;
     }
 
-    /** Contract: balance decreases by amount; throws only if insufficient funds. */
+    /** Contract (عقد: ما تضمنه الدالة للمستدعي): balance decreases by amount; throws only if insufficient funds. */
     public void withdraw(BigDecimal amount) {
         if (balance.compareTo(amount) < 0) {
             throw new IllegalStateException("insufficient funds");

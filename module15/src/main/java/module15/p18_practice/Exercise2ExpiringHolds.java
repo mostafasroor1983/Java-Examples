@@ -13,14 +13,14 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 
 /**
- * Exercise 2 (time-based state with an injected clock + ordered index) - expiring card authorisation holds.
+ * Exercise 2 (time-based state with an injected clock + ordered index) - expiring card authorisation holds (تفويض البطاقة: حجز المبلغ مؤقتاً قبل التحصيل).
  * Reference solution.
  *
- * <p>An authorisation places a hold on the cardholder's available balance. The merchant must capture it before it expires
+ * <p>An authorisation places a hold on the cardholder's available balance. The merchant (التاجر) must capture it before it expires
  * (e.g. 7 days); otherwise {@link #sweep} releases it and the funds become available again. Holds are indexed by expiry
  * in a {@link TreeMap} so a sweep touches only expired holds ({@code headMap(now, true)}), not every hold. Capturing exactly
  * at the expiry instant is too late (expiry is inclusive). One lock guards all state, which is simple and correct for this
- * scale; partition by card for more throughput.
+ * scale; partition by card for more throughput (الإنتاجية: عدد العمليات في وحدة الزمن).
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -71,7 +71,7 @@ public final class Exercise2ExpiringHolds {
             remove(h); // expired: release instead of capturing
             return CaptureResult.EXPIRED;
         }
-        remove(h); // captured: the hold is converted into a real debit elsewhere
+        remove(h); // captured: the hold is converted into a real debit (قيد خصم من الحساب) elsewhere
         return CaptureResult.CAPTURED;
     }
 

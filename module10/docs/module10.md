@@ -2,21 +2,21 @@
 
 > **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
 
-Package root: `module10`. Domain: FX rate publication, balances, request stats.
+Package root: `module10`. Domain: FX rate (سعر صرف العملة) publication, balances, request stats.
 
 ## Overview
 The Java Memory Model (JMM) decides what one thread is *guaranteed* to see of another thread's writes. Most "impossible"
 production bugs (a balance that is briefly wrong, a config that never refreshes, a half-built object) are JMM violations
-that pass every unit test. This module covers happens-before, `volatile`, `final`-field semantics, safe publication,
+that pass every unit test. This module covers happens-before (علاقة يحدث-قبل: تضمن أن يرى خيطٌ ما كتبه خيطٌ آخر), `volatile`, `final`-field semantics, safe publication (نشر آمن: يرى الخيط الآخر الكائن مكتمل البناء),
 double-checked locking, CAS and ABA, and atomics. It then adds two production patterns: **publishing a consistent multi-field
-snapshot** (`p06_snapshot.QuoteBook`, versus the broken `TornQuote`) and a **lock-free credit-limit reserver** with `VarHandle`
+snapshot (لقطة متسقة للحالة في لحظة واحدة)** (`p06_snapshot.QuoteBook`, versus the broken `TornQuote`) and a **lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً) credit-limit reserver** with `VarHandle`
 (`p07_lockfree.CreditLimitReserver`).
 
 ## Learning objectives
 - List the happens-before rules and use them to prove (not hope) that code is correct.
-- Explain why `volatile` fixes visibility but not compound atomicity, nor consistency *across* fields.
-- Publish objects safely: immutable snapshot + one volatile/atomic reference.
-- Write correct CAS loops for conditional updates (limits, reservations), and know their contention cost and ABA risk.
+- Explain why `volatile` fixes visibility but not compound atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ), nor consistency *across* fields.
+- Publish objects safely: immutable (غير قابل للتغيير بعد الإنشاء) snapshot + one volatile/atomic reference.
+- Write correct CAS loops for conditional updates (limits, reservations), and know their contention (تنافس الخيوط على المورد نفسه) cost and ABA risk.
 - Know when lock-free is worth it and when a lock is simpler and just as fast.
 
 ## Prerequisites
@@ -64,27 +64,27 @@ AtomicStampedReference<T> ref; ref.compareAndSet(observed, next, stamp, stamp + 
 ## What each test proves
 | Test | Claim |
 |---|---|
-| `PublicationTest` | volatile/atomic/locked publication is visible; `final` + defensive copy; volatile DCL constructs once under 16 threads |
+| `PublicationTest` | volatile/atomic/locked publication is visible; `final` + defensive copy (نسخة دفاعية تمنع التعديل من الخارج); volatile DCL constructs once under 16 threads |
 | `HappensBeforeTest` (x20) | start, join, volatile, latch, monitor edges all publish a *plain* int |
 | `CasTest` | hand-rolled CAS loop exact under 8 x 50k; cap never exceeded; ABA shown and fixed; lock-free stack holds 40k pushes |
 | `AtomicsDeepDiveTest` | `AtomicReference<BigDecimal>` balance never negative; `LongAccumulator`/`LongAdder`/`AtomicIntegerArray` exact; `getAndUpdate` vs `updateAndGet` |
-| `HeapVsStackTest` | recursion overflow depth, pass-by-value of references, `Integer` cache trap |
+| `HeapVsStackTest` | recursion overflow (تجاوز السعة الرقمية) depth, pass-by-value of references, `Integer` cache trap |
 
 ## Heap vs Stack
-| | Stack | Heap |
+| | Stack | Heap (الكومة) |
 |---|---|---|
 | Owner | one thread | all threads |
 | Holds | frames: locals, operand stack, references | objects, arrays, class instances |
 | Lifetime | method return | until unreachable (GC) |
 | Failure | `StackOverflowError` | `OutOfMemoryError` |
-| Thread safety | inherent | needs synchronisation |
+| Thread safety (آمن عند الاستخدام من عدة خيوط معاً) | inherent | needs synchronisation |
 | Size | `-Xss` (default ~512KB-1MB) | `-Xmx` |
 
-Escape analysis lets the JIT scalar-replace objects that never escape a method, so "allocation" of short-lived
+Escape analysis (تحليل الهروب: إزالة التخصيص إن لم يخرج الكائن من الدالة) lets the JIT (المترجم الفوري أثناء التشغيل) scalar-replace objects that never escape a method, so "allocation" of short-lived
 `BigDecimal`s in a loop may cost nothing. Do not assume; measure (module14).
 
 ## Key Takeaways
-- Every shared mutable field needs a happens-before story: lock, volatile, atomic, or a j.u.c. structure.
+- Every shared mutable (قابل للتغيير بعد الإنشاء) field needs a happens-before story: lock, volatile, atomic, or a j.u.c. structure.
 - Prefer immutable objects + `AtomicReference` swap over mutable objects + locks.
 - CAS loops must be short and the function pure; it may be invoked multiple times.
 - `LongAdder` for hot counters, `AtomicLong` when you need the exact value on every increment, `LongAccumulator` for max/min.
@@ -108,12 +108,12 @@ Escape analysis lets the JIT scalar-replace objects that never escape a method, 
 2. **What does `volatile` guarantee?** Reads/writes go to main memory in order; a volatile write happens-before every subsequent read of that field. No atomicity for `++`.
 3. **Why does DCL need `volatile`?** Without it, the reference may be published before the object's fields are written; a reader sees non-null but uninitialised state.
 4. **How are `final` fields special?** The JMM guarantees their values are visible after construction even without synchronisation, provided `this` does not escape the constructor.
-5. **What is CAS?** Compare-and-swap: atomically set a value only if it still equals the expected one. The basis of all lock-free algorithms; backed by a CPU instruction.
+5. **What is CAS?** Compare-and-swap (مقارنة ثم تبديل ذرّي): atomically set a value only if it still equals the expected one. The basis of all lock-free algorithms; backed by a CPU instruction.
 6. **Explain ABA.** A CAS sees the expected value A and succeeds even though the state went A->B->A in between. Fix with a version stamp.
-7. **`AtomicLong` vs `LongAdder`?** `AtomicLong` is a single contended cell; `LongAdder` stripes across cells and sums on read, trading read cost for write throughput.
+7. **`AtomicLong` vs `LongAdder`?** `AtomicLong` is a single contended cell; `LongAdder` stripes across cells and sums on read, trading read cost for write throughput (الإنتاجية: عدد العمليات في وحدة الزمن).
 8. **Is `AtomicReference<BigDecimal>` thread-safe for balances?** Yes, if updates use CAS loops / `accumulateAndGet` with pure functions; `BigDecimal` is immutable.
 9. **Where do local variables live?** On the thread's stack frame; primitives inline, objects referenced from there but allocated on the heap (modulo escape analysis).
-10. **Why does `Integer a = 128, b = 128; a == b` return false?** Autoboxing caches -128..127; outside that range new objects are created and `==` compares references.
+10. **Why does `Integer a = 128, b = 128; a == b` return false?** Autoboxing (تغليف القيم الأولية في كائنات وفكها) caches -128..127; outside that range new objects are created and `==` compares references.
 
 ## Exercises for the reader
 1. Implement a lock-free `AtomicMoneyMap` (currency -> balance) using `ConcurrentHashMap.compute` and compare with `AtomicReference<Map>` swap.
@@ -139,23 +139,23 @@ sequenceDiagram
     W->>W: ref.set(snapshot) (single volatile write)
     R->>R: s = ref.get() -> v1 or v2, never a mix
 ```
-**Why it matters.** Pricing, fee schedules, fraud rules and limits are read on every request and updated in batches.
-A torn read quotes a price that never existed. That is a conduct risk, and possibly a P&L loss.
+**Why it matters.** Pricing, fee schedules, fraud (الاحتيال) rules and limits are read on every request and updated in batches.
+A torn read (قراءة ممزقة: قيمة نصف محدثة) quotes a price that never existed. That is a conduct risk, and possibly a P&L loss.
 **Guarantee.** All fields are written *before* the single volatile write of the reference, and every reader that sees the
 new reference sees those fields (happens-before via volatile write and read). Records and `Map.copyOf` make the snapshot
 deeply immutable. The concurrency test publishes 20,000 versions while 4 readers check that paired quotes always come from the same version.
-**Trade-off.** Copy-on-write costs O(map size) per update. That is fine for hundreds of pairs updated a few times a second,
+**Trade-off (مفاضلة بين مزايا وعيوب).** Copy-on-write (النسخ عند الكتابة) costs O(map size) per update. That is fine for hundreds of pairs updated a few times a second,
 and wrong for millions of entries updated constantly (use CHM per key, and accept that there is no cross-key consistency).
-**Gotcha.** The `updateAndGet` function may run more than once under contention, so it must be side-effect free.
+**Gotcha.** The `updateAndGet` function may run more than once under contention, so it must be side-effect (أثر جانبي: تغيير حالة خارج الدالة) free.
 
 ### Example 2: `p07_lockfree.CreditLimitReserver`
-**Why it matters.** Card authorisation is a latency-critical hot path: thousands of authorisations per second against
-shared limits (corporate card programmes, merchant exposure limits). A lock would serialise them; a CAS loop lets
+**Why it matters.** Card authorisation (تفويض البطاقة: حجز المبلغ مؤقتاً قبل التحصيل) is a latency-critical hot path: thousands of authorisations per second against
+shared limits (corporate card programmes, merchant (التاجر) exposure (حجم التعرض للمخاطر) limits). A lock would serialise them; a CAS loop lets
 uncontended updates proceed without blocking.
-**Expected behaviour (tested with 16 threads x 20,000 operations, including reversals).** The limit is never exceeded at any
+**Expected behaviour (tested with 16 threads x 20,000 operations, including reversals (عكس القيد بقيد مقابل بدلاً من حذفه)).** The limit is never exceeded at any
 observed instant, the final `reserved` equals the sum of granted minus released, a rejected reservation has no side effect,
 long overflow is detected, and releasing more than is reserved throws (corrupt bookkeeping must be loud).
-**Why `long` minor units and not `BigDecimal`?** CAS needs a single machine word, and cents in a `long` cover ±92 quadrillion.
+**Why `long` minor units (أصغر وحدة للعملة مثل السنت) and not `BigDecimal`?** CAS needs a single machine word, and cents in a `long` cover ±92 quadrillion.
 Convert at the boundary with explicit currency scale (module02/05).
 **ABA?** Not an issue here: the value is a counter, and any interleaving that returns to the same number is a legitimately
 equal state. ABA matters for CAS on *references* to reused nodes (see `p05_cas.AbaProblem`).
@@ -165,7 +165,7 @@ equal state. ABA matters for CAS on *references* to reused nodes (see `p05_cas.A
 |---|---|---|
 | Stop flag, config reference | `volatile` | cheap reads |
 | Single counter, unconditional | `AtomicLong` / `LongAdder` (hot, read rarely) | CAS / striped cells |
-| Conditional single-variable update (limit) | CAS loop (`AtomicLong`, `VarHandle`) | retries under contention |
+| Conditional single-variable update (limit) | CAS loop (`AtomicLong`, `VarHandle`) | retries (إعادة المحاولة) under contention |
 | Several fields consistent together | immutable snapshot + `AtomicReference` | copy per update |
 | Several mutable objects updated together | lock (module11) or DB transaction | blocking |
 
@@ -185,7 +185,7 @@ place: a partition owner per card (single writer), or a database conditional upd
 ## Production checklist
 - [ ] Every shared mutable field is guarded by a lock, `volatile`, an atomic, or is effectively immutable after safe publication; documented with `// guarded by`.
 - [ ] Multi-field state is published as one immutable snapshot.
-- [ ] CAS loops are side-effect free and covered by a contention test with an invariant check.
+- [ ] CAS loops are side-effect free and covered by a contention test with an invariant (ثابت يجب أن يبقى صحيحاً دائماً) check.
 - [ ] Limits that span nodes are enforced by a single authority, not per-JVM counters.
 
 ---
@@ -199,18 +199,18 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 **Requirements.**
 1. Readers get one immutable, consistent `Snapshot(version, limits)` via a single volatile read.
 2. `update(expectedVersion, newLimits)` succeeds only if the version is still current; otherwise it returns empty (conflict).
-3. Under 16 concurrent writers, the final counter equals the number of successful updates (no lost updates), and version = wins + 1.
+3. Under 16 concurrent writers, the final counter equals the number of successful updates (no lost updates (تحديث مفقود: كتابة خيطٍ تمحو كتابة خيطٍ آخر)), and version = wins + 1.
 4. Negative limits are rejected; snapshots are unmodifiable.
 **Hints.** `AtomicReference.compareAndSet(seenSnapshot, next)` compares references, so CAS on the exact object you validated.
 **Acceptance tests.** `PracticeTest#exercise1_staleWriterIsRejected`, `#exercise1_concurrentWritersExactlyOneWinsPerVersion`.
-**Stretch.** Keep the last N snapshots for audit ("who changed what, when") without breaking lock-freedom.
+**Stretch.** Keep the last N snapshots for audit (التدقيق) ("who changed what, when") without breaking lock-freedom.
 
 ### Exercise 2 - Striped counter (`p08_practice.Exercise2StripedCounter`)
-**Scenario.** A request counter incremented by every thread becomes a CAS hot spot. Build a mini `LongAdder` to understand how
+**Scenario.** A request counter incremented by every thread becomes a CAS hot spot (مفتاح ساخن يتلقى معظم الحمل). Build a mini `LongAdder` to understand how
 striping and padding work.
 **Requirements.**
 1. Increments spread across power-of-two stripes; `sum()` adds the cells.
-2. Cells padded 64 bytes apart (no false sharing).
+2. Cells padded 64 bytes apart (no false sharing (مشاركة زائفة: متغيرات مستقلة في سطر الذاكرة المؤقتة نفسه)).
 3. Exact once writers finish: 16 x 50,000 = 800,000, equal to `LongAdder`.
 4. Document why `sum()` is not an atomic snapshot (fine for metrics, wrong for balances).
 **Hints.** One `AtomicLongArray` with index `stripe * 8`.

@@ -2,7 +2,7 @@ package module09.p02_sync;
 
 /**
  * The correct use of volatile: a flag written by one thread and read by others.
- * Without volatile the JIT may hoist the read out of the loop and the worker never stops.
+ * Without volatile the JIT (المترجم الفوري أثناء التشغيل) may hoist the read out of the loop and the worker never stops.
  *
  * <p><b>APIs to know:</b>
  * <ul>

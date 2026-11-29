@@ -9,7 +9,7 @@ import java.util.function.Supplier;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable (غير قابل للتغيير بعد الإنشاء); no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
  * </ul>
  */
@@ -63,7 +63,7 @@ public final class DoubleCheckedLocking {
         }
     }
 
-    /** Holder idiom: class init is guaranteed thread-safe and lazy by the JLS. */
+    /** Holder idiom: class init is guaranteed thread-safe (آمن عند الاستخدام من عدة خيوط معاً) and lazy by the JLS. */
     public static final class FeeTableHolder {
         private FeeTableHolder() {
         }

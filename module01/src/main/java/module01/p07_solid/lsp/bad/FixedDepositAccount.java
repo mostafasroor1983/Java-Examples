@@ -3,7 +3,7 @@ package module01.p07_solid.lsp.bad;
 import java.math.BigDecimal;
 
 /**
- * BAD: a subtype that strengthens preconditions (no withdrawals at all).
+ * BAD: a subtype that strengthens preconditions (شرط مسبق يجب تحققه قبل التنفيذ) (no withdrawals at all).
  * Code written against Account breaks when handed a FixedDepositAccount.
  */
 public class FixedDepositAccount extends Account {

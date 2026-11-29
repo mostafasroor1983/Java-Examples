@@ -6,14 +6,14 @@ import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * A payout account where an outgoing payment may WAIT for incoming funds until a deadline (e.g. a merchant payout
- * waits for the card-scheme settlement to land before the 16:00 cut-off).
+ * A payout (صرف مبلغ إلى المستفيد) account where an outgoing payment may WAIT for incoming funds until a deadline (موعد نهائي مطلق لإنهاء العملية) (e.g. a merchant (التاجر) payout
+ * waits for the card-scheme settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) to land before the 16:00 cut-off).
  *
  * <p>Pattern: {@link ReentrantLock} + {@link Condition}. Compared with {@code synchronized}/{@code wait}/{@code notifyAll}:
  * timed waits that return the remaining time ({@code awaitNanos}), interruptible waits, and several named conditions on one
  * lock if needed. Rules shown here:
  * <ul>
- *   <li>Always re-check the predicate in a {@code while} loop: spurious wake-ups happen, and another waiter may have
+ *   <li>Always re-check the predicate in a {@code while} loop: spurious wake-ups (استيقاظ زائف دون إشعار) happen, and another waiter may have
  *   taken the funds first.</li>
  *   <li>{@code signalAll}, not {@code signal}: waiters wait for DIFFERENT amounts; waking one that still can't proceed
  *   while another could would be a lost wake-up.</li>
@@ -27,7 +27,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
- *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts and Conditions.</li>
+ *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts (مهلة زمنية قصوى) and Conditions.</li>
  *   <li>{@code lockInterruptibly()}: waits for the lock but can be cancelled with {@code interrupt()}.</li>
  *   <li>{@code Condition}: {@code await()} releases the lock while waiting; always wait in a {@code while} loop.</li>
  *   <li>{@code awaitNanos(t)}: waits up to a timeout and returns the time left ({@code <= 0} means timed out).</li>
@@ -56,7 +56,7 @@ public final class FundingAwaitAccount {
     }
 
     /**
-     * Debits {@code amount} as soon as it is available, waiting at most {@code timeout}.
+     * Debits (قيد خصم من الحساب) {@code amount} as soon as it is available, waiting at most {@code timeout}.
      *
      * @return true if debited; false if the deadline passed (no partial debit ever happens)
      * @throws InterruptedException if the waiting thread is interrupted (e.g. service shutdown); state unchanged

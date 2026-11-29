@@ -7,15 +7,15 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Daily closing balances keyed by value date in a {@link TreeMap}, answering "what was the balance on date X?"
- * for interest accrual, statements and regulatory reporting.
+ * Daily closing balances keyed by value date (تاريخ القيمة: متى يُحتسب أثر القيد) in a {@link TreeMap}, answering "what was the balance on date X?"
+ * for interest accrual (استحقاق الفائدة تدريجياً), statements and regulatory reporting (التقارير الإلزامية للجهات الرقابية).
  *
  * <p>{@code floorEntry(date)} returns the last closing balance on or before the date in O(log n): days without
  * activity simply inherit the previous balance, so we never store a row per calendar day.
  *
- * <p>Back-valued postings (a correction booked today with an earlier value date) shift every later closing
- * balance; {@code tailMap(valueDate, true)} finds exactly the affected range. Not thread-safe: in production the
- * source of truth is the ledger table, and this is a read model rebuilt from it.
+ * <p>Back-valued postings (قيد مُرحَّل بتاريخ قيمة سابق، يعيد احتساب كل الأرصدة بعده) (a correction booked today with an earlier value date) shift every later closing
+ * balance; {@code tailMap(valueDate, true)} finds exactly the affected range. Not thread-safe (آمن عند الاستخدام من عدة خيوط معاً): in production the
+ * source of truth is the ledger (دفتر الأستاذ: السجل المحاسبي للقيود) table, and this is a read model (نموذج قراءة مشتق من البيانات الأصلية) rebuilt from it.
  *
  * <h2>NavigableMap methods used here (all O(log n) to locate, keys kept sorted)</h2>
  * <table>
@@ -32,7 +32,7 @@ import java.util.stream.Stream;
  *   <tr><td>{@code tailMap(k, inclusive)}</td>
  *       <td><b>view</b> of all entries with keys {@code >= k} ({@code > k} if not inclusive)</td>
  *       <td>{@code tailMap(Jan 5, true)} = {Jan 5, Jan 9}; {@code tailMap(Jan 5, false)} = {Jan 9}</td>
- *       <td>{@link #post}: back-valuation updates the value date and every later day</td></tr>
+ *       <td>{@link #post}: back-valuation (قيد بتاريخ قيمة سابق يغيّر الأرصدة اللاحقة) updates the value date and every later day</td></tr>
  *   <tr><td>{@code subMap(from, fromIncl, to, toIncl)}</td>
  *       <td><b>view</b> of the entries with keys between {@code from} and {@code to}</td>
  *       <td>{@code subMap(Jan 2, true, Jan 9, true)} = {Jan 5, Jan 9}; with {@code toIncl=false} = {Jan 5}</td>
@@ -58,7 +58,7 @@ public final class BalanceHistory {
         Objects.requireNonNull(amount, "amount");
         if (amount.signum() == 0) throw new IllegalArgumentException("zero posting");
 
-        // create the day's row from the previous closing balance if this is the first posting that day
+        // create the day's row from the previous closing balance if this is the first posting (ترحيل: قيد يُسجَّل على حساب في الدفتر) that day
         closingBalances.computeIfAbsent(valueDate, d -> balanceAsOf(d.minusDays(1)));
 
         // apply the posting to that day "inclusive=true" AND every later day (back-valuation)
@@ -75,7 +75,7 @@ public final class BalanceHistory {
     }
 
     /**
-     * Lowest end-of-day balance in [from, to], e.g. to check a minimum-balance fee waiver.
+     * Lowest end-of-day (نهاية يوم العمل المصرفي حيث تُغلق الأرصدة وتُجرى التسويات) balance in [from, to], e.g. to check a minimum-balance fee waiver (إعفاء من الرسوم عند تحقق شرط مثل حد أدنى للرصيد).
      */
     public BigDecimal minimumBalanceOld(LocalDate from, LocalDate to) {
         if (from.isAfter(to)) throw new IllegalArgumentException("from after to");
@@ -109,7 +109,7 @@ public final class BalanceHistory {
             throw new IllegalArgumentException("Error in dates.");
 
         BigDecimal total = BigDecimal.ZERO;
-        // remeber that LocalDate & BigDecimal are immutable any change is creating a new instance
+        // remeber that LocalDate & BigDecimal are immutable (غير قابل للتغيير بعد الإنشاء) any change is creating a new instance
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
             System.out.println("Day: " + d);
             total = total.add(this.balanceAsOf(d));

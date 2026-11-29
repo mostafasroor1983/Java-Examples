@@ -8,8 +8,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * Pinning (JDK 21): a virtual thread that blocks inside a `synchronized` block (or a native frame) cannot unmount;
- * it pins its carrier. With few carriers and many pinned threads, throughput collapses.
+ * Pinning (تثبيت الخيط الافتراضي على خيطه الحامل فلا يُحرَّر) (JDK 21): a virtual thread (خيوط افتراضية خفيفة تديرها JVM) that blocks inside a `synchronized` block (or a native frame) cannot unmount;
+ * it pins its carrier. With few carriers and many pinned threads, throughput (الإنتاجية: عدد العمليات في وحدة الزمن) collapses.
  * Fix: use ReentrantLock (unmounts fine) or keep synchronized sections short and non-blocking.
  * (JDK 24 removes most pinning for synchronized, JEP 491 - but interviewers still ask.)
  *
@@ -19,11 +19,11 @@ import java.util.concurrent.locks.ReentrantLock;
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
- *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts and Conditions.</li>
+ *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts (مهلة زمنية قصوى) and Conditions.</li>
  *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
  *   <li>{@code newVirtualThreadPerTaskExecutor()} (Java 21): one virtual thread per task; {@code close()} waits for all tasks.</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
- *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception (استثناء مكبوت مرفق بالاستثناء الأساسي).</li>
  * </ul>
  */
 public final class PinningDemo {
@@ -60,7 +60,7 @@ public final class PinningDemo {
                 vt.submit(() -> {
                     lock.lock();
                     try {
-                        done.incrementAndGet(); // short critical section
+                        done.incrementAndGet(); // short critical section (المقطع الحرج الذي يحميه القفل)
                     } finally {
                         lock.unlock();
                     }

@@ -7,14 +7,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
- * P06 - Deduplicate events (e.g. webhook redeliveries) by id within a TTL window, bounded memory via purge.
+ * P06 - Deduplicate events (e.g. webhook redeliveries) by id within a TTL (مدة الصلاحية قبل الحذف التلقائي) window, bounded memory via purge.
  * `firstSeen` is atomic: exactly one caller gets true for a given id within the window.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code compute(k, (key, old) -> new)}: read-modify-write of one entry (atomic on ConcurrentHashMap); {@code null} removes.</li>
  *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  * </ul>
  */
 public final class P06EventDeduplicator {

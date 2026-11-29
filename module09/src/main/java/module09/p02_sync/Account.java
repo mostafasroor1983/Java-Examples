@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 /**
  * synchronized on a private lock object (not `this`) so external code cannot interfere,
- * and `transfer` locks both accounts in a global order to avoid deadlock (see module11).
+ * and `transfer` locks both accounts in a global order to avoid deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر) (see module11).
  *
  * <p><b>APIs to know:</b>
  * <ul>

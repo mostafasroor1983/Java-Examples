@@ -24,7 +24,7 @@ class Chapter03Test {
     @Test
     void item11_hashSetFindsEqualKeyOnlyWithHashCode() {
         Set<Object> broken = new HashSet<>(List.of(new Item11HashCode.BrokenAccountKey("B1", "123")));
-        // Identity hashes almost surely differ, so the equal key lands in another bucket.
+        // Identity hashes almost surely differ, so the equal key lands in another bucket (خانة في جدول التجزئة).
         assertFalse(broken.contains(new Item11HashCode.BrokenAccountKey("B1", "123")));
         Set<Object> good = new HashSet<>(List.of(new Item11HashCode.AccountKey("B1", "123")));
         assertTrue(good.contains(new Item11HashCode.AccountKey("B1", "123")));

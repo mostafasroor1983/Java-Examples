@@ -15,7 +15,7 @@ import java.util.Optional;
  * <ul>
  *   <li>{@code record Pair(base, quote)}: a composite map key with equals/hashCode generated.</li>
  *   <li>{@code Optional.ofNullable(map.get(k))}: missing rate becomes an empty Optional.</li>
- *   <li>{@code setScale(SCALE, RoundingMode.HALF_EVEN)}: fixed decimal places with banker's rounding.</li>
+ *   <li>{@code setScale(SCALE, RoundingMode.HALF_EVEN)}: fixed decimal places with banker's rounding (تقريب المصرفيين: التعادل يذهب للرقم الزوجي).</li>
  * </ul>
  */
 public final class FxPairMap {

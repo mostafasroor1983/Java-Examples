@@ -5,7 +5,7 @@ import module01.p02_immutability.Money;
 import java.util.Objects;
 
 /**
- * Inbound command. The idempotency key is supplied by the client so retries over the network are safe.
+ * Inbound command. The idempotency key (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة) is supplied by the client so retries (إعادة المحاولة) over the network are safe.
  *
  * <p><b>APIs to know:</b>
  * <ul>

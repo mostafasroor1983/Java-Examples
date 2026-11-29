@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * P08 - LRU cache with O(1) get/put: HashMap + doubly linked list. Thread-safe via a single lock
+ * P08 - LRU cache with O(1) get/put: HashMap + doubly linked list. Thread-safe (آمن عند الاستخدام من عدة خيوط معاً) via a single lock
  * (fine for an interview; production would use Caffeine). Tracks hits/misses.
  */
 public final class P08LruCache<K, V> {

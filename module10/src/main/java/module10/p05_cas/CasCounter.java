@@ -3,7 +3,7 @@ package module10.p05_cas;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Hand-written CAS loop: read, compute, compareAndSet, retry. This is what incrementAndGet does internally.
+ * Hand-written CAS loop: read, compute, compareAndSet, retry (إعادة المحاولة). This is what incrementAndGet does internally.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -22,11 +22,11 @@ public final class CasCounter {
             if (value.compareAndSet(current, next)) {
                 return next;
             }
-            casFailures.incrementAndGet(); // contention: someone else won, retry
+            casFailures.incrementAndGet(); // contention (تنافس الخيوط على المورد نفسه): someone else won, retry
         }
     }
 
-    /** Conditional update: only add if it keeps the value under a cap (a credit limit). */
+    /** Conditional update: only add if it keeps the value under a cap (a credit limit (حد الائتمان الأقصى المسموح)). */
     public boolean addIfUnder(long delta, long cap) {
         while (true) {
             long current = value.get();

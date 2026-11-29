@@ -53,20 +53,20 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module15.p01_counter`<br>Thread-safe counter | atomic vs synchronized vs LongAdder | none (entry point) | `p02_balance`, `p04_statemachine`, `p07_ratelimiter` |
-| 02 | `module15.p02_balance`<br>Account balance | atomic debit/credit with invariant | `p01_counter` | `p03_transfer`, `p15_history` |
+| 01 | `module15.p01_counter`<br>Thread-safe (آمن عند الاستخدام من عدة خيوط معاً) counter | atomic vs synchronized vs LongAdder | none (entry point) | `p02_balance`, `p04_statemachine`, `p07_ratelimiter` |
+| 02 | `module15.p02_balance`<br>Account balance | atomic debit/credit with invariant (ثابت يجب أن يبقى صحيحاً دائماً) | `p01_counter` | `p03_transfer`, `p15_history` |
 | 03 | `module15.p03_transfer`<br>Money transfer | lock ordering between two accounts | `p02_balance` | `p18_practice` |
 | 04 | `module15.p04_statemachine`<br>Payment state machine | atomic state transitions | `p01_counter` | `p05_idempotency` |
 
-**Checkpoint before moving on:** You can make counters, balances and transfers correct under contention without deadlock.
+**Checkpoint before moving on:** You can make counters, balances and transfers correct under contention (تنافس الخيوط على المورد نفسه) without deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر).
 
 ## Stage 2 - Exactly-once and throttling
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 05 | `module15.p05_idempotency`<br>Idempotent payments | same key, same payload, same result | `p04_statemachine` | `p06_dedup`, `p12_retry`, `p16_outbox`, `p18_practice` |
-| 06 | `module15.p06_dedup`<br>Event deduplication | bounded seen-set | `p05_idempotency` | - |
-| 07 | `module15.p07_ratelimiter`<br>Rate limiter | token bucket under concurrency | `p01_counter` | `p14_slidingwindow` |
+| 05 | `module15.p05_idempotency`<br>Idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) payments | same key, same payload (حمولة الطلب: البيانات المرسلة), same result | `p04_statemachine` | `p06_dedup`, `p12_retry`, `p16_outbox`, `p18_practice` |
+| 06 | `module15.p06_dedup`<br>Event deduplication (إزالة التكرار) | bounded seen-set | `p05_idempotency` | - |
+| 07 | `module15.p07_ratelimiter`<br>Rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) | token bucket (دلو الرموز: رصيد يُعاد ملؤه بمعدل ثابت) under concurrency | `p01_counter` | `p14_slidingwindow` |
 | 08 | `module15.p08_lru`<br>Thread-safe LRU cache | LinkedHashMap + lock | none (entry point) | - |
 
 **Checkpoint before moving on:** You can deduplicate, make payments idempotent and rate limit.
@@ -75,10 +75,10 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 09 | `module15.p09_producerconsumer`<br>Producer/consumer | bounded queue with poison pill | none (entry point) | `p10_aggregator`, `p11_batch`, `p13_scheduler`, `p16_outbox`, `p17_ordering` |
+| 09 | `module15.p09_producerconsumer`<br>Producer/consumer | bounded queue with poison pill (رسالة إيقاف خاصة تُنهي المستهلك) | none (entry point) | `p10_aggregator`, `p11_batch`, `p13_scheduler`, `p16_outbox`, `p17_ordering` |
 | 10 | `module15.p10_aggregator`<br>Parallel aggregator | fan-out/fan-in with CompletableFuture | `p09_producerconsumer` | - |
-| 11 | `module15.p11_batch`<br>Batch processor | size/time-triggered batching | `p09_producerconsumer` | - |
-| 12 | `module15.p12_retry`<br>Retry with backoff | bounded retries, jitter | `p05_idempotency` | - |
+| 11 | `module15.p11_batch`<br>Batch processor | size/time-triggered batching (التجميع في دفعات) | `p09_producerconsumer` | - |
+| 12 | `module15.p12_retry`<br>Retry (إعادة المحاولة) with backoff | bounded retries, jitter (عشوائية في التأخير لمنع تزامن المحاولات) | `p05_idempotency` | - |
 | 13 | `module15.p13_scheduler`<br>Scheduler | delayed and periodic jobs | `p09_producerconsumer` | - |
 
 **Checkpoint before moving on:** You can build producer/consumer, aggregation, batching, retry and scheduling.
@@ -87,9 +87,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 14 | `module15.p14_slidingwindow`<br>Sliding window | time-window aggregation | `p07_ratelimiter` | - |
+| 14 | `module15.p14_slidingwindow`<br>Sliding window (نافذة منزلقة تتحرك مع الزمن) | time-window aggregation | `p07_ratelimiter` | - |
 | 15 | `module15.p15_history`<br>Transaction history | concurrent append and range reads | `p02_balance` | - |
-| 16 | `module15.p16_outbox`<br>Transactional outbox | write + event atomically, relay at-least-once | `p05_idempotency`, `p09_producerconsumer` | - |
+| 16 | `module15.p16_outbox`<br>Transactional outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل) | write + event atomically, relay at-least-once (مرة واحدة على الأقل، وقد يتكرر) | `p05_idempotency`, `p09_producerconsumer` | - |
 | 17 | `module15.p17_ordering`<br>Per-key ordering | parallel across keys, serial per key | `p09_producerconsumer` | - |
 
 **Checkpoint before moving on:** You can explain sliding windows, history, the outbox pattern and per-key ordering.

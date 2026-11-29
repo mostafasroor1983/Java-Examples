@@ -8,19 +8,19 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 /**
- * Exercise 2 (hedged requests: delayedExecutor + first-wins) - cut tail latency for READ-ONLY calls. Reference solution.
+ * Exercise 2 (hedged requests (طلب احتياطي موازٍ لتقليل زمن الاستجابة البطيء): delayedExecutor + first-wins) - cut tail latency (زمن استجابة الشريحة الأبطأ مثل p99) for READ-ONLY calls. Reference solution.
  *
  * <p>Send the request to the primary. If it has not answered after {@code hedgeDelay} (about its p95 latency), also
  * send it to the secondary; return whichever answers first and cancel the other future. If the primary fails fast,
  * hedge immediately. The result fails only if BOTH fail.
  *
- * <p>Safety: hedge only IDEMPOTENT reads (balance lookup, FX quote, KYC status). Hedging a payment submission without an
- * idempotency key is how you pay twice.
+ * <p>Safety: hedge only IDEMPOTENT (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) reads (balance lookup, FX quote (عرض سعر صالح لفترة محددة), KYC (اعرف عميلك: التحقق من هوية العميل) status). Hedging a payment submission without an
+ * idempotency key (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة) is how you pay twice.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code whenComplete}: side effect on completion; does not change the result.</li>
- *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
+ *   <li>{@code whenComplete}: side effect (أثر جانبي: تغيير حالة خارج الدالة) on completion; does not change the result.</li>
+ *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks (بديل احتياطي عند الفشل) and tests.</li>
  * </ul>
  */
 public final class Exercise2HedgedRequest {

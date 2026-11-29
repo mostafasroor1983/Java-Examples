@@ -2,7 +2,7 @@ package module14.p07_strings;
 
 /**
  * String pool: compile-time constants and intern()ed strings live in one table; `==` compares references.
- * Strings are immutable; concatenation in loops allocates; StringBuilder or String.join avoids it.
+ * Strings are immutable (غير قابل للتغيير بعد الإنشاء); concatenation in loops allocates; StringBuilder or String.join avoids it.
  * Since JDK 9 strings are Latin-1 compacted (1 byte/char when possible).
  *
  * <p><b>APIs to know:</b>
@@ -59,7 +59,7 @@ public final class StringPoolDemo {
         return sb.toString();
     }
 
-    /** Masking PANs without creating a chain of intermediate strings. */
+    /** Masking PANs (رقم البطاقة الأساسي) without creating a chain of intermediate strings. */
     public static String maskPan(String pan) {
         if (pan == null || pan.length() < 8) throw new IllegalArgumentException("pan too short");
         char[] out = pan.toCharArray();

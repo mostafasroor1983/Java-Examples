@@ -43,9 +43,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 01 | `module07.p01_java8vs17`<br>Java 8 vs 17 | side-by-side before/after | none (entry point) | `p02_records`, `p03_textblocks`, `p04_switches` |
 | 02 | `module07.p02_records`<br>Records | compact constructors, validation | `p01_java8vs17` | `p05_patterns`, `p06_sealed`, `p07_messages` |
 | 03 | `module07.p03_textblocks`<br>Text blocks | JSON/SQL templates | `p01_java8vs17` | `p07_messages` |
-| 04 | `module07.p04_switches`<br>Switch expressions | arrow form, yield, exhaustiveness | `p01_java8vs17` | `p05_patterns` |
-| 05 | `module07.p05_patterns`<br>Pattern matching | instanceof and record patterns (21) | `p02_records`, `p04_switches` | `p06_sealed`, `p08_lifecycle`, `p09_practice` |
-| 06 | `module07.p06_sealed`<br>Sealed types | closed `PaymentResult` hierarchy with exhaustive switches | `p02_records`, `p05_patterns` | `p08_lifecycle`, `p09_practice` |
+| 04 | `module07.p04_switches`<br>Switch expressions | arrow form, yield, exhaustiveness (شمولية: تغطية كل الحالات الممكنة) | `p01_java8vs17` | `p05_patterns` |
+| 05 | `module07.p05_patterns`<br>Pattern matching | instanceof and record patterns (نمط السجل: فحص النوع وتفكيك الحقول معاً) (21) | `p02_records`, `p04_switches` | `p06_sealed`, `p08_lifecycle`, `p09_practice` |
+| 06 | `module07.p06_sealed`<br>Sealed types (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) | closed `PaymentResult` hierarchy with exhaustive switches | `p02_records`, `p05_patterns` | `p08_lifecycle`, `p09_practice` |
 
 **Checkpoint before moving on:** You can rewrite Java 8 code with records, text blocks, switch expressions, patterns and sealed types.
 
@@ -62,7 +62,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 09 | `module07.p09_practice`<br>Practice exercises | card event parser and KYC decision | `p06_sealed`, `p05_patterns` | - |
+| 09 | `module07.p09_practice`<br>Practice exercises | card event parser and KYC (اعرف عميلك: التحقق من هوية العميل) decision | `p06_sealed`, `p05_patterns` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
 

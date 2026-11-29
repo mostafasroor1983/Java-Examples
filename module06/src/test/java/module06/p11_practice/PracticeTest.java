@@ -50,7 +50,7 @@ class PracticeTest {
                 new Payment("p3", "A", "coffee", d("3.50"), T0.plusSeconds(3600)),   // an hour later: new coffee
                 new Payment("p4", "B", "coffee", d("3.50"), T0.plusSeconds(5)),      // other account
                 new Payment("p5", "A", "coffee", d("4.00"), T0.plusSeconds(10)),     // other amount
-                new Payment("p6", "A", "books", d("3.50"), T0.plusSeconds(10)));     // other merchant
+                new Payment("p6", "A", "books", d("3.50"), T0.plusSeconds(10)));     // other merchant (التاجر)
         assertEquals(List.of(new SuspectedDuplicate("p1", "p2", Duration.ofSeconds(20))),
                 Exercise2DuplicatePaymentDetector.detect(payments, Duration.ofMinutes(2)));
     }

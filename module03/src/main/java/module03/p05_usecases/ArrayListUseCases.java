@@ -22,7 +22,7 @@ import java.util.List;
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code subList(from, to)}: a view of the original list, not a copy; copy it before returning it.</li>
- *   <li>{@code List.copyOf(...)}: immutable copy (rejects nulls).</li>
+ *   <li>{@code List.copyOf(...)}: immutable (غير قابل للتغيير بعد الإنشاء) copy (rejects nulls).</li>
  *   <li>{@code Collections.binarySearch(list, key, cmp)}: index if found, else {@code -(insertionPoint) - 1}; the list must be sorted by the same comparator.</li>
  *   <li>{@code removeIf(predicate)}: removes matches in one pass.</li>
  * </ul>

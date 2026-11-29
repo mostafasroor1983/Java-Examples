@@ -9,12 +9,12 @@ import java.util.Optional;
  * <p>Typographical: packages lower case, classes/interfaces UpperCamel, methods/fields lowerCamel, constants
  * UPPER_SNAKE, type parameters single capitals (T, E, K, V, R, X). Grammatical: classes are nouns; methods are verbs;
  * boolean queries start with {@code is}/{@code has}; conversions {@code toX} (new object), views {@code asX},
- * primitive extraction {@code xValue}; static factories {@code of}, {@code from}, {@code valueOf}, {@code newInstance},
+ * primitive extraction {@code xValue}; static factories (دالة إنشاء ثابتة بدل المنشئ) {@code of}, {@code from}, {@code valueOf}, {@code newInstance},
  * {@code getInstance}.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units (أصغر وحدة للعملة مثل السنت) to 12.34.</li>
  *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
  * </ul>
  */

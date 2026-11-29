@@ -20,8 +20,8 @@ import java.util.stream.Collectors;
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
  *   <li>{@code Collectors.teeing} (Java 12): two collectors in one pass, then combine the results.</li>
- *   <li>Downstream collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>Downstream (الخدمة التالية التي نستدعيها) collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  * </ul>
  */
 public final class Exercise1MonthlyCashflow {

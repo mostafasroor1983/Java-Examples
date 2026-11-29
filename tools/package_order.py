@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from curriculum import MILESTONES, MODULE_ORDER, MODULES, packages  # noqa: E402
+import arabic_glossary  # noqa: E402
 
 IMPORT = re.compile(r"^\s*import\s+(?:static\s+)?([\w.]+?)(?:\.\*)?\s*;", re.M)
 PKG = re.compile(r"^\s*package\s+([\w.]+)\s*;", re.M)
@@ -230,6 +231,7 @@ def docs():
         path = os.path.join(ROOT, m, "docs", "study_order.md")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, "w", encoding="utf-8").write(module_doc(m, a) + "\n")
+        arabic_glossary.process(path)
     total = sum(len(a["plist"]) for a in analyses.values())
     edges = sum(sum(len(v) for v in a["code"].values()) for a in analyses.values())
     L = ["# Study roadmap", "",
@@ -283,6 +285,7 @@ def docs():
     for m in order:
         L.append(f"| [{m}]({m}/docs/study_order.md) | " + " → ".join(f"`{cur}`" for _, cur, _, _ in analyses[m]["plist"]) + " |")
     open(os.path.join(ROOT, "STUDY_ROADMAP.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    arabic_glossary.process(os.path.join(ROOT, "STUDY_ROADMAP.md"))
     print(f"generated STUDY_ROADMAP.md and {len(MODULES)} study_order.md files")
     return 0
 

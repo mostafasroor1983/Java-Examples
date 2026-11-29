@@ -2,25 +2,25 @@
 
 > **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
 
-Package root: `module07`. Domain: payment requests, payment results, payouts, fee tiers.
+Package root: `module07`. Domain: payment requests, payment results, payouts (صرف مبلغ إلى المستفيد), fee tiers.
 The POM sets `maven.compiler.source/target` properties to 17 but the compiler plugin overrides them to 21, so this module
-also uses record patterns and pattern-matching `switch`, which became final in Java 21.
+also uses record patterns (نمط السجل: فحص النوع وتفكيك الحقول معاً) and pattern-matching `switch`, which became final in Java 21.
 
 ## Overview
 Java 17 is the baseline LTS of most banks today; Java 21 is the next LTS. Java 19 and 20 were short-lived feature releases in
 which several of today's key features were *previews*. This module shows each feature with a payments use case, and
 clearly labels what compiles on 17, what needs 21, and what was preview-only in 19/20. New examples: a **sealed transaction
 lifecycle state machine** written twice (Java 21 record patterns vs Java 17 `instanceof`, proven equivalent), and a
-**text-block ISO 20022 message renderer** that is safe against XML injection.
+**text-block ISO 20022 (المعيار الدولي لرسائل المدفوعات المالية) message renderer** that is safe against XML injection.
 
 ## Learning objectives
-- Model domain states as sealed hierarchies of records so illegal states are unrepresentable.
-- Write exhaustive `switch` expressions with record patterns and `when` guards (21), and the Java 17 equivalent.
+- Model domain states as sealed hierarchies (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) of records so illegal states are unrepresentable.
+- Write exhaustive (شمولية: تغطية كل الحالات الممكنة) `switch` expressions with record patterns and `when` guards (21), and the Java 17 equivalent.
 - Use text blocks safely: formatting, escaping, and why string templating untrusted data is an injection risk.
 - Explain the Java 17 -> 20 -> 21 feature timeline when migrating a codebase.
 
 ## Prerequisites
-- Module01/02 (value objects), module05 (generics, sealed `Result`).
+- Module01/02 (value objects (كائن قيمة: يُعرَّف بقيمته لا بهويته)), module05 (generics (الأنواع العامة), sealed `Result`).
 
 ## Java version map (read this before using a feature)
 | Feature | Java 17 | Java 19 / 20 | Java 21 |
@@ -28,7 +28,7 @@ lifecycle state machine** written twice (Java 21 record patterns vs Java 17 `ins
 | Records, sealed classes, `instanceof` patterns, text blocks, switch expressions | **final** | final | final |
 | Pattern matching for `switch` (`case Type t when ...`, `case null`) | preview (2nd) | preview (3rd/4th) | **final** (JEP 441) |
 | Record patterns (`case Point(var x, var y)`) | not available | preview (JEP 405 / 432) | **final** (JEP 440) |
-| Virtual threads | not available | preview (JEP 425 / 436) | **final** (JEP 444), see module13 |
+| Virtual threads (خيوط افتراضية خفيفة تديرها JVM) | not available | preview (JEP 425 / 436) | **final** (JEP 444), see module13 |
 | Sequenced collections | not available | not available | **final** (JEP 431) |
 | Unnamed variables `_` | not available | not available | preview in 21, final in 22 |
 
@@ -38,9 +38,9 @@ form of the same logic.
 ## Features and where to find them
 | Feature | Since | Class | Fintech use |
 |---|---|---|---|
-| Records | 16 | `p02_records.Money`, `p02_records.PaymentRequest` | immutable DTOs/value objects, compact-constructor validation, local records in streams |
+| Records | 16 | `p02_records.Money`, `p02_records.PaymentRequest` | immutable (غير قابل للتغيير بعد الإنشاء) DTOs/value objects, compact-constructor validation, local records in streams |
 | Sealed types | 17 | `p06_sealed.PaymentResult` | closed set of outcomes, exhaustive handling |
-| `instanceof` patterns | 16 | `p05_patterns.PatternMatching#routeInstanceof` | no cast boilerplate, flow scoping |
+| `instanceof` patterns | 16 | `p05_patterns.PatternMatching#routeInstanceof` | no cast boilerplate (شيفرة متكررة لا تضيف منطقاً), flow scoping |
 | Record patterns + `switch` patterns | 21 | `p05_patterns.PatternMatching#describe`, `p06_sealed.ResultHandler` | nested deconstruction, guards (`when`), `case null` |
 | Switch expressions | 14 | `p04_switches.SwitchExpressions` | no fall-through, exhaustive enums, `yield` |
 | Text blocks | 15 | `p03_textblocks.TextBlocks` | JSON/SQL templates, `formatted`, `\` and `\s` escapes |
@@ -67,7 +67,7 @@ return switch (r) { case Success s -> ...; case Declined d -> ...; case Pending 
 ## Records: what interviewers probe
 - Compact constructor assigns to *parameters*; the fields are assigned afterwards. Normalise/validate there.
 - Records are shallowly immutable: `List.copyOf` your collection components.
-- You can add static factories, instance methods, nested records, implement interfaces; you cannot add instance fields or extend a class.
+- You can add static factories (دالة إنشاء ثابتة بدل المنشئ), instance methods, nested records, implement interfaces; you cannot add instance fields or extend a class.
 - An accessor override must return the component type exactly; expose an `Optional` view under another name (`optionalReference()`).
 - Records are implicitly `final` and have a canonical constructor; `equals` compares components (BigDecimal scale matters!).
 
@@ -81,7 +81,7 @@ return switch (r) { case Success s -> ...; case Declined d -> ...; case Pending 
 - Records + sealed interfaces = algebraic data types; pair them with switch patterns for safe domain modelling.
 - Avoid `default` in switches over sealed/enum types so new cases fail at compile time.
 - Text blocks keep SQL/JSON readable; still use parameters, never string-concatenate user input.
-- `List.of`/`Map.of` are immutable and reject nulls; `Arrays.asList` is fixed-size but mutable in place.
+- `List.of`/`Map.of` are immutable and reject nulls; `Arrays.asList` is fixed-size but mutable (قابل للتغيير بعد الإنشاء) in place.
 - `var` is for local inference; keep it where the right-hand side makes the type obvious.
 - `Stream.toList()` returns an unmodifiable list; `Collectors.toList()` makes no such promise.
 
@@ -94,7 +94,7 @@ return switch (r) { case Success s -> ...; case Declined d -> ...; case Pending 
 | closed hierarchy | docs + `default` | `sealed ... permits` |
 | multi-line string | `+ "\n" +` | `"""` text block |
 | conditional switch | statement + `break` | expression + `->` + `yield` |
-| optional fallback | `isPresent()/get()` | `or()`, `orElseThrow()`, `ifPresentOrElse()` |
+| optional fallback (بديل احتياطي عند الفشل) | `isPresent()/get()` | `or()`, `orElseThrow()`, `ifPresentOrElse()` |
 
 ## 10 Interview Q&A
 1. **Can a record have a mutable field?** No instance fields beyond components; components are `final`. The referenced object may still be mutable, so copy collections.
@@ -129,8 +129,8 @@ stateDiagram-v2
     Captured --> Settled: Settle
     Settled --> Settled: Refund(amt) when amt <= refundable
 ```
-**Why it matters.** A card transaction is not "paid or not paid". Holds, partial captures (hotel, fuel), reversals and
-partial refunds all exist, and over-capture or over-refund is direct financial loss. Each state is a record carrying only
+**Why it matters.** A card transaction is not "paid or not paid". Holds, partial captures (hotel, fuel), reversals (عكس القيد بقيد مقابل بدلاً من حذفه) and
+partial refunds (استرداد المبلغ للعميل) all exist, and over-capture or over-refund is direct financial loss. Each state is a record carrying only
 the fields that are valid in that state, so "a reversed transaction with a capture amount" cannot even be constructed.
 
 **Java 21 version** (`apply`): one `switch` over a local `record Transition(state, cmd)`, deconstructed with nested
@@ -143,16 +143,16 @@ check exhaustiveness, which is exactly the class of bug sealed types plus `switc
 A test runs **every (state, command) pair through both implementations** and asserts identical results (or identical
 exceptions). This is a cheap, powerful technique when migrating logic between Java versions.
 
-**Edge cases.** Capturing zero or more than authorised, refunding more than the remaining refundable amount, any command
+**Edge cases (حالة حدّية نادرة).** Capturing zero or more than authorised, refunding more than the remaining refundable amount, any command
 on a terminal state (`Reversed`, `Failed`). All throw, and none mutate anything, because the function is pure.
 
-**Production notes.** The transition function is pure, so it can be replayed from an event log (event sourcing) and used
-identically by the API and by a reconciliation job. Persist the state with a version column. Two concurrent refunds must not
+**Production notes.** The transition function is pure, so it can be replayed from an event log (event sourcing (تخزين الأحداث نفسها كمصدر للحقيقة)) and used
+identically by the API and by a reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك) job. Persist the state with a version column. Two concurrent refunds must not
 both pass the `refundable` guard, so that check needs the DB row lock or optimistic version (module01 `hexagonal`).
 
 ### Example 2: text blocks and injection (`module07.p07_messages.CreditTransferMessage`)
 - Text blocks remove incidental indentation and keep a trailing newline. Tests pin both behaviours.
-- **Security:** `TEMPLATE.formatted(name)` with `name = "</Nm></Dbtr><Cdtr><Nm>Mallory"` would forge a second creditor.
+- **Security:** `TEMPLATE.formatted(name)` with `name = "</Nm></Dbtr><Cdtr><Nm>Mallory"` would forge a second creditor (الدائن: الطرف الذي تُضاف إليه الأموال).
   Every free-text field is XML-escaped, control characters are dropped, and lengths are truncated to scheme limits (140).
 - `BigDecimal.toString()` may produce `1E+3`. Use `toPlainString()` in messages and files.
 - Production: use a schema-bound marshaller and validate against the official XSD. Templates are for tests and docs.
@@ -168,7 +168,7 @@ both pass the `refundable` guard, so that check needs the DB row lock or optimis
 - [ ] State machines are explicit: sealed states, pure transition function, illegal transitions tested.
 - [ ] Monetary guards (capture <= authorised, refund <= refundable) are enforced in the transition *and* backed by DB concurrency control.
 - [ ] No preview features in production builds; the target Java version is documented in the POM and README.
-- [ ] All generated messages escape untrusted text and are validated against their schema.
+- [ ] All generated messages escape untrusted text and are validated against their schema (مخطط البيانات).
 
 ---
 
@@ -177,8 +177,8 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 `module07.p09_practice`.
 
 ### Exercise 1 - Card scheme event parser (`p09_practice.Exercise1CardEventParser`) - Java 21
-**Scenario.** The card scheme sends a daily text file of AUTH, CLEAR and CHARGEBACK lines. One malformed line must not block
-settlement of the rest.
+**Scenario.** The card scheme (شبكة البطاقات مثل Visa وMastercard) sends a daily text file of AUTH, CLEAR and CHARGEBACK (استرداد يفرضه بنك حامل البطاقة) lines. One malformed line must not block
+settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) of the rest.
 **Requirements.**
 1. Model events as a sealed interface with three records.
 2. Skip blank lines and `#` comments; parse with a switch expression on the record type.
@@ -192,10 +192,10 @@ settlement of the rest.
 **Scenario.** Onboarding applies regulatory rules to individuals and businesses, most severe first.
 **Requirements.**
 1. Sealed `Applicant` with `Individual` and `Business` records.
-2. Rules in order: sanctioned country -> REJECT; under 18 -> REJECT; PEP -> REVIEW; business without beneficial owners -> REVIEW;
+2. Rules in order: sanctioned country -> REJECT; under 18 -> REJECT; PEP (شخص معرّض سياسياً يتطلب تدقيقاً إضافياً) -> REVIEW; business without beneficial owners (المالك المستفيد الحقيقي خلف الشركة) -> REVIEW;
    high-risk sector younger than 1 year -> REVIEW; otherwise APPROVE.
 3. One guarded `case` per rule, no `default`.
 4. Age boundaries correct (the 18th birthday counts as 18).
 **Hints.** `Period.between(birth, today).getYears()`; a `case Applicant a when ...` first for rules that apply to both kinds.
 **Acceptance tests.** `PracticeTest#exercise2_individualRules`, `#exercise2_businessRules`.
-**Stretch.** Return the *reason* together with the decision (a record), for the audit trail; write the Java 17 version and prove equivalence (see `lifecycle`).
+**Stretch.** Return the *reason* together with the decision (a record), for the audit trail (سجل تدقيق لا يُعدَّل); write the Java 17 version and prove equivalence (see `lifecycle`).

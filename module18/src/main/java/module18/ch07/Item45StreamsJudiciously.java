@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
  * Item 45 - Use streams judiciously.
  *
  * <p>Streams shine for uniform transformations, filtering, grouping and aggregation. Loops win when you need to
- * modify local variables, return early, throw checked exceptions, or access several stages' values at once. Overusing
+ * modify local variables, return early, throw checked exceptions (استثناء يُلزم المترجم بمعالجته), or access several stages' values at once. Overusing
  * streams produces unreadable pipelines. Pick whichever reads better, name lambda parameters well, extract helper
  * methods, and never use {@code char} streams for text processing. Both versions below produce identical results.
  *
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
  *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
- *   <li>Downstream collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
+ *   <li>Downstream (الخدمة التالية التي نستدعيها) collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
  * </ul>
  */
 public final class Item45StreamsJudiciously {
@@ -40,7 +40,7 @@ public final class Item45StreamsJudiciously {
         BigDecimal spent = BigDecimal.ZERO;
         for (CardTxn t : txns) {
             spent = spent.add(t.amount());
-            if (spent.compareTo(budget) > 0) break; // early exit + mutable local: loop is the right tool
+            if (spent.compareTo(budget) > 0) break; // early exit + mutable (قابل للتغيير بعد الإنشاء) local: loop is the right tool
             out.add(t);
         }
         return out;

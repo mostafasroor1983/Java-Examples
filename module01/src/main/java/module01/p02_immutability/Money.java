@@ -6,15 +6,15 @@ import java.util.Currency;
 import java.util.Objects;
 
 /**
- * Immutable value object. Every operation returns a new instance; BigDecimal is normalised
+ * Immutable (غير قابل للتغيير بعد الإنشاء) value object (كائن قيمة: يُعرَّف بقيمته لا بهويته). Every operation returns a new instance; BigDecimal is normalised
  * to the currency's scale so 10.0 and 10.00 are equal.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
- *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding (تقريب المصرفيين: التعادل يذهب للرقم الزوجي), ties go to the even digit (no upward bias).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code Currency.getInstance(code)}: ISO 4217 currency; {@code getDefaultFractionDigits()} gives its decimals (JPY 0, EUR 2).</li>
  *   <li>{@code Objects.hash(...)}: easy {@code hashCode}; allocates an array on every call.</li>

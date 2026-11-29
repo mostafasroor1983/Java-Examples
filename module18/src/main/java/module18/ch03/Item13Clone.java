@@ -5,9 +5,9 @@ import java.util.Arrays;
 /**
  * Item 13 - Override clone judiciously.
  *
- * <p>{@code Cloneable} is a broken mixin: clone() is protected on Object, makes shallow copies by default, bypasses
- * constructors and does not work with final fields. If you must, deep-copy mutable state (here the limits array).
- * Prefer a copy constructor or a static copy factory: explicit, works with final fields, no checked exceptions.
+ * <p>{@code Cloneable} is a broken mixin: clone() is protected on Object, makes shallow copies (نسخ سطحي: الكائنات الداخلية مشتركة) by default, bypasses
+ * constructors and does not work with final fields. If you must, deep-copy mutable (قابل للتغيير بعد الإنشاء) state (here the limits array).
+ * Prefer a copy constructor (منشئ يأخذ كائناً من النوع نفسه وينسخه) or a static copy factory: explicit, works with final fields, no checked exceptions (استثناء يُلزم المترجم بمعالجته).
  * Arrays are the one place where {@code array.clone()} is the idiomatic copy.
  *
  * <p><b>APIs to know:</b>
@@ -36,7 +36,7 @@ public final class Item13Clone {
         public ExposureLimits clone() {
             try {
                 ExposureLimits copy = (ExposureLimits) super.clone();
-                copy.limitsMinor = limitsMinor.clone(); // deep copy: otherwise both share one array
+                copy.limitsMinor = limitsMinor.clone(); // deep copy (نسخ عميق يشمل الكائنات الداخلية): otherwise both share one array
                 return copy;
             } catch (CloneNotSupportedException e) {
                 throw new AssertionError(e); // cannot happen: we implement Cloneable

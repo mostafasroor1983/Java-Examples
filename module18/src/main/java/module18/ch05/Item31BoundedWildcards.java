@@ -5,9 +5,9 @@ import java.util.Collection;
 import java.util.Deque;
 
 /**
- * Item 31 - Use bounded wildcards to increase API flexibility.
+ * Item 31 - Use bounded wildcards (حرف البدل ? في الأنواع العامة) to increase API flexibility.
  *
- * <p>PECS: Producer-Extends, Consumer-Super. {@code pushAll} READS from its argument (producer) so it takes
+ * <p>PECS (المنتج extends والمستهلك super): Producer-Extends, Consumer-Super. {@code pushAll} READS from its argument (producer) so it takes
  * {@code Iterable<? extends E>}; {@code drainTo} WRITES into its argument (consumer) so it takes
  * {@code Collection<? super E>}. With plain {@code E} a {@code Buffer<Payment>} could not accept a
  * {@code List<CardPayment>} nor drain into a {@code List<Object>}. Never use wildcards in return types.

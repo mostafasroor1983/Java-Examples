@@ -9,7 +9,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
  * ReentrantReadWriteLock: many concurrent readers, exclusive writers.
- * Good when reads vastly outnumber writes (FX rate cache read on every payment, refreshed every few seconds).
+ * Good when reads vastly outnumber writes (FX rate (سعر صرف العملة) cache read on every payment, refreshed every few seconds).
  * Caveat: write-starvation under constant reads unless fair; downgrade write->read is allowed, upgrade is not.
  *
  * <p><b>APIs to know:</b>
@@ -43,7 +43,7 @@ public final class ReadWriteFxCache {
         }
     }
 
-    /** Lock downgrade: hold write, acquire read, release write - readers see the new snapshot atomically. */
+    /** Lock downgrade: hold write, acquire read, release write - readers see the new snapshot (لقطة متسقة للحالة في لحظة واحدة) atomically. */
     public BigDecimal refreshAndRead(Map<String, BigDecimal> fresh, String pair) {
         rw.writeLock().lock();
         try {

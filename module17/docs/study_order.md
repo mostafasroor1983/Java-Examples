@@ -33,7 +33,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `com.revolut.buildit.p01_ledger`<br>Ledger | double-entry postings and reversals | none (entry point) | `p02_moneytransfer`, `p04_shoppingcart` |
+| 01 | `com.revolut.buildit.p01_ledger`<br>Ledger (دفتر الأستاذ: السجل المحاسبي للقيود) | double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه) postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) and reversals (عكس القيد بقيد مقابل بدلاً من حذفه) | none (entry point) | `p02_moneytransfer`, `p04_shoppingcart` |
 | 02 | `com.revolut.buildit.p02_moneytransfer`<br>Money transfer system | accounts, daily limits, placeholders | `p01_ledger` | `p03_currencyexchange` |
 | 03 | `com.revolut.buildit.p03_currencyexchange`<br>Currency exchange | quotes, spreads, rounding | `p02_moneytransfer` | `p09_practice` |
 
@@ -44,7 +44,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 04 | `com.revolut.buildit.p04_shoppingcart`<br>Shopping cart | money, discounts, totals | `p01_ledger` | `p05_subscription` |
-| 05 | `com.revolut.buildit.p05_subscription`<br>Subscription billing | billing runs, cancellation races | `p04_shoppingcart` | - |
+| 05 | `com.revolut.buildit.p05_subscription`<br>Subscription billing (الفوترة) | billing runs, cancellation (الإلغاء) races | `p04_shoppingcart` | - |
 
 **Checkpoint before moving on:** You can build a shopping cart with discounts and a subscription billing engine.
 
@@ -52,9 +52,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 06 | `com.revolut.buildit.p06_ratelimiter`<br>Tiered rate limiter | per-tier limits | none (entry point) | - |
-| 07 | `com.revolut.buildit.p07_loadbalancer`<br>Load balancer | pluggable strategies | none (entry point) | `p09_practice` |
-| 08 | `com.revolut.buildit.p08_urlshortener`<br>URL shortener | id generation and collisions | none (entry point) | - |
+| 06 | `com.revolut.buildit.p06_ratelimiter`<br>Tiered rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) | per-tier limits | none (entry point) | - |
+| 07 | `com.revolut.buildit.p07_loadbalancer`<br>Load balancer (موازنة الحمل بين عدة خوادم) | pluggable strategies | none (entry point) | `p09_practice` |
+| 08 | `com.revolut.buildit.p08_urlshortener`<br>URL shortener | id generation and collisions (تصادم: مفتاحان في الخانة نفسها) | none (entry point) | - |
 
 **Checkpoint before moving on:** You can build a rate limiter, load balancer and URL shortener and discuss scaling.
 
@@ -62,7 +62,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 09 | `com.revolut.buildit.p09_practice`<br>Practice exercises | weighted round robin and quote book | `p07_loadbalancer`, `p03_currencyexchange` | - |
+| 09 | `com.revolut.buildit.p09_practice`<br>Practice exercises | weighted round robin (الدور الدائري: كل خادم بدوره) and quote book | `p07_loadbalancer`, `p03_currencyexchange` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
 

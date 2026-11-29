@@ -5,7 +5,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code ThreadLocalRandom.current()}: per-thread random numbers without contention.</li>
+ *   <li>{@code ThreadLocalRandom.current()}: per-thread random numbers without contention (تنافس الخيوط على المورد نفسه).</li>
  * </ul>
  */
 

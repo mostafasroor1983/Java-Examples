@@ -6,14 +6,14 @@ import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * ReentrantLock over synchronized when you need: tryLock with timeout, interruptible lock, fairness,
+ * ReentrantLock over synchronized when you need: tryLock with timeout (مهلة زمنية قصوى), interruptible lock, fairness,
  * multiple Conditions, or lock/unlock across method boundaries. Always unlock in finally.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
  *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts and Conditions.</li>
- *   <li>{@code tryLock(timeout)}: gives up instead of waiting forever, one way to avoid deadlocks.</li>
+ *   <li>{@code tryLock(timeout)}: gives up instead of waiting forever, one way to avoid deadlocks (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر).</li>
  *   <li>{@code lockInterruptibly()}: waits for the lock but can be cancelled with {@code interrupt()}.</li>
  *   <li>{@code Condition}: {@code await()} releases the lock while waiting; always wait in a {@code while} loop.</li>
  *   <li>{@code awaitNanos(t)}: waits up to a timeout and returns the time left ({@code <= 0} means timed out).</li>
@@ -69,7 +69,7 @@ public final class ReentrantLockAccount {
         }
     }
 
-    /** Reentrancy: the same thread can take the lock again (audit calls balance while holding it). */
+    /** Reentrancy (قابل لإعادة الدخول: يمكن للخيط نفسه أخذ القفل مرة أخرى): the same thread can take the lock again (audit (التدقيق) calls balance while holding it). */
     public String audit() {
         lock.lock();
         try {

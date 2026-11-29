@@ -7,14 +7,14 @@ import java.util.regex.Pattern;
  * Last line of defence before a message reaches logs, traces or error trackers.
  *
  * <ul>
- *   <li><b>PANs</b> (13-19 digits, optionally separated by spaces/dashes) that pass Luhn are masked to the last 4
+ *   <li><b>PANs (رقم البطاقة الأساسي)</b> (13-19 digits, optionally separated by spaces/dashes) that pass Luhn (خوارزمية لون للتحقق من صحة رقم البطاقة) are masked to the last 4
  *   digits. The Luhn check avoids masking order numbers and timestamps that merely look long.</li>
- *   <li><b>IBANs</b> keep the country code and last 4 characters.</li>
+ *   <li><b>IBANs (رقم الحساب المصرفي الدولي)</b> keep the country code and last 4 characters.</li>
  *   <li><b>E-mail addresses</b> keep only the domain.</li>
  *   <li><b>CR/LF</b> are escaped to stop log injection (forged log lines such as {@code \nINFO payment approved}).</li>
  * </ul>
  *
- * <p>Redaction is a safety net, not a strategy: the primary control is to never put sensitive values in messages
+ * <p>Redaction (حجب البيانات الحساسة) is a safety net, not a strategy: the primary control is to never put sensitive values in messages
  * (see {@code validation.PaymentRequestValidator}) and to tokenise card data at the edge.
  *
  * <p><b>APIs to know:</b>

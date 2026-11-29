@@ -15,10 +15,10 @@ assertThat(done.await(10, SECONDS)).as("no deadlock").isTrue();
 
 Coverage that interviewers look for
 - Happy path, each validation branch, each state transition (legal and illegal).
-- Idempotency: repeat the same call, assert no double effect.
-- Concurrency: exact totals under N threads; opposing operations for deadlock freedom; bounded waits.
+- Idempotency (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة): repeat the same call, assert no double effect.
+- Concurrency: exact totals under N threads; opposing operations for deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر) freedom; bounded waits.
 - Determinism: injected clocks (`Supplier<Instant>`, `LongSupplier`), no `Thread.sleep`.
-- Immutability leaks: returned collections are unmodifiable.
+- Immutability (غير قابل للتغيير بعد الإنشاء) leaks: returned collections are unmodifiable.
 
 Anti-patterns to avoid live
 - Asserting on `toString()`; testing private methods; sleeping to "let threads finish"; one giant test.
@@ -26,13 +26,13 @@ Anti-patterns to avoid live
 ## Beyond unit tests (what to mention for senior roles)
 | Test type | Example in this repo | What it catches |
 |---|---|---|
-| Concurrency / stress | `TransferServiceStressTest`, module04 `InMemoryDoubleEntryLedgerTest` | lost updates, deadlocks, broken invariants under interleaving |
-| Property-based (seeded random) | module02 `MoneyAllocatorTest`, module14 `MinorUnitFeesTest` | edge cases you did not think of; keep the seed for reproducibility |
+| Concurrency / stress | `TransferServiceStressTest`, module04 `InMemoryDoubleEntryLedgerTest` | lost updates (تحديث مفقود: كتابة خيطٍ تمحو كتابة خيطٍ آخر), deadlocks, broken invariants (ثابت يجب أن يبقى صحيحاً دائماً) under interleaving |
+| Property-based (seeded random) | module02 `MoneyAllocatorTest`, module14 `MinorUnitFeesTest` | edge cases (حالة حدّية نادرة) you did not think of; keep the seed for reproducibility |
 | Equivalence / differential | module07 Java 17 vs 21 lifecycle | regressions when rewriting or optimising |
-| Failure injection | module15 `P16Test` (crash after publish), module08 ambiguity tests | duplicate delivery, lost events, timeouts |
-| Integration | (not in this repo) Testcontainers with Postgres/Kafka | real isolation levels, constraints, broker semantics |
+| Failure injection | module15 `P16Test` (crash after publish), module08 ambiguity tests | duplicate delivery, lost events, timeouts (مهلة زمنية قصوى) |
+| Integration | (not in this repo) Testcontainers with Postgres/Kafka | real isolation levels (مستوى عزل المعاملات في قاعدة البيانات), constraints, broker semantics |
 | Performance | module14 `MiniBenchmark` (and JMH) | regressions in hot paths; never assert timings in unit tests |
 
 Rules for concurrency tests: start all threads on a latch, bound every wait with a timeout, assert *invariants*
-(totals, no negative, exactly-once), use `@RepeatedTest` to shake out rare interleavings, and never use `Thread.sleep` to
+(totals, no negative, exactly-once (مرة واحدة بالضبط)), use `@RepeatedTest` to shake out rare interleavings, and never use `Thread.sleep` to
 "let threads finish".

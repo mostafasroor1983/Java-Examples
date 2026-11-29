@@ -17,7 +17,7 @@ import java.util.OptionalLong;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable (غير قابل للتغيير بعد الإنشاء); no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
  *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
  *   <li>{@code orElse(v)} always evaluates {@code v}; use {@code orElseGet(supplier)} for expensive defaults.</li>
  * </ul>

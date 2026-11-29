@@ -23,7 +23,7 @@ public final class QueueDemos {
     public record SettlementJob(String id, int priority, BigDecimal amount) {
     }
 
-    /** Undo stack of ledger operations: push/pop at the head. */
+    /** Undo stack of ledger (دفتر الأستاذ: السجل المحاسبي للقيود) operations: push/pop at the head. */
     public static Deque<String> undoStack() {
         return new ArrayDeque<>();
     }
@@ -33,7 +33,7 @@ public final class QueueDemos {
         return new ArrayDeque<>();
     }
 
-    /** Highest priority first; ties broken by larger amount first. PriorityQueue is a binary heap: O(log n) add/poll. */
+    /** Highest priority first; ties broken by larger amount first. PriorityQueue is a binary heap (الكومة): O(log n) add/poll. */
     public static PriorityQueue<SettlementJob> settlementQueue() {
         return new PriorityQueue<>(Comparator.comparingInt(SettlementJob::priority).reversed()
                 .thenComparing(SettlementJob::amount, Comparator.reverseOrder()));

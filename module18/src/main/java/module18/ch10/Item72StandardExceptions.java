@@ -13,8 +13,8 @@ import java.util.Objects;
  *   <li>{@code IllegalStateException} - object in the wrong state (capture a cancelled payment)</li>
  *   <li>{@code NullPointerException} - null where prohibited</li>
  *   <li>{@code IndexOutOfBoundsException} - index out of range</li>
- *   <li>{@code UnsupportedOperationException} - operation not supported (refund on a cash payment)</li>
- *   <li>{@code ConcurrentModificationException} - detected illegal concurrent modification</li>
+ *   <li>{@code UnsupportedOperationException} - operation not supported (refund (استرداد المبلغ للعميل) on a cash payment)</li>
+ *   <li>{@code ConcurrentModificationException} - detected illegal concurrent modification (تعديل المجموعة أثناء التكرار عليها)</li>
  * </ul>
  * Do not throw Exception, RuntimeException, Throwable or Error directly.
  *

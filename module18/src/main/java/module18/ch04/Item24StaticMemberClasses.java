@@ -8,7 +8,7 @@ import java.util.List;
  *
  * <p>A non-static (inner) class instance holds a hidden reference to its enclosing instance. If inner instances
  * outlive the outer one (handed to a cache, a listener list, a thread), they keep the whole outer object alive: a
- * memory leak. Use {@code static} nested classes unless you truly need the enclosing instance.
+ * memory leak (تسرب الذاكرة: كائنات لا تُحرَّر). Use {@code static} nested classes unless you truly need the enclosing instance.
  *
  * <p>Java version note: since JDK 18, javac omits the synthetic {@code this$0} field when an inner class never uses
  * its enclosing instance (JDK-8271623). As soon as the inner class touches the outer instance, as {@code InnerLine}

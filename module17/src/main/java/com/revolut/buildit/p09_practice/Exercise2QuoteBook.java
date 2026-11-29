@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
- * Exercise 2 (Build It extension) - server-side FX quotes: execute by id, single use, time-limited. Reference solution.
+ * Exercise 2 (Build It extension) - server-side FX quotes (عرض سعر صالح لفترة محددة): execute by id, single use, time-limited. Reference solution.
  *
  * <p>Follow-up to the forged-quote bug fixed in {@code CurrencyExchange}: never accept prices from the client. The server
  * stores each issued quote (terms + expiry) under an unguessable id and returns only the id and display values. Execution
@@ -20,10 +20,10 @@ import java.util.function.Supplier;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  *   <li>{@code UUID.randomUUID()}: random 128-bit id ({@code nameUUIDFromBytes}: deterministic from input).</li>
  * </ul>
  */

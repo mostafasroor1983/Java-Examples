@@ -3,7 +3,7 @@ package module18.ch09;
 import java.math.BigDecimal;
 
 /**
- * Item 65 - Prefer interfaces to reflection.
+ * Item 65 - Prefer interfaces to reflection (الانعكاس: فحص الأصناف واستدعاؤها وقت التشغيل).
  *
  * <p>Reflection loses compile-time checking, is verbose and slower. When a class is only known at runtime (plugin,
  * configured fee policy), use reflection ONLY to instantiate it, then use it through a compile-time interface.

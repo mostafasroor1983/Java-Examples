@@ -12,21 +12,21 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Virtual threads: cheap (a few hundred bytes of stack to start), scheduled by the JVM onto a small pool of
- * carrier threads. Blocking (sleep, I/O, locks) unmounts the virtual thread instead of wasting a carrier.
+ * Virtual threads (خيوط افتراضية خفيفة تديرها JVM): cheap (a few hundred bytes of stack to start), scheduled by the JVM onto a small pool of
+ * carrier threads (الخيط الحامل الذي يشغّل الخيط الافتراضي). Blocking (sleep, I/O, locks) unmounts the virtual thread instead of wasting a carrier.
  * Rule: one virtual thread per task; never pool them; never cache them in ThreadLocals.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code ConcurrentHashMap.newKeySet()}: a thread-safe {@code Set}.</li>
+ *   <li>{@code ConcurrentHashMap.newKeySet()}: a thread-safe (آمن عند الاستخدام من عدة خيوط معاً) {@code Set}.</li>
  *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
  *   <li>{@code newVirtualThreadPerTaskExecutor()} (Java 21): one virtual thread per task; {@code close()} waits for all tasks.</li>
  *   <li>{@code Thread.ofVirtual()} (Java 21): cheap threads for blocking I/O; do not pool them.</li>
  *   <li>{@code Thread.ofPlatform()} (Java 21): builder for normal OS threads (name, daemon...).</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
- *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
- *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock (رتيب: لا يرجع للخلف) for measuring durations, not the time of day.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception (استثناء مكبوت مرفق بالاستثناء الأساسي).</li>
  * </ul>
  */
 public final class VirtualThreadDemos {

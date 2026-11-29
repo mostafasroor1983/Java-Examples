@@ -12,7 +12,7 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
- * P15 - Transaction history with time-range queries, "balance as of", and pagination.
+ * P15 - Transaction history with time-range queries, "balance as of", and pagination (تقسيم النتائج إلى صفحات).
  * TreeMap keyed by timestamp (ties resolved by sequence) gives O(log n + k) range queries.
  *
  * <p><b>APIs to know:</b>
@@ -81,7 +81,7 @@ public final class P15TransactionHistory {
         }
     }
 
-    /** Newest first, keyset pagination by (at, seq) cursor: stable even when new entries arrive. */
+    /** Newest first, keyset pagination by (at, seq) cursor (مؤشر يحدد موضع الصفحة التالية): stable even when new entries arrive. */
     public List<Tx> latest(String accountId, int limit, Tx cursor) {
         if (limit <= 0) throw new IllegalArgumentException("limit must be positive");
         rw.readLock().lock();

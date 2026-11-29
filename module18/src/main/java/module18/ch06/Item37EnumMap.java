@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  * <ul>
  *   <li>{@code EnumMap}/{@code EnumSet}: compact, fast collections for enum keys.</li>
  *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
- *   <li>Downstream collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
+ *   <li>Downstream (الخدمة التالية التي نستدعيها) collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
  * </ul>
  */
 public final class Item37EnumMap {

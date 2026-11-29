@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Phantom type parameter: T is never used in a field, it exists only so that
+ * Phantom type (نوع شبحي: للتمييز وقت الترجمة فقط) parameter: T is never used in a field, it exists only so that
  * TypedId<Account> and TypedId<Wallet> are different compile-time types.
  *
  * <p><b>APIs to know:</b>

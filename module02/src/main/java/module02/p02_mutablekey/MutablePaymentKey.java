@@ -3,7 +3,7 @@ package module02.p02_mutablekey;
 import java.util.Objects;
 
 /**
- * BAD: mutable object used as a HashMap key. Mutating after insertion orphans the entry.
+ * BAD: mutable (قابل للتغيير بعد الإنشاء) object used as a HashMap key. Mutating after insertion orphans (يتيم: متروك بلا مالك أو متابعة) the entry.
  *
  * <p><b>APIs to know:</b>
  * <ul>

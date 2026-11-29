@@ -9,7 +9,7 @@ import java.util.List;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock (رتيب: لا يرجع للخلف) for measuring durations, not the time of day.</li>
  *   <li>{@code Class.forName(name)}: loads and initialises a class by name (runs its static initialisers).</li>
  * </ul>
  */

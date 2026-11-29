@@ -5,12 +5,12 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * Item 3 - Enforce the singleton property with a private constructor or an enum type.
  *
- * <p>A single-element enum is the simplest robust singleton: the JVM guarantees one instance, thread-safe
- * initialisation, and correct behaviour under serialization and reflection attacks (enum constructors cannot be
+ * <p>A single-element enum is the simplest robust singleton: the JVM guarantees one instance, thread-safe (آمن عند الاستخدام من عدة خيوط معاً)
+ * initialisation, and correct behaviour under serialization (التسلسل: تحويل الكائن إلى بايتات) and reflection (الانعكاس: فحص الأصناف واستدعاؤها وقت التشغيل) attacks (enum constructors cannot be
  * invoked reflectively). The private-constructor + static final field form is shown for comparison.
  *
  * <p>Caveat for testability: singletons are global state. Prefer injecting the dependency (Item 5) and use a
- * singleton only for genuinely unique, stateless or process-wide things.
+ * singleton only for genuinely unique, stateless (عديم الحالة) or process-wide things.
  *
  * <p><b>APIs to know:</b>
  * <ul>

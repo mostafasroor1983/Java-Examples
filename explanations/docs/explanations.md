@@ -6,9 +6,9 @@ Package root: `explanations.p01_sealed`. A single focused example: `PaymentOutco
 and `PatternMatchingDemo` showing every pattern-matching form Java 21 offers over it.
 
 ## Overview
-A focused companion to module07: one sealed type (`PaymentOutcome`) and every pattern-matching form over it. New:
+A focused companion to module07: one sealed type (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) (`PaymentOutcome`) and every pattern-matching form over it. New:
 `OutcomeResponder`, a realistic decision function that maps each outcome to the client-facing API response and the internal
-follow-up action. It encodes a security rule in the type-driven switch: **a fraud decline must be indistinguishable from an ordinary decline**.
+follow-up action. It encodes a security rule in the type-driven switch: **a fraud (الاحتيال) decline must be indistinguishable from an ordinary decline**.
 
 ## Learning objectives
 - Read and write all pattern-matching forms (type, record, nested, guarded, `null`, `instanceof`).
@@ -28,8 +28,8 @@ Compiled with `--release 21`, no preview flags needed.
 
 ## Why sealed + records
 A payment has a closed set of outcomes. Modelling that as a sealed interface means:
-- the compiler enforces exhaustive handling (no `default` hiding a forgotten case),
-- each outcome carries exactly the data it needs (auth code vs decline reason vs retry time),
+- the compiler enforces exhaustive (شمولية: تغطية كل الحالات الممكنة) handling (no `default` hiding a forgotten case),
+- each outcome carries exactly the data it needs (auth code vs decline reason vs retry (إعادة المحاولة) time),
 - records give validation (compact constructors), equality and `toString` for free,
 - the code reads like the business rule.
 
@@ -84,13 +84,13 @@ enum Status { SUCCESS, FAILURE, PENDING } String authCode; Reason reason; Instan
 1. **Why not an enum?** Enums cannot carry per-variant fields with different shapes; sealed records can.
 2. **What happens when you add a permitted subtype?** Every exhaustive switch without `default` fails to compile until updated.
 3. **Can a sealed interface permit a non-final class?** Yes, if it is declared `sealed` or `non-sealed`.
-4. **Difference between `case A a` and `case A(var x, var y)`?** The first binds the whole object; the second deconstructs components (record pattern).
+4. **Difference between `case A a` and `case A(var x, var y)`?** The first binds the whole object; the second deconstructs components (record pattern (نمط السجل: فحص النوع وتفكيك الحقول معاً)).
 5. **What does `when` do to exhaustiveness?** Nothing; guarded cases are ignored when the compiler checks coverage.
 6. **How does the compiler treat `null` in a pattern switch?** Throws `NullPointerException` unless a `case null` exists.
 7. **Can patterns be nested?** Yes, arbitrarily: `Envelope(var t, Failure(var id, var reason, var r))`.
 8. **Are sealed types reflective?** `Class.isSealed()` and `getPermittedSubclasses()` expose the hierarchy.
 9. **When is the Visitor pattern still better?** When the hierarchy is open to third parties or operations must be added without recompiling consumers.
-10. **How do sealed types interact with generics?** Fine: `sealed interface Result<T,E> permits Ok, Err` (see module05).
+10. **How do sealed types interact with generics (الأنواع العامة)?** Fine: `sealed interface Result<T,E> permits Ok, Err` (see module05).
 
 ## Exercises for the reader
 1. Add `Reversed(paymentId, originalAuthCode)` and fix every compile error the switches report.
@@ -118,13 +118,13 @@ customer "failed" when a retry may succeed leads them to pay twice through anoth
 **Case ordering.** Guarded cases (`when reason == FRAUD`, `when retryable`) must come before the unguarded `case Failure f`.
 The compiler rejects an unguarded case that dominates later ones, which is another safety net.
 
-**Edge cases (tested).** A `Pending` check time in the past yields a zero delay (never negative); amounts are rendered with
+**Edge cases (حالة حدّية نادرة) (tested).** A `Pending` check time in the past yields a zero delay (never negative); amounts are rendered with
 `toPlainString()` (`1E+1` becomes `10`); `null` maps to 500 instead of an NPE.
 
 ## Common pitfalls
 - `default ->` in a switch over a sealed type, which hides newly added outcomes.
 - Putting guards after a general case (compile error) or encoding rules as nested `if`s inside one case.
-- Returning internal reasons (FRAUD, sanctions hit, risk score) in API messages or error codes.
+- Returning internal reasons (FRAUD, sanctions hit, risk score (درجة المخاطر المحسوبة للمعاملة)) in API messages or error codes.
 - Forgetting `case null` and relying on a `NullPointerException` from the switch.
 
 ---
@@ -134,11 +134,11 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 `explanations.p01_sealed` (not a `practice` package like the other modules) because the outcome records are package-private.
 
 ### Exercise 1 - Refund outcomes to ledger postings (`p01_sealed.Exercise1RefundOutcomes`)
-**Scenario.** Every refund request ends as a full refund, a partial refund or a rejection, and the ledger needs balanced postings for each.
+**Scenario.** Every refund (استرداد المبلغ للعميل) request ends as a full refund, a partial refund or a rejection, and the ledger (دفتر الأستاذ: السجل المحاسبي للقيود) needs balanced postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) for each.
 **Requirements.**
 1. Sealed `RefundOutcome` with `FullRefund`, `PartialRefund`, `RefundRejected` records.
 2. A partial refund must be strictly between 0 and the original amount (validated in the compact constructor).
-3. `postings(...)` uses an exhaustive record-pattern switch with no `default`: debit merchant and credit customer (zero-sum); none for a rejection.
+3. `postings(...)` uses an exhaustive record-pattern switch with no `default`: debit (قيد خصم من الحساب) merchant (التاجر) and credit customer (zero-sum); none for a rejection.
 **Hints.** `case PartialRefund(var id, var original, var refunded) -> ...`; `case RefundRejected r -> List.of()`.
 **Acceptance tests.** `PracticeTest#exercise1_balancedPostingsPerOutcome`, `#exercise1_partialRefundBounds`.
 **Stretch.** Add `RefundPendingReview` and watch the compiler point to the switch that needs a new case.

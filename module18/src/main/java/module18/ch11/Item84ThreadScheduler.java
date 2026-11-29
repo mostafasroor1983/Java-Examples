@@ -6,7 +6,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * Item 84 - Don't depend on the thread scheduler.
  *
- * <p>Correctness must not rely on thread priorities, {@code Thread.yield}, or timing. Busy-waiting ("spin until the
+ * <p>Correctness must not rely on thread priorities, {@code Thread.yield}, or timing. Busy-waiting (انتظار نشط يستهلك المعالج) ("spin until the
  * counter reaches zero") burns CPU and starves the thread that would make progress, and its behaviour differs between
  * machines. Keep runnable threads few (each should do useful work), and block properly using a synchronizer. Also
  * do not "fix" a concurrency bug with yield or sleep: it only hides it on your laptop.
@@ -43,7 +43,7 @@ public final class Item84ThreadScheduler {
         }
     }
 
-    /** GOOD: blocks without consuming CPU, with a timeout. */
+    /** GOOD: blocks without consuming CPU, with a timeout (مهلة زمنية قصوى). */
     public static boolean awaitSettlementFiles(CountDownLatch filesReceived, long timeoutMillis) throws InterruptedException {
         return filesReceived.await(timeoutMillis, TimeUnit.MILLISECONDS);
     }

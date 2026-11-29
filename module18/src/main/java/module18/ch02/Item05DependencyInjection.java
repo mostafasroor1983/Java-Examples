@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Item 5 - Prefer dependency injection to hardwiring resources.
+ * Item 5 - Prefer dependency injection (حقن الاعتماديات من الخارج بدل إنشائها داخلياً) to hardwiring resources.
  *
  * <p>A fee service that does {@code new ProdFeeSchedule()} and {@code LocalDate.now()} inside can only be tested
  * against production configuration and today's date. Passing the {@link FeeSchedule} and a {@link Clock} through the

@@ -13,12 +13,12 @@ import java.util.Objects;
  * </pre>
  *
  * Responsibilities: orchestration only. Business rules live in {@link Account}; persistence guarantees
- * (atomicity, version checks, unique idempotency key) live behind the port. On an optimistic-lock conflict
- * the whole read-modify-write is retried a bounded number of times, then the conflict is surfaced.
+ * (atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ), version checks, unique idempotency key (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة)) live behind the port. On an optimistic-lock conflict
+ * the whole read-modify-write is retried (إعادة المحاولة) a bounded number of times, then the conflict is surfaced.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable (غير قابل للتغيير بعد الإنشاء); no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
  *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
  * </ul>
  */

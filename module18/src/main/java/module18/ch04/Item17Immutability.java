@@ -7,17 +7,17 @@ import java.util.Objects;
 /**
  * Item 17 - Minimize mutability.
  *
- * <p>Immutable classes are simple (one state forever), thread-safe without synchronisation, freely shareable and
- * cacheable, and make great map keys. Recipe: no mutators, final class, private final fields, defensive copies of
- * mutable components, and "wither" methods that return new instances. Common values can be cached as constants.
+ * <p>Immutable (غير قابل للتغيير بعد الإنشاء) classes are simple (one state forever), thread-safe (آمن عند الاستخدام من عدة خيوط معاً) without synchronisation, freely shareable and
+ * cacheable, and make great map keys. Recipe: no mutators, final class, private final fields, defensive copies (نسخة دفاعية تمنع التعديل من الخارج) of
+ * mutable (قابل للتغيير بعد الإنشاء) components, and "wither" methods that return new instances. Common values can be cached as constants.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  *   <li>{@code BigDecimal.divide}: pass a scale and {@code RoundingMode}, otherwise {@code 1/3} throws {@code ArithmeticException}.</li>
- *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding (تقريب المصرفيين: التعادل يذهب للرقم الزوجي), ties go to the even digit (no upward bias).</li>
  *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code Objects.hash(...)}: easy {@code hashCode}; allocates an array on every call.</li>
@@ -27,7 +27,7 @@ public final class Item17Immutability {
     private Item17Immutability() {
     }
 
-    /** Annual interest rate in percent, e.g. 3.25. */
+    /** Annual interest rate (سعر الفائدة) in percent, e.g. 3.25. */
     public static final class InterestRate {
         public static final InterestRate ZERO = new InterestRate(BigDecimal.ZERO);
         private final BigDecimal percent;

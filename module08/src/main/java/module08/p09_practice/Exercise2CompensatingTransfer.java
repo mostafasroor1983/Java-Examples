@@ -4,16 +4,16 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * Exercise 2 (failure handling across steps, suppressed exceptions, escalation) - compensating transfer. Reference solution.
+ * Exercise 2 (failure handling across steps, suppressed exceptions (استثناء مكبوت مرفق بالاستثناء الأساسي), escalation) - compensating transfer. Reference solution.
  *
- * <p>The debit and credit happen in two different systems (no shared transaction). Steps:
+ * <p>The debit (قيد خصم من الحساب) and credit happen in two different systems (no shared transaction). Steps:
  * <ol>
  *   <li>Debit the source. If this fails, nothing happened: rethrow.</li>
  *   <li>Credit the destination. If this fails, COMPENSATE by re-crediting the source.</li>
- *   <li>If the compensation fails as well, money is in limbo: throw {@link ManualInterventionRequired}, carrying the credit
+ *   <li>If the compensation (إجراء تعويضي يعكس أثر خطوة سابقة) fails as well, money is in limbo: throw {@link ManualInterventionRequired}, carrying the credit
  *   failure as the cause and the compensation failure as a SUPPRESSED exception, so operations sees both.</li>
  * </ol>
- * This is the smallest possible saga; real ones persist each step so they survive a crash (module15 P16, module16 docs/09).
+ * This is the smallest possible saga (سلسلة معاملات محلية مع خطوات تعويض عند الفشل); real ones persist each step so they survive a crash (module15 P16, module16 docs/09).
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -51,7 +51,7 @@ public final class Exercise2CompensatingTransfer {
                                   BigDecimal amount) {
         Objects.requireNonNull(transferId);
         if (amount.signum() <= 0) throw new IllegalArgumentException("amount must be positive");
-        source.debit(from, amount); // failure here: nothing to undo, propagate as-is
+        source.debit(from, amount); // failure here: nothing to undo, propagate (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) as-is
         try {
             target.credit(to, amount);
             return Result.COMPLETED;

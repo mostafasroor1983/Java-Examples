@@ -11,8 +11,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
 /**
- * End-to-end async payment: validate -> fraud check (timeout + fallback to manual review) -> debit ->
- * notify (fire-and-forget, failures logged not propagated). Includes retry with bounded attempts.
+ * End-to-end async payment: validate -> fraud (الاحتيال) check (timeout (مهلة زمنية قصوى) + fallback (بديل احتياطي عند الفشل) to manual review) -> debit (قيد خصم من الحساب) ->
+ * notify (fire-and-forget, failures logged not propagated (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط)). Includes retry (إعادة المحاولة) with bounded attempts.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -22,7 +22,7 @@ import java.util.function.Supplier;
  *   <li>{@code thenCompose}: chain another async call (flatMap); avoids a future inside a future.</li>
  *   <li>{@code thenApply}: transform the result when it arrives (map).</li>
  *   <li>{@code exceptionally(fn)}: replace a failure with a fallback value.</li>
- *   <li>{@code whenComplete}: side effect on completion; does not change the result.</li>
+ *   <li>{@code whenComplete}: side effect (أثر جانبي: تغيير حالة خارج الدالة) on completion; does not change the result.</li>
  *   <li>{@code orTimeout(d)} (Java 9): fails with {@code TimeoutException} if not done in time.</li>
  *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
  *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>

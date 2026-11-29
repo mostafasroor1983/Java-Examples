@@ -13,7 +13,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
 
 /**
- * Exercise 1 (virtual threads + one global deadline, final Java 21 APIs only) - account dashboard fan-out.
+ * Exercise 1 (virtual threads (خيوط افتراضية خفيفة تديرها JVM) + one global deadline (موعد نهائي مطلق لإنهاء العملية), final Java 21 APIs only) - account dashboard fan-out (توزيع العمل على عدة مهام بالتوازي).
  * Reference solution.
  *
  * <p>The app's home screen loads data for each of the customer's accounts (balances, pending payments) in parallel,
@@ -23,11 +23,11 @@ import java.util.function.Function;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive (شمولية: تغطية كل الحالات الممكنة).</li>
  *   <li>{@code newVirtualThreadPerTaskExecutor()} (Java 21): one virtual thread per task; {@code close()} waits for all tasks.</li>
  *   <li>{@code shutdownNow()}: interrupts running tasks and returns the queued ones.</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
- *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock (رتيب: لا يرجع للخلف) for measuring durations, not the time of day.</li>
  *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
  *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
  * </ul>
@@ -65,7 +65,7 @@ public final class Exercise1DeadlineFanOut {
             }
         } finally {
             vt.shutdownNow(); // interrupts anything still running
-            vt.close();       // and waits for it: no orphaned threads after we return
+            vt.close();       // and waits for it: no orphaned (يتيم: متروك بلا مالك أو متابعة) threads after we return
         }
         return out;
     }

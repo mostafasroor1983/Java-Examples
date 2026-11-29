@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
-/** Upper bounds, multiple bounds, recursive bounds. */
+/** Upper bounds, multiple bounds, recursive bounds (قيد نوعي يشير إلى النوع نفسه). */
 public final class Bounds {
     private Bounds() {
     }

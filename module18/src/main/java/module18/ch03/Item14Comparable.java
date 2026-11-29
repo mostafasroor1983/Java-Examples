@@ -7,7 +7,7 @@ import java.util.Comparator;
 /**
  * Item 14 - Consider implementing Comparable.
  *
- * <p>A value type with a natural order (amounts, value dates) should implement Comparable so it works with sorting,
+ * <p>A value type with a natural order (amounts, value dates (تاريخ القيمة: متى يُحتسب أثر القيد)) should implement Comparable so it works with sorting,
  * TreeMap, binary search and min/max. Build comparators with {@link Comparator#comparing} chains rather than by
  * hand, and never compare by subtraction ({@code a - b} overflows for large longs and gives wrong signs).
  * compareTo should be consistent with equals; BigDecimal is the famous exception (1.0 vs 1.00), so be careful when

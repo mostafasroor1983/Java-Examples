@@ -5,13 +5,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Item 82 - Document thread safety.
+ * Item 82 - Document thread safety (آمن عند الاستخدام من عدة خيوط معاً).
  *
  * <p>{@code synchronized} in a method signature is an implementation detail, not documentation. State the level
- * explicitly: immutable, unconditionally thread-safe, conditionally thread-safe (say which lock the caller must hold
+ * explicitly: immutable (غير قابل للتغيير بعد الإنشاء), unconditionally thread-safe, conditionally thread-safe (say which lock the caller must hold
  * for which operations), not thread-safe, or thread-hostile. Prefer a PRIVATE lock object over {@code this}, so
  * clients cannot (accidentally or maliciously) hold your lock and stall you. Annotations from {@link ThreadSafety}
- * make the contract visible.
+ * make the contract (عقد: ما تضمنه الدالة للمستدعي) visible.
  *
  * <p><b>APIs to know:</b>
  * <ul>

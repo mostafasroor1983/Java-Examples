@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Item 46 - Prefer side-effect-free functions in streams.
+ * Item 46 - Prefer side-effect-free (أثر جانبي: تغيير حالة خارج الدالة) functions in streams.
  *
  * <p>A pipeline whose real work happens in {@code forEach} mutating an outside map is "iterative code wearing a stream
  * costume": harder to read and broken under parallel execution. Express the result with collectors
@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
  *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
  *   <li>{@code Collectors.partitioningBy(pred)}: a {@code Map<Boolean, ...>} that always has both keys.</li>
- *   <li>Downstream collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
+ *   <li>Downstream (الخدمة التالية التي نستدعيها) collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
  * </ul>
  */
 public final class Item46SideEffectFreeStreams {

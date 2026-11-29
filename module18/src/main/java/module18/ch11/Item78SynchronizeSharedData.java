@@ -3,19 +3,19 @@ package module18.ch11;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Item 78 - Synchronize access to shared mutable data.
+ * Item 78 - Synchronize access to shared mutable (قابل للتغيير بعد الإنشاء) data.
  *
- * <p>Synchronization gives two things: mutual exclusion AND visibility. Without it, a worker may never see a
- * {@code stopRequested = true} written by another thread (the JIT may hoist the read out of the loop), and
+ * <p>Synchronization gives two things: mutual exclusion (استبعاد متبادل: خيط واحد فقط في كل مرة) AND visibility. Without it, a worker may never see a
+ * {@code stopRequested = true} written by another thread (the JIT (المترجم الفوري أثناء التشغيل) may hoist the read out of the loop), and
  * {@code nextSerial++} loses updates. Fix the flag with {@code volatile} (visibility only), and the counter with
  * {@link AtomicLong} (atomic read-modify-write). Both readers and writers must synchronise. Best of all: do not share
- * mutable data; confine it to one thread or make it immutable.
+ * mutable data; confine it to one thread or make it immutable (غير قابل للتغيير بعد الإنشاء).
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
- *   <li>{@code Thread.onSpinWait()}: CPU hint inside a busy-wait loop.</li>
+ *   <li>{@code Thread.onSpinWait()}: CPU hint inside a busy-wait (انتظار نشط يستهلك المعالج) loop.</li>
  * </ul>
  */
 public final class Item78SynchronizeSharedData {
@@ -43,7 +43,7 @@ public final class Item78SynchronizeSharedData {
         }
     }
 
-    /** BAD: lost updates. */
+    /** BAD: lost updates (تحديث مفقود: كتابة خيطٍ تمحو كتابة خيطٍ آخر). */
     public static final class UnsafeSerial {
         private long next;
 

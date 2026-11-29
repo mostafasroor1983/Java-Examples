@@ -24,12 +24,15 @@ class AccountCacheTest {
         AccountCacheV2 c = new AccountCacheV2(2);
         c.put(acc("a"));
         c.put(acc("b"));
-        c.get("a");          // a is now most recent
-        c.put(acc("c"));     // evicts b
+        c.get("a");              // a is now most recent
+        c.put(acc("c"));     // evicts b: becuse it is least recently used element
+
         assertTrue(c.get("a").isPresent());
         assertTrue(c.get("b").isEmpty());
         assertTrue(c.get("c").isPresent());
+
         assertEquals(2, c.size());
+
         assertThrows(IllegalArgumentException.class, () -> new AccountCacheV2(0));
     }
 

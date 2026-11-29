@@ -8,7 +8,7 @@ import java.util.List;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
  * </ul>
  */
@@ -29,7 +29,7 @@ public final class FeeCalculator {
 
 
 
-    // This is better with open-close and polymorphism principles.
+    // This is better with open-close and polymorphism (تعدد الأشكال: الاستدعاء نفسه بسلوك مختلف حسب النوع) principles.
     public BigDecimal fee(FeePolicy policy, BigDecimal amount) {
         return policy.fee(amount);
     }

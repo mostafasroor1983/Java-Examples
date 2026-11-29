@@ -3,7 +3,7 @@ package com.revolut.buildit.p04_shoppingcart;
 import java.math.BigDecimal;
 
 /**
- * Pricing rule applied to a cart snapshot; returns the discount amount (>= 0).
+ * Pricing rule applied to a cart snapshot (لقطة متسقة للحالة في لحظة واحدة); returns the discount amount (>= 0).
  *
  * <p><b>APIs to know:</b>
  * <ul>

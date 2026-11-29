@@ -8,7 +8,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * P12 - Retry with exponential backoff, jitter and a retryable predicate. Sleeping is injected so tests run instantly.
+ * P12 - Retry (إعادة المحاولة) with exponential backoff (تأخير أُسّي متزايد بين المحاولات), jitter (عشوائية في التأخير لمنع تزامن المحاولات) and a retryable predicate. Sleeping is injected so tests run instantly.
  *
  * <p><b>APIs to know:</b>
  * <ul>

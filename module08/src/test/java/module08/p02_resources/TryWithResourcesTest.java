@@ -35,7 +35,7 @@ class TryWithResourcesTest {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> TryWithResources.writeWithFailingClose(log, "poison"));
         assertEquals(1, e.getSuppressed().length);
         assertInstanceOf(IllegalStateException.class, e.getSuppressed()[0]);
-        // close failure alone propagates on its own
+        // close failure alone propagates (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) on its own
         assertThrows(IllegalStateException.class, () -> TryWithResources.writeWithFailingClose(LedgerConnection.newLog(), "fine"));
     }
 

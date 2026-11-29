@@ -4,7 +4,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Happens-before edges you can rely on:
+ * Happens-before (علاقة يحدث-قبل: تضمن أن يرى خيطٌ ما كتبه خيطٌ آخر) edges you can rely on:
  *  - monitor unlock -> subsequent lock of the same monitor
  *  - volatile write -> subsequent volatile read of the same field
  *  - Thread.start() -> actions in the started thread
@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <ul>
  *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
- *   <li>{@code Thread.onSpinWait()}: CPU hint inside a busy-wait loop.</li>
+ *   <li>{@code Thread.onSpinWait()}: CPU hint inside a busy-wait (انتظار نشط يستهلك المعالج) loop.</li>
  * </ul>
  */
 public final class HappensBefore {

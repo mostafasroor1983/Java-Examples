@@ -49,7 +49,7 @@ class PracticeTest {
             pool.submit(() -> {
                 start.await();
                 for (int i = 0; i < 50; i++) {
-                    String key = "k" + (tid * 50 + i) % 400; // keys shared between threads: concurrent retries
+                    String key = "k" + (tid * 50 + i) % 400; // keys shared between threads: concurrent retries (إعادة المحاولة)
                     if (svc.refund("P1", key, d("1.00")).status() == Status.REFUNDED) refunded.incrementAndGet();
                 }
                 return null;

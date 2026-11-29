@@ -3,7 +3,7 @@ package module18.ch03;
 import java.util.Objects;
 
 /**
- * Item 10 - Obey the general contract when overriding equals.
+ * Item 10 - Obey the general contract (عقد: ما تضمنه الدالة للمستدعي) when overriding equals.
  *
  * <p>Contract: reflexive, symmetric, transitive, consistent, and {@code x.equals(null) == false}.
  * {@link BrokenCaseInsensitiveRef} tries to be "helpful" by also equalling plain Strings: it is not symmetric

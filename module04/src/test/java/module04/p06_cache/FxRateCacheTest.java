@@ -55,7 +55,7 @@ class FxRateCacheTest {
         assertEquals(BigDecimal.ONE, cache.rate("EURUSD"));
         now.set(now.get().plusSeconds(29));
         assertEquals(BigDecimal.ONE, cache.rate("EURUSD"));
-        now.set(now.get().plusSeconds(1)); // exactly at TTL => stale
+        now.set(now.get().plusSeconds(1)); // exactly at TTL (مدة الصلاحية قبل الحذف التلقائي) => stale
         assertEquals(BigDecimal.valueOf(2), cache.rate("EURUSD"));
         cache.invalidate("EURUSD");
         assertEquals(BigDecimal.valueOf(3), cache.rate("EURUSD"));

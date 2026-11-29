@@ -14,7 +14,7 @@ import java.util.Objects;
  *   <li><b>Validation happens in {@link #build()}</b>, after all params are set, and it <b>throws</b>
  *   {@link IllegalArgumentException} instead of returning {@code null} or a stale object.</li>
  *   <li><b>Parse once</b>, and turn {@link NumberFormatException} into a clear validation error.</li>
- *   <li><b>Defensive copy.</b> The holder copies the map with {@link Map#copyOf}, so later changes to the
+ *   <li><b>Defensive copy (نسخة دفاعية تمنع التعديل من الخارج).</b> The holder copies the map with {@link Map#copyOf}, so later changes to the
  *   caller's map (or the builder) cannot leak in.</li>
  * </ul>
  *
@@ -26,7 +26,7 @@ import java.util.Objects;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  * </ul>
  */
 public final class ConfigHolderBuilder {

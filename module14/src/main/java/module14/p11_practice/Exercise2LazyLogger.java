@@ -15,7 +15,7 @@ import java.util.function.Supplier;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  * </ul>
  */
 public final class Exercise2LazyLogger {
@@ -32,7 +32,7 @@ public final class Exercise2LazyLogger {
         return level.compareTo(threshold) >= 0;
     }
 
-    /** Eager: the caller has already built the message. */
+    /** Eager (فوري: يُحسب مباشرة لا عند الحاجة): the caller has already built the message. */
     public void log(Level level, String message) {
         if (isEnabled(level)) sink.add(level + " " + message);
     }

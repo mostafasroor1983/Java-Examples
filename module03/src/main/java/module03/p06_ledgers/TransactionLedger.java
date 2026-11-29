@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.util.*;
 
 /**
- * Practical ledger combining the collections: an append-only ArrayList of entries,
+ * Practical ledger (دفتر الأستاذ: السجل المحاسبي للقيود) combining the collections: an append-only (إلحاق فقط: لا تعديل ولا حذف) ArrayList of entries,
  * a HashMap index by account, and a TreeMap index by timestamp for range queries.
  *
  * <p><b>APIs to know:</b>
@@ -64,7 +64,7 @@ public final class TransactionLedger {
     }
 
     /**
-     * Invariant check used in tests: sum of journal == sum of balances.
+     * Invariant (ثابت يجب أن يبقى صحيحاً دائماً) check used in tests: sum of journal == sum of balances.
      */
     public boolean balancesReconcileOld() {
         BigDecimal fromJournal = journal.stream()

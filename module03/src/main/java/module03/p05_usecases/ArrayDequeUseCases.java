@@ -11,9 +11,9 @@ import java.util.stream.Collectors;
  * <ol>
  *   <li><b>FIFO queue</b>: process payment requests in arrival order; a failed request goes to the back once.</li>
  *   <li><b>LIFO stack</b>: undo the most recent cart actions first.</li>
- *   <li><b>Advanced - monotonic deque</b>: the highest price in every sliding window of K ticks in O(n) total,
+ *   <li><b>Advanced - monotonic deque (طابور ثنائي رتيب)</b>: the highest price in every sliding window (نافذة منزلقة تتحرك مع الزمن) of K ticks in O(n) total,
  *   instead of O(n * K) by rescanning each window.
- *   متقدم - الطابور ذو الرتابة الأحادية (monotonic deque)
+ *   متقدم - الطابور ذو الرتابة الأحادية (monotonic (رتيب: لا يرجع للخلف) deque)
  *   : أعلى سعر في كل نافذة منزلقة بطول K من النبضات (ticks) بزمن إجمالي O(n)، بدلاً من O(n * K) الناتج عن إعادة مسح كل نافذة.</li>
  *   <li><b>Advanced - breadth-first search</b>: AML fund tracing, every account reachable from a source within
  *   N transfer hops. The deque is the BFS frontier.
@@ -42,7 +42,7 @@ public final class ArrayDequeUseCases {
 
     /**
      * Use case 1: process requests first-in first-out. A request rejected by {@code processor} is re-queued at the
-     * tail once (a simple retry); if it fails again it is reported as failed.
+     * tail once (a simple retry (إعادة المحاولة)); if it fails again it is reported as failed.
      *
      * @return requests in the order they were successfully processed
      */

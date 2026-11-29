@@ -5,7 +5,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * BAD: public setters, exposes a mutable Date and the internal list.
+ * BAD: public setters, exposes a mutable (قابل للتغيير بعد الإنشاء) Date and the internal list.
  * A quote shared between threads can change under a reader's feet.
  */
 public class MutableFxQuote {

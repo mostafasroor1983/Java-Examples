@@ -21,7 +21,7 @@ Every package inside every module is numbered in **dependency order**, so the fi
 - 180 numbered packages across 19 modules.
 - 13 code-level dependencies between top-level packages; every one points to a lower number.
 - **No cycles** (Tarjan strongly-connected components over all package imports, including nested sub-packages). Nothing needed breaking: packages that share types already depend one way, from the dependent to the foundational package (e.g. `module08.p05_circuitbreaker` and `p06_response` depend on `p01_hierarchy`; `module16.p02_bankTransfer` and `p03_payment` depend on `p01_bank`).
-- If a future change introduces a cycle, break it by moving the shared contract (interface/record) into the lower-numbered package, or by decoupling through a port or an event, then re-run `check`.
+- If a future change introduces a cycle, break it by moving the shared contract (عقد: ما تضمنه الدالة للمستدعي) (interface/record) into the lower-numbered package, or by decoupling through a port or an event, then re-run `check`.
 - Most packages are deliberately self-contained (one topic each), so the order is mostly driven by **concept** prerequisites, which are listed explicitly per package.
 
 ## Module order
@@ -31,18 +31,18 @@ Modules also have prerequisites. Recommended order (grouped into milestones; eve
 | Step | Module | Topic | Needs | Study map |
 |---|---|---|---|---|
 | 1 | module01 | OOP and SOLID with fintech examples | - | [module01/docs/study_order.md](module01/docs/study_order.md) |
-| 2 | module02 | equals/hashCode and immutability | module01 | [module02/docs/study_order.md](module02/docs/study_order.md) |
+| 2 | module02 | equals/hashCode and immutability (غير قابل للتغيير بعد الإنشاء) | module01 | [module02/docs/study_order.md](module02/docs/study_order.md) |
 | 3 | module03 | Collections | module02 | [module03/docs/study_order.md](module03/docs/study_order.md) |
-| 4 | module05 | Generics | module03 | [module05/docs/study_order.md](module05/docs/study_order.md) |
+| 4 | module05 | Generics (الأنواع العامة) | module03 | [module05/docs/study_order.md](module05/docs/study_order.md) |
 | 5 | module06 | Streams | module03, module05 | [module06/docs/study_order.md](module06/docs/study_order.md) |
 | 6 | module07 | Modern Java (17 and 21) | module02, module06 | [module07/docs/study_order.md](module07/docs/study_order.md) |
 | 7 | module08 | Exceptions and error handling | module01 | [module08/docs/study_order.md](module08/docs/study_order.md) |
 | 8 | module09 | Concurrency fundamentals | module01 | [module09/docs/study_order.md](module09/docs/study_order.md) |
 | 9 | module04 | Concurrent collections | module03, module09 | [module04/docs/study_order.md](module04/docs/study_order.md) |
-| 10 | module10 | Java Memory Model and lock-free programming | module09 | [module10/docs/study_order.md](module10/docs/study_order.md) |
-| 11 | module11 | Locks, deadlocks and thread pools | module09, module10 | [module11/docs/study_order.md](module11/docs/study_order.md) |
+| 10 | module10 | Java Memory Model and lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً) programming | module09 | [module10/docs/study_order.md](module10/docs/study_order.md) |
+| 11 | module11 | Locks, deadlocks (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر) and thread pools (مجموعة خيوط يُعاد استخدامها) | module09, module10 | [module11/docs/study_order.md](module11/docs/study_order.md) |
 | 12 | module12 | CompletableFuture | module09, module08 | [module12/docs/study_order.md](module12/docs/study_order.md) |
-| 13 | module13 | Virtual threads and structured concurrency (Java 21) | module12 | [module13/docs/study_order.md](module13/docs/study_order.md) |
+| 13 | module13 | Virtual threads (خيوط افتراضية خفيفة تديرها JVM) and structured concurrency (تزامن مُهيكل: المهام الفرعية تعيش داخل نطاق أبيها) (Java 21) | module12 | [module13/docs/study_order.md](module13/docs/study_order.md) |
 | 14 | module14 | JVM performance | module10 | [module14/docs/study_order.md](module14/docs/study_order.md) |
 | 15 | explanations | Explanations (sealed outcomes) | module07 | [explanations/docs/study_order.md](explanations/docs/study_order.md) |
 | 16 | module15 | Concurrency interview problems | module04, module11, module12 | [module15/docs/study_order.md](module15/docs/study_order.md) |

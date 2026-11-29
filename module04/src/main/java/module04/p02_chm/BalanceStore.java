@@ -16,9 +16,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>{@code computeIfPresent(k, f)}: updates only an existing key; returning {@code null} removes it.</li>
  *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
  *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
- *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة) (required for parallel).</li>
  *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
  * </ul>
  */
@@ -37,7 +37,7 @@ public final class BalanceStore {
         return balances.merge(accountId, amount, BigDecimal::add);
     }
 
-    /** Atomic debit with invariant check via computeIfPresent: throwing aborts the update. */
+    /** Atomic debit (قيد خصم من الحساب) with invariant (ثابت يجب أن يبقى صحيحاً دائماً) check via computeIfPresent: throwing aborts the update. */
     public BigDecimal debit(String accountId, BigDecimal amount) {
         requirePositive(amount);
         BigDecimal result = balances.computeIfPresent(accountId, (id, bal) -> {
@@ -62,7 +62,7 @@ public final class BalanceStore {
             if (balances.replace(accountId, current, current.subtract(amount))) {
                 return true;
             }
-            // lost the race, retry
+            // lost the race, retry (إعادة المحاولة)
         }
     }
 
@@ -70,7 +70,7 @@ public final class BalanceStore {
         return Optional.ofNullable(balances.get(accountId));
     }
 
-    /** Weakly consistent snapshot: fine for monitoring, not for accounting. */
+    /** Weakly consistent snapshot (لقطة متسقة للحالة في لحظة واحدة): fine for monitoring, not for accounting. */
     public BigDecimal totalApprox() {
         return balances.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
     }

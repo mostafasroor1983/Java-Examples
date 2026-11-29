@@ -6,14 +6,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * Item 83 - Use lazy initialization judiciously.
  *
- * <p>Default to normal (eager) initialisation. Lazy-initialise only when a field is expensive and often unused, and
+ * <p>Default to normal (eager (فوري: يُحسب مباشرة لا عند الحاجة)) initialisation. Lazy-initialise only when a field is expensive and often unused, and
  * measure. Idioms: for a STATIC field use the lazy initialization holder class (the JVM initialises the holder on
  * first access, thread-safely, with no synchronization afterwards); for an INSTANCE field use double-check with a
  * {@code volatile} field and a local variable (read the volatile once on the fast path).
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable (غير قابل للتغيير بعد الإنشاء); no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
  * </ul>

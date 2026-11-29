@@ -20,12 +20,13 @@ class StatementReconcilerTest {
         var report = new StatementReconciler().reconcile(
                 List.of(l("A", "10.00"), l("B", "20.00"), l("C", "30.00"), l("A", "10.00")),
                 List.of(l("A", "10.0"), l("B", "21.00"), l("X", "5.00"), l("X", "5.00")));
+
         assertEquals(Status.MATCHED, report.results().get("A").status(), "scale difference is not a break");
         assertEquals(Status.AMOUNT_MISMATCH, report.results().get("B").status());
         assertEquals(Status.MISSING_IN_STATEMENT, report.results().get("C").status());
         assertEquals(Status.UNEXPECTED_IN_STATEMENT, report.results().get("X").status());
         assertEquals(2, report.summary().get(Status.DUPLICATE));
-        assertFalse(report.fullyReconciled());
+        assertFalse(report.isFullyReconciled());
         assertEquals(1, report.summary().get(Status.MATCHED));
         assertThrows(UnsupportedOperationException.class, () -> report.results().clear());
     }
@@ -45,7 +46,7 @@ class StatementReconcilerTest {
             stmt.add(l("R" + (199_999 - i), (199_999 - i) + ".00")); // different order on purpose
         }
         var report = new StatementReconciler().reconcile(ledger, stmt);
-        assertTrue(report.fullyReconciled());
+        assertTrue(report.isFullyReconciled());
         assertEquals(200_000, report.summary().get(Status.MATCHED));
         assertTrue(StatementReconciler.describe(report).isEmpty());
     }
@@ -53,6 +54,6 @@ class StatementReconcilerTest {
     @Test
     void emptyInputs() {
         var report = new StatementReconciler().reconcile(List.of(), List.of());
-        assertTrue(report.fullyReconciled());
+        assertTrue(report.isFullyReconciled());
     }
 }

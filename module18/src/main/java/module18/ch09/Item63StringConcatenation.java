@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * Item 63 - Beware the performance of string concatenation.
  *
- * <p>{@code +} in a loop copies the whole string each time: O(n^2) for n statement lines. Use a
+ * <p>{@code +} in a loop copies the whole string each time: O(n^2) for n statement lines (كشف الحساب). Use a
  * {@link StringBuilder} (pre-sized when the size is known) or {@code String.join}/{@code Collectors.joining}.
  * A single expression {@code a + b + c} is fine: since Java 9 it compiles to an efficient {@code invokedynamic}
  * concatenation (JEP 280).

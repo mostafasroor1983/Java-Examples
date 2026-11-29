@@ -18,7 +18,7 @@ import java.util.Optional;
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code Clock}: an injectable time source; pass a fixed clock in tests instead of calling {@code now()} directly.</li>
  * </ul>
  */

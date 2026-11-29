@@ -9,17 +9,17 @@ import java.util.concurrent.TimeoutException;
  *
  * <p>Protocol implemented here:
  * <ol>
- *   <li>Submit with an idempotency key.</li>
- *   <li>On timeout, query status by the same key, up to {@code statusChecks} times.</li>
+ *   <li>Submit with an idempotency key (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة).</li>
+ *   <li>On timeout (مهلة زمنية قصوى), query status by the same key, up to {@code statusChecks} times.</li>
  *   <li>Provider says ACCEPTED/REJECTED: that is the answer.</li>
  *   <li>Provider says NOT_FOUND: the request never arrived, so it is safe to resubmit ONCE with the SAME key.</li>
- *   <li>Still unknown: return {@link Outcome.Unknown}. The payment is parked for reconciliation against the
- *   provider's settlement file, and is never retried as a new payment.</li>
+ *   <li>Still unknown: return {@link Outcome.Unknown}. The payment is parked for reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك) against the
+ *   provider's settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) file, and is never retried (إعادة المحاولة) as a new payment.</li>
  * </ol>
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive (شمولية: تغطية كل الحالات الممكنة).</li>
  *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
  * </ul>
  */

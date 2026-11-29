@@ -10,28 +10,28 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
 /**
- * Retries failed outbound payment submissions (e.g. a scheme/PSP returned 503) with exponential backoff using a
+ * Retries (إعادة المحاولة) failed outbound payment submissions (e.g. a scheme/PSP returned 503) with exponential backoff (تأخير أُسّي متزايد بين المحاولات) using a
  * {@link DelayQueue}: elements only become visible to {@code take()} once their delay has expired, so one worker
  * thread can serve thousands of pending retries without a sleeping thread per payment.
  *
  * <p>After {@code maxAttempts} the payment is moved to a dead-letter list for manual investigation: never retry
  * money movement forever, and never drop it silently.
  *
- * <p>Correctness caveat: retrying a payment submission is only safe if the downstream call is idempotent
- * (same idempotency key on every attempt). The key travels inside {@link RetryTask}.
+ * <p>Correctness caveat: retrying a payment submission is only safe if the downstream (الخدمة التالية التي نستدعيها) call is idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة)
+ * (same idempotency key (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة) on every attempt). The key travels inside {@link RetryTask}.
  *
  * <p>In-memory caveat: pending retries are lost on restart. Production systems persist the retry state
  * (DB row with {@code next_attempt_at}, or a broker with delayed delivery) so a crash does not lose payments.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code DelayQueue}: {@code take()} returns an element only after its delay has expired.</li>
  *   <li>{@code CopyOnWriteArrayList}: every write copies the array; reads never lock and never throw ConcurrentModificationException.</li>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
  *   <li>{@code Thread.ofPlatform()} (Java 21): builder for normal OS threads (name, daemon...).</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
- *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock (رتيب: لا يرجع للخلف) for measuring durations, not the time of day.</li>
  * </ul>
  */
 public final class PaymentRetryScheduler implements AutoCloseable {
@@ -74,7 +74,7 @@ public final class PaymentRetryScheduler implements AutoCloseable {
         queue.put(new RetryTask(paymentId, idempotencyKey, 1, System.nanoTime() + backoff(1).toNanos()));
     }
 
-    /** Exponential backoff capped at maxDelay: base, 2*base, 4*base, ... (add jitter in production, see module12). */
+    /** Exponential backoff capped at maxDelay: base, 2*base, 4*base, ... (add jitter (عشوائية في التأخير لمنع تزامن المحاولات) in production, see module12). */
     Duration backoff(int attempt) {
         long factor = 1L << Math.min(attempt - 1, 30);
         Duration d = baseDelay.multipliedBy(factor);

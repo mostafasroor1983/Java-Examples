@@ -9,13 +9,13 @@ import java.util.stream.LongStream;
  * Item 48 - Use caution when making streams parallel.
  *
  * <p>{@code .parallel()} helps only for large, CPU-bound work over sources that split well (arrays, ArrayList,
- * {@code IntStream.range}) with associative, side-effect-free reductions. It does NOT help for I/O (it uses the shared
+ * {@code IntStream.range}) with associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة), side-effect-free (أثر جانبي: تغيير حالة خارج الدالة) reductions. It does NOT help for I/O (it uses the shared
  * common ForkJoinPool), for {@code Stream.iterate}/{@code limit}, or for small data. Side effects into a non-thread-safe
  * collection silently lose data. Always measure; correctness first.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  *   <li>{@code parallel()}: runs on the shared ForkJoinPool; only for CPU-heavy work without side effects.</li>
  *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
  *   <li>{@code IntStream.range(a, b)}: a to b-1 ({@code rangeClosed} includes b).</li>

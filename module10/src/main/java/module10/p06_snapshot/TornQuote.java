@@ -3,7 +3,7 @@ package module10.p06_snapshot;
 /**
  * BAD on purpose: bid and ask are each volatile, so each individual read is fresh, but a reader can see the NEW bid
  * with the OLD ask (or vice versa). With a widening move that can yield bid > ask, a crossed market, and a customer
- * quoted a price that never existed. Volatile gives visibility per field, not atomicity across fields.
+ * quoted a price that never existed. Volatile gives visibility per field, not atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) across fields.
  *
  * <p><b>APIs to know:</b>
  * <ul>

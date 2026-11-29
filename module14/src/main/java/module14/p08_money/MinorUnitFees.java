@@ -4,13 +4,13 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Fee = amount x rate, rounded HALF_EVEN to the minor unit, computed two ways.
+ * Fee = amount x rate, rounded HALF_EVEN (تقريب المصرفيين: التعادل يذهب للرقم الزوجي) to the minor unit (أصغر وحدة للعملة مثل السنت), computed two ways.
  *
  * <ul>
- *   <li>{@link #feeBigDecimal}: clear, arbitrary precision, allocates several objects per call.</li>
- *   <li>{@link #feeMinorUnits}: amount in cents ({@code long}) and rate in basis points ({@code int}, 1 bp = 0.01%).
- *   No allocation, and roughly an order of magnitude faster in hot loops (card authorisation, interest accrual over millions of
- *   accounts). The price is that you must handle overflow ({@link Math#multiplyExact}) and rounding yourself.</li>
+ *   <li>{@link #feeBigDecimal}: clear, arbitrary precision (الدقة: عدد الأرقام المعنوية), allocates several objects per call.</li>
+ *   <li>{@link #feeMinorUnits}: amount in cents ({@code long}) and rate in basis points (نقطة أساس = 0.01٪) ({@code int}, 1 bp = 0.01%).
+ *   No allocation, and roughly an order of magnitude faster in hot loops (card authorisation (تفويض البطاقة: حجز المبلغ مؤقتاً قبل التحصيل), interest accrual (استحقاق الفائدة تدريجياً) over millions of
+ *   accounts). The price is that you must handle overflow (تجاوز السعة الرقمية) ({@link Math#multiplyExact}) and rounding yourself.</li>
  * </ul>
  * Rule of thumb: BigDecimal everywhere by default. Minor units only on measured hot paths, behind a well-tested API,
  * and verified against the BigDecimal reference (see the property test).
@@ -32,7 +32,7 @@ public final class MinorUnitFees {
     }
 
     /**
-     * @param amountMinor amount in minor units (cents), may be negative (refund fees)
+     * @param amountMinor amount in minor units (cents), may be negative (refund (استرداد المبلغ للعميل) fees)
      * @param rateBps     rate in basis points (e.g. 145 = 1.45%)
      * @return fee in minor units, HALF_EVEN rounded
      * @throws ArithmeticException on overflow instead of silently wrapping around

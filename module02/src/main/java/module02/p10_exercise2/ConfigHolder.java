@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * BAD: "immutable" config that leaks. The constructor keeps the caller's map, the getter returns
+ * BAD: "immutable (غير قابل للتغيير بعد الإنشاء)" config that leaks. The constructor keeps the caller's map, the getter returns
  * the internal map, and unmodifiableMap is only a view - the caller still holds the backing map.
  *
  * <p><b>APIs to know:</b>
@@ -17,7 +17,7 @@ public class ConfigHolder {
     private final Map<String, String> settings;
 
     public ConfigHolder(Map<String, String> settings) {
-        this.settings = settings; // alias to caller's mutable map
+        this.settings = settings; // alias to caller's mutable (قابل للتغيير بعد الإنشاء) map
     }
 
     public Map<String, String> getSettings() {

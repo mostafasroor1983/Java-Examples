@@ -7,7 +7,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CardNumberTest {
-    private static final String VISA_TEST = "4111 1111 1111 1111"; // public test PAN, Luhn-valid
+    private static final String VISA_TEST = "4111 1111 1111 1111"; // public test PAN (رقم البطاقة الأساسي), Luhn-valid
 
     @Test
     void toStringNeverContainsTheFullPan() {

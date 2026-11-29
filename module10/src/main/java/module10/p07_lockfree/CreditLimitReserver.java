@@ -4,9 +4,9 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 
 /**
- * Lock-free available-credit tracking for card authorisations, in minor units (cents) as a {@code long}.
+ * Lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً) available-credit tracking for card authorisations (تفويض البطاقة: حجز المبلغ مؤقتاً قبل التحصيل), in minor units (أصغر وحدة للعملة مثل السنت) (cents) as a {@code long}.
  *
- * <p>Invariant: {@code 0 <= reserved <= limit} at every instant, under any number of threads. Authorisation is a
+ * <p>Invariant (ثابت يجب أن يبقى صحيحاً دائماً): {@code 0 <= reserved <= limit} at every instant, under any number of threads. Authorisation is a
  * conditional update ("reserve only if it fits"), which a plain {@code addAndGet} cannot express: it would overshoot and
  * then need compensating, leaving a window where the limit is exceeded. Hence the CAS loop.
  *
@@ -24,10 +24,10 @@ import java.lang.invoke.VarHandle;
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
- *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry (إعادة المحاولة) in a loop (CAS).</li>
  *   <li>{@code VarHandle}: atomic and ordered (acquire/release) access to a field without Atomic* wrapper objects.</li>
  *   <li>{@code setRelease}/{@code getAcquire}: cheaper memory-ordering modes than full {@code volatile}.</li>
- *   <li>{@code Thread.onSpinWait()}: CPU hint inside a busy-wait loop.</li>
+ *   <li>{@code Thread.onSpinWait()}: CPU hint inside a busy-wait (انتظار نشط يستهلك المعالج) loop.</li>
  * </ul>
  */
 public final class CreditLimitReserver {
@@ -56,7 +56,7 @@ public final class CreditLimitReserver {
         while (true) {
             long current = (long) RESERVED.getAcquire(this);
             long next = current + amountMinor;
-            if (next > limitMinor || next < 0) return false;  // also guards long overflow
+            if (next > limitMinor || next < 0) return false;  // also guards long overflow (تجاوز السعة الرقمية)
             if (RESERVED.compareAndSet(this, current, next)) return true;
             Thread.onSpinWait(); // hint to the CPU while contending
         }

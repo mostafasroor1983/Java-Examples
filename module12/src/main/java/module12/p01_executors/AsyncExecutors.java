@@ -61,7 +61,7 @@ public final class AsyncExecutors {
         });
     }
 
-    /** GOOD: blocking I/O goes to a dedicated, bounded pool (or virtual threads in Java 21 - module13). */
+    /** GOOD: blocking I/O goes to a dedicated, bounded pool (or virtual threads (خيوط افتراضية خفيفة تديرها JVM) in Java 21 - module13). */
     public static CompletableFuture<String> blockingOnIoPool(long millis, Executor io) {
         return CompletableFuture.supplyAsync(() -> {
             try {

@@ -7,14 +7,14 @@ import java.util.function.Supplier;
 /**
  * Item 67 - Optimize judiciously.
  *
- * <p>Write good programs, not fast ones: clean architecture lets you optimise the real bottleneck later. Avoid design
- * decisions that limit performance forever (mutable public types that force defensive copies everywhere, chatty
+ * <p>Write good programs, not fast ones: clean architecture lets you optimise the real bottleneck (عنق الزجاجة الذي يحد الأداء) later. Avoid design
+ * decisions that limit performance forever (mutable (قابل للتغيير بعد الإنشاء) public types that force defensive copies (نسخة دفاعية تمنع التعديل من الخارج) everywhere, chatty
  * APIs). Measure before and after with a profiler or JMH; most "optimisations" do nothing or hurt. The helper below
- * measures; it is NOT a benchmark harness (no warm-up, no forks: see module14).
+ * measures; it is NOT a benchmark harness (no warm-up (الإحماء: تشغيل أولي حتى يُحسِّن JIT الشيفرة), no forks: see module14).
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock (رتيب: لا يرجع للخلف) for measuring durations, not the time of day.</li>
  * </ul>
  */
 public final class Item67OptimizeJudiciously {

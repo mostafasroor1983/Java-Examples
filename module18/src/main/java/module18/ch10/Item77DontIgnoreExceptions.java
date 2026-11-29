@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>An empty catch block hides failures: a payment that "succeeded" because the error was swallowed. If ignoring is
  * genuinely right (closing a read-only stream after the data has been read), name the variable {@code ignored} and
  * say WHY in a comment, and preferably still record it (a metric or debug log). Otherwise handle, translate or
- * propagate.
+ * propagate (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط).
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -36,7 +36,7 @@ public final class Item77DontIgnoreExceptions {
             sender.run();
             return true;
         } catch (RuntimeException e) {
-            return false; // caller schedules a retry
+            return false; // caller schedules a retry (إعادة المحاولة)
         }
     }
 

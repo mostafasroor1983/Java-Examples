@@ -7,11 +7,11 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Item 18 - Favor composition over inheritance.
+ * Item 18 - Favor composition (التركيب: بناء الكائن من كائنات أخرى) over inheritance (الوراثة من صنف أب).
  *
  * <p>Extending a concrete class you do not control couples you to its self-use. {@code HashSet.addAll} calls
- * {@code add} internally, so a subclass that counts in both methods double-counts: a fraud monitor counting card
- * fingerprints would report 6 for 3 cards. A forwarding wrapper (composition) depends only on the public contract of
+ * {@code add} internally, so a subclass that counts in both methods double-counts: a fraud (الاحتيال) monitor counting card
+ * fingerprints would report 6 for 3 cards. A forwarding wrapper (composition) depends only on the public contract (عقد: ما تضمنه الدالة للمستدعي) of
  * {@link Set} and works with ANY Set implementation.
  */
 public final class Item18Composition {

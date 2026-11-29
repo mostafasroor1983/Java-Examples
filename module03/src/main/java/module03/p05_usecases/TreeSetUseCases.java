@@ -18,10 +18,10 @@ import java.util.TreeSet;
  *
  * <ol>
  *   <li><b>Sorted distinct values</b>: the currencies a customer used, unique and alphabetical.</li>
- *   <li><b>Next available</b>: the next settlement date on or after today with {@code ceiling}.</li>
+ *   <li><b>Next available</b>: the next settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) date on or after today with {@code ceiling}.</li>
  *   <li><b>Advanced - near-duplicate detection</b>: flag a card payment if a payment with the same card and amount
  *   happened within a time window, checking only the nearest timestamps ({@code floor}/{@code ceiling}).</li>
- *   <li><b>Advanced - live leaderboard with a custom comparator</b>: merchants ranked by volume. The comparator
+ *   <li><b>Advanced - live leaderboard with a custom comparator</b>: merchants (التاجر) ranked by volume. The comparator
  *   must break ties, otherwise two merchants with equal volume are "equal" and one silently disappears; and an
  *   element must be removed before its sort key changes.</li>
  * </ol>
@@ -96,7 +96,7 @@ public final class TreeSetUseCases {
     }
 
     /**
-     * Use case 4: merchants ranked by volume, highest first. Not thread-safe.
+     * Use case 4: merchants ranked by volume, highest first. Not thread-safe (آمن عند الاستخدام من عدة خيوط معاً).
      */
     public static final class MerchantLeaderboard {
         private record Entry(String merchant, long volumeCents) {

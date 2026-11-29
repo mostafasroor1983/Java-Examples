@@ -8,19 +8,19 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * Item 44 - Favor the use of standard functional interfaces.
+ * Item 44 - Favor the use of standard functional interfaces (واجهة بدالة مجردة واحدة تُستخدم مع lambda).
  *
  * <p>{@code java.util.function} has 43 interfaces; {@code Predicate}, {@code Function}, {@code Supplier},
  * {@code Consumer}, {@code UnaryOperator}, {@code BinaryOperator} and their primitive variants cover most needs and
  * interoperate with the JDK ({@code Predicate.and/negate}). Write a custom {@link FunctionalInterface} only when it
- * adds a meaningful name and contract (here {@code FraudRule} carries a rule id for audit) and annotate it.
+ * adds a meaningful name and contract (عقد: ما تضمنه الدالة للمستدعي) (here {@code FraudRule} carries a rule id for audit (التدقيق)) and annotate it.
  * Avoid boxed variants on hot paths (use {@code IntPredicate}, {@code ToLongFunction}).
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units (أصغر وحدة للعملة مثل السنت) to 12.34.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  * </ul>
  */
 public final class Item44StandardFunctionalInterfaces {

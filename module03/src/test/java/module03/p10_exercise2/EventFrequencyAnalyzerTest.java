@@ -37,5 +37,12 @@ class EventFrequencyAnalyzerTest {
         var m = EventFrequencyAnalyzer.firstSeenOrder(List.of("Z", "A", "Z", "M"));
         assertEquals(List.of("Z", "A", "M"), List.copyOf(m.keySet()));
         assertEquals(2, m.get("Z"));
+
+        var m2 = EventFrequencyAnalyzer.firstSeenOrder(List.of("Z", "J", "K", "A", "Z", "K", "M"));
+        System.out.println(m2);
+        assertEquals(List.of("Z", "J", "K", "A", "M"), List.copyOf(m2.keySet()));
+        assertEquals(2, m2.get("Z"));
+        assertEquals(2, m2.get("K"));
+        assertEquals(1, m2.get("A"));
     }
 }

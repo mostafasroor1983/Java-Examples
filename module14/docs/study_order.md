@@ -39,9 +39,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module14.p01_benchmark`<br>Benchmarking | warm-up, dead-code elimination, JMH ideas | none (entry point) | `p02_jit`, `p03_gc`, `p09_contention` |
-| 02 | `module14.p02_jit`<br>JIT compilation | tiered compilation, inlining | `p01_benchmark` | - |
-| 03 | `module14.p03_gc`<br>Garbage collection | allocation pressure and GC behaviour | `p01_benchmark` | `p05_allocation` |
+| 01 | `module14.p01_benchmark`<br>Benchmarking | warm-up (الإحماء: تشغيل أولي حتى يُحسِّن JIT الشيفرة), dead-code elimination (حذف الشيفرة التي لا تؤثر في النتيجة), JMH ideas | none (entry point) | `p02_jit`, `p03_gc`, `p09_contention` |
+| 02 | `module14.p02_jit`<br>JIT (المترجم الفوري أثناء التشغيل) compilation | tiered compilation (ترجمة متدرجة: مفسّر ثم C1 ثم C2 للشيفرة الساخنة), inlining (تضمين: نسخ جسم الدالة مكان استدعائها) | `p01_benchmark` | - |
+| 03 | `module14.p03_gc`<br>Garbage collection (جمع القمامة: تحرير الذاكرة تلقائياً) | allocation pressure and GC behaviour | `p01_benchmark` | `p05_allocation` |
 | 04 | `module14.p04_classloading`<br>Class loading | lazy loading and initialisation order | none (entry point) | - |
 
 **Checkpoint before moving on:** You can explain why naive benchmarks lie and what JIT, GC and class loading do.
@@ -51,18 +51,18 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 05 | `module14.p05_allocation`<br>Allocation probing | measuring bytes allocated per operation | `p03_gc` | `p06_boxing`, `p07_strings`, `p11_practice` |
-| 06 | `module14.p06_boxing`<br>Boxing costs | Long vs long in hot loops and maps | `p05_allocation` | `p08_money`, `p11_practice` |
-| 07 | `module14.p07_strings`<br>Strings | pool, interning, concatenation | `p05_allocation` | - |
-| 08 | `module14.p08_money`<br>Minor-unit money | long cents vs BigDecimal trade-offs | `p06_boxing` | - |
+| 06 | `module14.p06_boxing`<br>Boxing (تغليف القيم الأولية في كائنات وفكها) costs | Long vs long in hot loops and maps | `p05_allocation` | `p08_money`, `p11_practice` |
+| 07 | `module14.p07_strings`<br>Strings | pool, interning (توحيد النصوص المتطابقة في مخزن مشترك), concatenation | `p05_allocation` | - |
+| 08 | `module14.p08_money`<br>Minor-unit money | long cents vs BigDecimal trade-offs (مفاضلة بين مزايا وعيوب) | `p06_boxing` | - |
 
-**Checkpoint before moving on:** You can reduce allocation (boxing, strings) and justify minor units over BigDecimal on hot paths.
+**Checkpoint before moving on:** You can reduce allocation (boxing, strings) and justify minor units (أصغر وحدة للعملة مثل السنت) over BigDecimal on hot paths.
 
 ## Stage 3 - Concurrency performance
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 09 | `module14.p09_contention`<br>Lock contention | contended vs striped/atomic counters | `p01_benchmark` | `p10_falsesharing` |
-| 10 | `module14.p10_falsesharing`<br>False sharing | cache-line padding | `p09_contention` | - |
+| 09 | `module14.p09_contention`<br>Lock contention (تنافس الخيوط على المورد نفسه) | contended vs striped/atomic counters | `p01_benchmark` | `p10_falsesharing` |
+| 10 | `module14.p10_falsesharing`<br>False sharing (مشاركة زائفة: متغيرات مستقلة في سطر الذاكرة المؤقتة نفسه) | cache-line padding (حشو لوضع المتغيرات في أسطر ذاكرة مختلفة) | `p09_contention` | - |
 
 **Checkpoint before moving on:** You can diagnose lock contention and false sharing.
 

@@ -7,17 +7,17 @@ import java.util.Arrays;
  * Exercise 1 (memory layout, allocation, cache-friendliness) - columnar in-memory transaction store. Reference solution.
  *
  * <p>Holding 10 million {@code Transaction(LocalDate, BigDecimal, String)} objects costs well over 100 bytes each (object
- * headers, references, BigDecimal internals) and scatters data across the heap. A columnar layout stores each field in
- * a primitive array: {@code int} epoch-day, {@code long} amount in minor units, {@code int} merchant id. That is 16 bytes
+ * headers, references, BigDecimal internals) and scatters data across the heap (الكومة). A columnar layout stores each field in
+ * a primitive array: {@code int} epoch-day, {@code long} amount in minor units (أصغر وحدة للعملة مثل السنت), {@code int} merchant (التاجر) id. That is 16 bytes
  * per row, contiguous memory, no per-row objects for the GC to trace, and range sums that stream through arrays.
  * Rows are appended in date order, so a date range is found with binary search.
  *
- * <p>Not thread-safe (single writer during a batch load, then read-only); not a database (no durability).
+ * <p>Not thread-safe (آمن عند الاستخدام من عدة خيوط معاً) (single writer during a batch load, then read-only); not a database (no durability).
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code Math.addExact} etc.: throws {@code ArithmeticException} on overflow instead of silently wrapping around.</li>
- *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ *   <li>{@code Math.addExact} etc.: throws {@code ArithmeticException} on overflow (تجاوز السعة الرقمية) instead of silently wrapping around.</li>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies (نسخ سطحي: الكائنات الداخلية مشتركة); the usual way to defensively copy arrays.</li>
  *   <li>Bit tricks: {@code >>>} is an unsigned shift; {@code Integer.bitCount}/{@code numberOfLeadingZeros} work on raw bits.</li>
  * </ul>
  */

@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Item 32 - Combine generics and varargs judiciously.
+ * Item 32 - Combine generics (الأنواع العامة) and varargs (معاملات متغيرة العدد) judiciously.
  *
- * <p>A generic varargs parameter is backed by an array of a non-reifiable type, so it can cause heap pollution.
+ * <p>A generic varargs parameter is backed by an array of a non-reifiable type, so it can cause heap pollution (تلوث الكومة: متغير عام يشير إلى نوع خاطئ).
  * It is safe when the method (1) never stores into the varargs array and (2) never lets the array escape to untrusted
  * code. Then annotate with {@link SafeVarargs} (allowed on static, final and, since Java 9, private methods).
  * Returning the array, as {@link #toArrayUnsafe} does, is the classic failure: the caller gets an {@code Object[]}

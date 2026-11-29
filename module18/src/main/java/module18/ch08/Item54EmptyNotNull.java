@@ -7,7 +7,7 @@ import java.util.Map;
  * Item 54 - Return empty collections or arrays, not nulls.
  *
  * <p>Returning null for "no transactions" forces every caller to null-check, and one forgotten check is an NPE in
- * production. Empty immutable collections ({@code List.of()}, {@code Collections.emptyList()}) cost nothing (shared
+ * production. Empty immutable (غير قابل للتغيير بعد الإنشاء) collections ({@code List.of()}, {@code Collections.emptyList()}) cost nothing (shared
  * singletons). For arrays, return a zero-length array constant.
  *
  * <p><b>APIs to know:</b>

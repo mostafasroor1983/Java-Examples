@@ -6,7 +6,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * PECS: Producer Extends, Consumer Super.
+ * PECS (المنتج extends والمستهلك super): Producer Extends, Consumer Super.
  * - `? extends T`: you READ T's out (producer). You cannot add (except null).
  * - `? super T`:   you WRITE T's in (consumer). You read only Object.
  * - `?`:           unknown; read Object, add nothing.
@@ -42,7 +42,7 @@ public final class Wildcards {
         for (T t : src) dest.add(t);
     }
 
-    /** Unbounded wildcard: only Object-level operations. */
+    /** Unbounded wildcard (حرف البدل ? في الأنواع العامة): only Object-level operations. */
     public static int countNonNull(Collection<?> items) {
         int n = 0;
         for (Object o : items) if (o != null) n++;

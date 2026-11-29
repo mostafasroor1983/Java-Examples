@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Shows Result in a pipeline: validate -> debit -> credit, each step typed.
+ * Shows Result in a pipeline: validate -> debit (قيد خصم من الحساب) -> credit, each step typed.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
  *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  *   <li>{@code flatMap}: map each element to a stream (or Optional) and flatten the results.</li>
  * </ul>
  */

@@ -3,7 +3,7 @@ package module18.ch04;
 import java.math.BigDecimal;
 
 /**
- * Item 19 - Design and document for inheritance or else prohibit it.
+ * Item 19 - Design and document for inheritance (الوراثة من صنف أب) or else prohibit it.
  *
  * <p>A class meant for subclassing must document its self-use of overridable methods ({@code @implSpec}) and must NOT
  * call overridable methods from its constructor: the subclass override runs before the subclass's fields are
@@ -15,8 +15,8 @@ import java.math.BigDecimal;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
- *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive (شمولية: تغطية كل الحالات الممكنة).</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units (أصغر وحدة للعملة مثل السنت) to 12.34.</li>
  * </ul>
  */
 public final class Item19DesignForInheritance {

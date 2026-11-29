@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>{@code compute(k, (key, old) -> new)}: read-modify-write of one entry (atomic on ConcurrentHashMap); {@code null} removes.</li>
  *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
  *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  * </ul>
  */
 public final class Exercise1DailySpendTracker {
@@ -51,7 +51,7 @@ public final class Exercise1DailySpendTracker {
         return approved[0];
     }
 
-    /** Reversal of an earlier authorisation; never goes below zero. */
+    /** Reversal (عكس القيد بقيد مقابل بدلاً من حذفه) of an earlier authorisation; never goes below zero. */
     public void release(String cardToken, LocalDate day, BigDecimal amount) {
         spent.computeIfPresent(new CardDay(cardToken, day), (k, current) -> {
             BigDecimal next = current.subtract(amount);

@@ -31,7 +31,7 @@ class StreamPitfallsTest {
 
     @Test
     void countMayElideMapSinceJava9() {
-        // The JDK may skip map() when it can compute the size directly: side effects in map are unreliable.
+        // The JDK may skip map() when it can compute the size directly: side effects (أثر جانبي: تغيير حالة خارج الدالة) in map are unreliable.
         int seen = StreamPitfalls.sideEffectsInMapBad(List.of(1, 2, 3));
         assertTrue(seen == 0 || seen == 3);
     }

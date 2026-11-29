@@ -3,10 +3,10 @@ package module18.ch10;
 import java.math.BigDecimal;
 
 /**
- * Item 70 - Use checked exceptions for recoverable conditions and runtime exceptions for programming errors.
+ * Item 70 - Use checked exceptions (استثناء يُلزم المترجم بمعالجته) for recoverable conditions and runtime exceptions for programming errors.
  *
  * <p>Checked exception: the caller can reasonably recover and the API wants to force it to think about it. A card
- * decline carries a decline code and a retry-after hint the caller can act on. Runtime exception: precondition
+ * decline carries a decline code and a retry-after hint the caller can act on. Runtime exception: precondition (شرط مسبق يجب تحققه قبل التنفيذ)
  * violations ({@code IllegalArgumentException} for a negative amount): the caller has a bug. Never subclass
  * {@code Error}. Give checked exceptions accessor methods for the recovery information, not just a message.
  *
@@ -43,7 +43,7 @@ public final class Item70CheckedVsRuntime {
     }
 
     /**
-     * @throws CardDeclinedException    when the issuer declines (recoverable: ask for another card or retry)
+     * @throws CardDeclinedException    when the issuer (البنك المُصدر لبطاقة العميل) declines (recoverable: ask for another card or retry (إعادة المحاولة))
      * @throws IllegalArgumentException when amount is not positive (caller bug)
      */
     public static String authorise(BigDecimal amount, String issuerResponse) throws CardDeclinedException {

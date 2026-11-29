@@ -13,7 +13,7 @@ import static com.revolut.buildit.p05_subscription.SubscriptionService.Plan.PLUS
 import static com.revolut.buildit.p05_subscription.SubscriptionService.Status.CANCELLED;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Regression tests for billing bugs found in review. */
+/** Regression tests for billing (الفوترة) bugs found in review. */
 class SubscriptionBillingRegressionTest {
     private final AtomicReference<LocalDate> today = new AtomicReference<>(LocalDate.of(2024, 1, 1));
     private final SubscriptionService svc = new SubscriptionService(today::get);
@@ -23,7 +23,7 @@ class SubscriptionBillingRegressionTest {
         svc.subscribe("c1", PLUS);              // charge #1
         svc.cancel("c1");
         today.set(LocalDate.of(2024, 2, 1));
-        svc.runBilling();                        // finalises the cancellation, no charge
+        svc.runBilling();                        // finalises the cancellation (الإلغاء), no charge
         assertThat(svc.find("c1").orElseThrow().status()).isEqualTo(CANCELLED);
         today.set(LocalDate.of(2024, 3, 1));
         svc.runBilling();                        // BUG before the fix: charged a renewal and set ACTIVE

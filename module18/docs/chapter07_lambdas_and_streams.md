@@ -34,16 +34,16 @@ enum constants take a `UnaryOperator<BigDecimal>` lambda (BANKERS, HOUSE_NEVER_L
 ## Item 44 - Favor the use of standard functional interfaces
 **In short.** Prefer `Predicate`, `Function`, `Supplier`, `Consumer`, `UnaryOperator`, `BinaryOperator` and primitive variants:
 they compose (`and`, `negate`, `andThen`) and are familiar. Write a custom `@FunctionalInterface` only when it adds a
-meaningful name, contract or default methods.
-**Example.** `largeAmount(..).and(fromCountry("DE").negate())`; a custom `FraudRule` is justified by its audit contract
+meaningful name, contract (عقد: ما تضمنه الدالة للمستدعي) or default methods.
+**Example.** `largeAmount(..).and(fromCountry("DE").negate())`; a custom `FraudRule` is justified by its audit (التدقيق) contract
 ("returns a reason or null"); `Supplier<Instant>` as an injectable clock.
 **Pitfalls.** Boxed variants on hot paths (`Function<Long, Long>` vs `LongUnaryOperator`). Overloading methods that take different
-functional interfaces in the same position (ambiguous calls).
+functional interfaces (واجهة بدالة مجردة واحدة تُستخدم مع lambda) in the same position (ambiguous calls).
 **Proof.** `item44_standardInterfacesCompose`.
 
 ## Item 45 - Use streams judiciously
 **In short.** Streams are great for uniform transformation, filtering, grouping and aggregation. Loops are better for early exit,
-mutating locals, checked exceptions, or needing values from several stages. Choose by readability.
+mutating locals, checked exceptions (استثناء يُلزم المترجم بمعالجته), or needing values from several stages. Choose by readability.
 **Example.** `spendByMerchant` (stream with groupingBy + reducing) vs `untilBudgetExceeded` (loop with break + running total).
 **Pitfalls.** Unreadable mega-pipelines; char streams; reusing a consumed stream.
 **Proof.** `item45_streamOrLoopWhicheverReadsBetter`.
@@ -60,19 +60,19 @@ mutating locals, checked exceptions, or needing values from several stages. Choo
 sequence is huge or lazy. Adapters exist in both directions.
 **Example.** `statementLines()` returns `List`; `iterableOf(Stream)` and `streamOf(Iterable)` adapters.
 **Java 17/21.** `Stream.toList()` (16) returns an unmodifiable list. `SequencedCollection` (21) is a richer return type for ordered results.
-**Pitfalls.** Returning a Stream backed by a DB cursor without documenting that it must be closed.
+**Pitfalls.** Returning a Stream backed by a DB cursor (مؤشر يحدد موضع الصفحة التالية) without documenting that it must be closed.
 **Proof.** `item47_collectionSupportsBothStylesAndAdapters`.
 
 ## Item 48 - Use caution when making streams parallel
-**In short.** Parallel streams help only for large, CPU-bound, well-splittable sources with associative, side-effect-free
+**In short.** Parallel streams help only for large, CPU-bound, well-splittable sources with associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة), side-effect-free (أثر جانبي: تغيير حالة خارج الدالة)
 reductions, and they share the common ForkJoinPool. Otherwise they are slower or wrong.
 **Example.** `totalParallel` (`reduce(ZERO, BigDecimal::add)`) is correct. `collectWithSideEffect` adds to an `ArrayList`
 from parallel threads (loses elements or throws). `collectProperly` uses a collector.
-**Why it matters.** A "harmless" `.parallel()` on a reconciliation job can lose transactions silently.
-**Java 17/21.** For I/O-bound fan-out, use virtual threads (21) instead of parallel streams.
+**Why it matters.** A "harmless" `.parallel()` on a reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك) job can lose transactions silently.
+**Java 17/21.** For I/O-bound fan-out (توزيع العمل على عدة مهام بالتوازي), use virtual threads (خيوط افتراضية خفيفة تديرها JVM) (21) instead of parallel streams.
 **Proof.** `item48_parallelOnlyWithAssociativeSideEffectFreeOps`.
 
 ---
-**Say it in an interview.** "Method references and standard functional interfaces by default; streams for transformations,
+**Say it in an interview.** "Method references (مرجع دالة مثل Type::method) and standard functional interfaces by default; streams for transformations,
 loops for control flow; results come from collectors, not side effects; Collections as return types; parallel only when
 measured, CPU-bound and associative."

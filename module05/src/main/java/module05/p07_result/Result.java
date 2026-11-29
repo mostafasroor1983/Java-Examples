@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 
 /**
  * Result<T, E>: a value or a typed error, no exceptions for expected failures
- * (insufficient funds, invalid IBAN, rate limited). Sealed so switches are exhaustive.
+ * (insufficient funds, invalid IBAN (رقم الحساب المصرفي الدولي), rate limited). Sealed so switches are exhaustive (شمولية: تغطية كل الحالات الممكنة).
  *
  * <p><b>APIs to know:</b>
  * <ul>

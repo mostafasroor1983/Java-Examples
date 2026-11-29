@@ -21,9 +21,9 @@ import java.math.BigDecimal;
  *
  * <p>Two equivalent implementations:
  * <ul>
- *   <li>{@link #apply} uses <b>Java 21</b> pattern matching for switch with record patterns and guards
+ *   <li>{@link #apply} uses <b>Java 21</b> pattern matching for switch with record patterns (نمط السجل: فحص النوع وتفكيك الحقول معاً) and guards
  *   (final in 21; preview in Java 19 and 20, where it needs {@code --enable-preview}).</li>
- *   <li>{@link #applyJava17} uses only <b>Java 17</b> features: sealed types, records and {@code instanceof} patterns.</li>
+ *   <li>{@link #applyJava17} uses only <b>Java 17</b> features: sealed types (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً), records and {@code instanceof} patterns.</li>
  * </ul>
  * Tests assert that both produce identical results for every (state, command) combination.
  *
@@ -65,7 +65,7 @@ public final class TransactionLifecycle {
         };
     }
 
-    /** Java 17 equivalent: same rules, expressed with instanceof patterns. More verbose, no compile-time exhaustiveness. */
+    /** Java 17 equivalent: same rules, expressed with instanceof patterns. More verbose, no compile-time exhaustiveness (شمولية: تغطية كل الحالات الممكنة). */
     public static TxState applyJava17(TxState state, TxCommand cmd) {
         if (state instanceof Initiated i) {
             if (cmd instanceof Authorise a) return new Authorised(i.txId(), i.amount(), a.authCode());

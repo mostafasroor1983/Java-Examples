@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 /*
   This version decouples the balance (AtomicReference) from the transaction log (ConcurrentLinkedQueue).
-  It offers high write throughput and low memory overhead since history entries are appended asynchronously
+  It offers high write throughput (الإنتاجية: عدد العمليات في وحدة الزمن) and low memory overhead since history entries are appended asynchronously
   right after the balance CAS succeeds.
   الإصدار الثاني (Version 2):
    يفصل الرصيد عن السجل، حيث يستعمل AtomicReference للرصيد و ConcurrentLinkedQueue آمنة للثريدات لتسجيل العمليات بكفاءة عالية وسرعة كتابة.
@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code Collections.unmodifiableX}: a read-only view; changes to the original still show through.</li>
- *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry (إعادة المحاولة) in a loop (CAS).</li>
  * </ul>
  */
 public final class LockFreeBankAccountVersion2 {
@@ -31,7 +31,7 @@ public final class LockFreeBankAccountVersion2 {
     private final String accountId;
     private final AtomicReference<BigDecimal> balanceRef;
 
-    // ConcurrentLinkedQueue is an Non-blocking, unbounded, thread-safe, lock-free queue
+    // ConcurrentLinkedQueue is an Non-blocking, unbounded, thread-safe (آمن عند الاستخدام من عدة خيوط معاً), lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً) queue
     // based on linked nodes, optimized for concurrent multi-producer appends.
 
     //We didn't choose CopyOnWriteArrayList because every mutative operation (add, remove, set) creates
@@ -60,7 +60,7 @@ public final class LockFreeBankAccountVersion2 {
             // Step 1: Secure atomic consensus on the balance update first.
             if (balanceRef.compareAndSet(currentBalance, newBalance)) {
                 // Step 2: Once balance is safely committed, log the operation.
-                // Note: History is "eventually consistent" with balance by a tiny window.
+                // Note: History is "eventually consistent (اتساق نهائي: تتطابق النسخ بعد مدة)" with balance by a tiny window.
                 history.add("DEPOSIT " + amount);
                 return;
             }
@@ -96,7 +96,7 @@ public final class LockFreeBankAccountVersion2 {
     }
 
     public List<String> history() {
-        // Defensive copy: create an ArrayList snapshot from the concurrent queue
+        // Defensive copy (نسخة دفاعية تمنع التعديل من الخارج): create an ArrayList snapshot (لقطة متسقة للحالة في لحظة واحدة) from the concurrent queue
         // and wrap it in an unmodifiable wrapper so external callers cannot mutate it.
         return Collections.unmodifiableList(new ArrayList<>(history));
     }

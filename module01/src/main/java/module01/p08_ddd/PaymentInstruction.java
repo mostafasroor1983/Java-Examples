@@ -10,13 +10,13 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Aggregate root for an outgoing payment that may need maker-checker approval.
+ * Aggregate root (تجميع: مجموعة كائنات تحمي ثوابتها كوحدة) for an outgoing payment that may need maker-checker (مُنشئ ومُراجع: موافقة شخصين مختلفين) approval.
  *
- * <p>Why this matters: regulators (and internal audit) expect that no single employee can both create
+ * <p>Why this matters: regulators (الجهة الرقابية) (and internal audit (التدقيق)) expect that no single employee can both create
  * and release a high-value payment. Putting that rule <em>inside the aggregate</em> means no service,
  * controller or batch job can bypass it by forgetting a check.
  *
- * <p>Invariants enforced here:
+ * <p>Invariants (ثابت يجب أن يبقى صحيحاً دائماً) enforced here:
  * <ol>
  *   <li>The maker can never approve their own payment.</li>
  *   <li>A checker can approve a given payment at most once.</li>
@@ -24,14 +24,14 @@ import java.util.Set;
  *   <li>Terminal states (RELEASED, REJECTED) are final.</li>
  * </ol>
  *
- * <p>Concurrency: an aggregate is NOT thread-safe by design. It is loaded, mutated and saved inside one
- * transaction; concurrent modification is detected by the repository (optimistic version column),
+ * <p>Concurrency: an aggregate is NOT thread-safe (آمن عند الاستخدام من عدة خيوط معاً) by design. It is loaded, mutated and saved inside one
+ * transaction; concurrent modification (تعديل المجموعة أثناء التكرار عليها) is detected by the repository (optimistic version column),
  * not by locks in the domain object. See {@code module01.p09_hexagonal}.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code Clock}: an injectable time source; pass a fixed clock in tests instead of calling {@code now()} directly.</li>
  * </ul>
  */
@@ -88,7 +88,7 @@ public final class PaymentInstruction {
 
     /**
      * Returns and clears the events raised since the last call. In production the repository persists
-     * them in the same DB transaction as the aggregate (transactional outbox) so state and events never diverge.
+     * them in the same DB transaction as the aggregate (transactional outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل)) so state and events never diverge.
      */
     public List<PaymentEvent> pullEvents() {
         List<PaymentEvent> out = List.copyOf(pendingEvents);
@@ -120,6 +120,6 @@ public final class PaymentInstruction {
     }
 
     public Set<UserId> approvers() {
-        return Set.copyOf(approvers); // defensive copy: callers cannot add a fake approver
+        return Set.copyOf(approvers); // defensive copy (نسخة دفاعية تمنع التعديل من الخارج): callers cannot add a fake approver
     }
 }

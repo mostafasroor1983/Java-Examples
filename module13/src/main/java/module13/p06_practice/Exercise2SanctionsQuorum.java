@@ -9,17 +9,17 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Exercise 2 (custom StructuredTaskScope + ScopedValue, Java 21 PREVIEW APIs) - sanctions screening quorum.
+ * Exercise 2 (custom StructuredTaskScope + ScopedValue, Java 21 PREVIEW APIs) - sanctions screening (فحص قوائم العقوبات الدولية) quorum (نصاب: الحد الأدنى من الموافقات المطلوبة).
  * Reference solution.
  *
- * <p>A payee is screened by 3 independent providers in parallel:
+ * <p>A payee (المستفيد من الدفعة) is screened by 3 independent providers in parallel:
  * <ul>
  *   <li>any provider reports a HIT: BLOCK immediately and cancel the others;</li>
  *   <li>at least {@code quorum} providers report CLEAR: APPROVE, cancelling the rest;</li>
- *   <li>otherwise (failures, deadline reached): REVIEW by a human. Never auto-approve on missing answers.</li>
+ *   <li>otherwise (failures, deadline (موعد نهائي مطلق لإنهاء العملية) reached): REVIEW by a human. Never auto-approve on missing answers.</li>
  * </ul>
  * The policy lives in {@code handleComplete}, which the scope calls as each subtask finishes. The request id is bound
- * with a {@link ScopedValue} and is visible inside every forked subtask, for audit logging, without passing parameters.
+ * with a {@link ScopedValue} and is visible inside every forked subtask, for audit (التدقيق) logging, without passing parameters.
  *
  * <p>Preview: {@code StructuredTaskScope} and {@code ScopedValue} are preview APIs in Java 21 (incubator in 19/20) and
  * their shape changed in later releases. This module compiles with {@code --enable-preview}.
@@ -27,9 +27,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
- *   <li>{@code ScopedValue} (Java 21 preview): an immutable value visible only inside a scope; replaces ThreadLocal for context.</li>
- *   <li>{@code StructuredTaskScope} (Java 21 preview): subtasks live inside a scope; failure or timeout cancels the rest.</li>
- *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ *   <li>{@code ScopedValue} (Java 21 preview): an immutable (غير قابل للتغيير بعد الإنشاء) value visible only inside a scope; replaces ThreadLocal for context.</li>
+ *   <li>{@code StructuredTaskScope} (Java 21 preview): subtasks live inside a scope; failure or timeout (مهلة زمنية قصوى) cancels the rest.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception (استثناء مكبوت مرفق بالاستثناء الأساسي).</li>
  * </ul>
  */
 public final class Exercise2SanctionsQuorum {

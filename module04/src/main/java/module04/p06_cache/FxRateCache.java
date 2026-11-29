@@ -11,29 +11,29 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Read-through FX rate cache ("memoizer") on ConcurrentHashMap.
+ * Read-through FX rate (سعر صرف العملة) cache ("memoizer (حفظ نتيجة الحساب لإعادة استخدامها)") on ConcurrentHashMap.
  *
  * <p>Problems it solves, and how:
  * <ul>
- *   <li><b>Cache stampede</b>: 500 concurrent quote requests for EUR/USD on a cold cache must trigger ONE call to the
+ *   <li><b>Cache stampede (تدافع: طلبات كثيرة تعيد حساب القيمة نفسها معاً)</b>: 500 concurrent quote requests for EUR/USD on a cold cache must trigger ONE call to the
  *   rate provider. The map stores {@code CompletableFuture}s; {@code compute} installs a future atomically, and
  *   every other caller joins the same future.</li>
  *   <li><b>Slow loader inside a map lock</b>: the provider call runs OUTSIDE {@code compute} (we only create the
- *   future inside it), so other keys in the same bin are not blocked by network latency.</li>
+ *   future inside it), so other keys in the same bin are not blocked by network latency (زمن الاستجابة).</li>
  *   <li><b>Caching failures</b>: a failed load is removed (only if it is still the same future) so the next caller
- *   retries instead of seeing a cached exception for the whole TTL.</li>
+ *   retries (إعادة المحاولة) instead of seeing a cached exception for the whole TTL (مدة الصلاحية قبل الحذف التلقائي).</li>
  *   <li><b>Staleness</b>: each entry has a TTL; {@link #invalidate} supports push-based invalidation when the
  *   treasury desk publishes new rates.</li>
  * </ul>
- * FX quotes shown to a customer must also carry their own expiry (quote id + valid-until) so the executed rate
+ * FX quotes (عرض سعر صالح لفترة محددة) shown to a customer must also carry their own expiry (quote id + valid-until) so the executed rate
  * matches the quoted one even if the cache refreshes in between.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
  *   <li>{@code compute(k, (key, old) -> new)}: read-modify-write of one entry (atomic on ConcurrentHashMap); {@code null} removes.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
- *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks (بديل احتياطي عند الفشل) and tests.</li>
  *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
  *   <li>{@code join()}: like {@code get()} but throws the unchecked {@code CompletionException}.</li>
  *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>

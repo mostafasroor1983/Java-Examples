@@ -6,8 +6,8 @@ import java.util.List;
 
 /**
  * Stack: per-thread frames holding locals and references; freed on return; StackOverflowError on deep recursion.
- * Heap: objects shared by all threads, managed by GC; OutOfMemoryError when exhausted.
- * Escape analysis may scalar-replace short-lived objects (allocating "on the stack" conceptually).
+ * Heap (الكومة): objects shared by all threads, managed by GC; OutOfMemoryError when exhausted.
+ * Escape analysis (تحليل الهروب: إزالة التخصيص إن لم يخرج الكائن من الدالة) may scalar-replace short-lived objects (allocating "on the stack" conceptually).
  *
  * <p><b>APIs to know:</b>
  * <ul>

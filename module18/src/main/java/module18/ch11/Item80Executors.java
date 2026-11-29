@@ -14,9 +14,9 @@ import java.util.function.Function;
  * Item 80 - Prefer executors, tasks, and streams to threads.
  *
  * <p>Separate the unit of work (Runnable/Callable task) from the execution mechanism (executor service). Executors
- * give pooling, futures with results and exceptions, timeouts, and orderly shutdown. Choose the executor explicitly:
+ * give pooling, futures with results and exceptions, timeouts (مهلة زمنية قصوى), and orderly shutdown. Choose the executor explicitly:
  * a bounded pool for CPU work; for blocking I/O on <b>Java 21</b>, {@code newVirtualThreadPerTaskExecutor()}
- * (virtual threads: final in 21, preview in 19/20). ExecutorService is AutoCloseable since Java 19, so
+ * (virtual threads (خيوط افتراضية خفيفة تديرها JVM): final in 21, preview in 19/20). ExecutorService is AutoCloseable since Java 19, so
  * try-with-resources waits for completion. The fork-join pool and parallel streams serve divide-and-conquer CPU work.
  *
  * <p><b>APIs to know:</b>
@@ -26,7 +26,7 @@ import java.util.function.Function;
  *   <li>{@code invokeAll}: run all tasks and wait for all; {@code invokeAny}: first successful result.</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
  *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
- *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception (استثناء مكبوت مرفق بالاستثناء الأساسي).</li>
  * </ul>
  */
 public final class Item80Executors {

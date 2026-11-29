@@ -8,10 +8,10 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Exercise 1 (invariant under concurrency + idempotency) - partial refunds of a captured card payment. Reference solution.
+ * Exercise 1 (invariant (ثابت يجب أن يبقى صحيحاً دائماً) under concurrency + idempotency (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة)) - partial refunds (استرداد المبلغ للعميل) of a captured card payment. Reference solution.
  *
- * <p>Invariants: the sum of refunds never exceeds the captured amount; each refund request (idempotency key) is applied
- * at most once and a retry returns the original outcome; the same key with a different amount is a conflict. All state for
+ * <p>Invariants: the sum of refunds never exceeds the captured amount; each refund request (idempotency key (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة)) is applied
+ * at most once and a retry (إعادة المحاولة) returns the original outcome; the same key with a different amount is a conflict. All state for
  * one payment is guarded by that payment's monitor, so different payments never contend.
  *
  * <p><b>APIs to know:</b>
@@ -19,7 +19,7 @@ import java.util.Objects;
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  * </ul>
  */
 public final class Exercise1IdempotentRefunds {

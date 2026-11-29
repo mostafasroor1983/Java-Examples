@@ -12,14 +12,14 @@ import java.util.List;
  * Item 87 - Consider using a custom serialized form.
  *
  * <p>The default form writes the PHYSICAL representation (every node of an internal linked structure, every cache
- * field), which ties you to it forever and can be slow or overflow the stack. Write the LOGICAL content instead:
+ * field), which ties you to it forever and can be slow or overflow (تجاوز السعة الرقمية) the stack. Write the LOGICAL content instead:
  * mark implementation fields {@code transient}, and write a compact form in {@code writeObject}/{@code readObject}.
  * Here the transaction log stores only the entry count and the entries; the derived running total is recomputed.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code readObject}: acts like a public constructor; copy and validate everything.</li>
- *   <li>{@code @Serial} (Java 14): lets the compiler check serialization members like {@code serialVersionUID}.</li>
+ *   <li>{@code @Serial} (Java 14): lets the compiler check serialization (التسلسل: تحويل الكائن إلى بايتات) members like {@code serialVersionUID}.</li>
  * </ul>
  */
 public final class Item87CustomSerializedForm {

@@ -9,9 +9,9 @@ import java.time.LocalDate;
  * Item 86 - Implement Serializable with great caution.
  *
  * <p>Implementing Serializable makes the private representation part of the public API forever, adds a hidden
- * constructor (deserialization bypasses yours, so invariants are not checked), increases security and testing burden,
+ * constructor (deserialization (إلغاء التسلسل: إعادة بناء الكائن من البايتات) bypasses yours, so invariants (ثابت يجب أن يبقى صحيحاً دائماً) are not checked), increases security and testing burden,
  * and couples releases. If you do it: declare an explicit {@code serialVersionUID} (otherwise any change, even adding
- * a method, can change the computed UID and break compatibility), use {@link Serial} (Java 14) on serialization
+ * a method, can change the computed UID and break compatibility), use {@link Serial} (Java 14) on serialization (التسلسل: تحويل الكائن إلى بايتات)
  * members so the compiler checks them, and never make inner classes serializable. Records (Java 16) are the safer
  * option: they serialize by component and deserialize THROUGH the canonical constructor.
  *

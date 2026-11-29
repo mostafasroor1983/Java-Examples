@@ -7,10 +7,10 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * Exercise 2 (generic types and methods, bounded type parameters) - keyset pagination. Reference solution.
+ * Exercise 2 (generic types and methods, bounded type parameters) - keyset pagination (تقسيم النتائج إلى صفحات). Reference solution.
  *
- * <p>Transaction history APIs page with a cursor ("give me 20 after key X"), not OFFSET, so pages stay stable when new
- * transactions arrive. {@code Page<T>} is a generic, immutable page with a {@code map} that converts items (e.g. entity
+ * <p>Transaction history APIs page with a cursor (مؤشر يحدد موضع الصفحة التالية) ("give me 20 after key X"), not OFFSET, so pages stay stable when new
+ * transactions arrive. {@code Page<T>} is a generic, immutable (غير قابل للتغيير بعد الإنشاء) page with a {@code map} that converts items (e.g. entity
  * to DTO) while keeping the cursor. {@code paginate} works for any item type T and any comparable key K extracted from it.
  *
  * <p><b>APIs to know:</b>
@@ -18,7 +18,7 @@ import java.util.function.Function;
  *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
  *   <li>{@code subList(from, to)}: a view of part of the list, not a copy.</li>
  *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  * </ul>
  */
 public record Exercise2Page<T>(List<T> items, Optional<String> nextCursor) {

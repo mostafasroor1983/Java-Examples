@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * Item 53 - Use varargs judiciously.
+ * Item 53 - Use varargs (معاملات متغيرة العدد) judiciously.
  *
  * <p>Varargs allocate an array per call and accept zero arguments. When at least one argument is required, declare it
  * as a normal parameter followed by the varargs ({@code max(first, rest...)}) so "no arguments" is a compile error

@@ -14,17 +14,17 @@ import java.util.concurrent.atomic.AtomicInteger;
  * silently drops work. Reference solution.
  *
  * <p>Bounded queue (no OOM), named threads (readable thread dumps), and a rejection handler that RECORDS the rejected
- * payment id for later retry instead of throwing away the task or blocking the caller. Shutdown is graceful and returns
+ * payment id for later retry (إعادة المحاولة) instead of throwing away the task or blocking the caller. Shutdown is graceful and returns
  * anything still queued, so no payment disappears.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
- *   <li>{@code BlockingQueue}: {@code put()} blocks when full, {@code take()} blocks when empty, which gives natural backpressure.</li>
+ *   <li>{@code BlockingQueue}: {@code put()} blocks when full, {@code take()} blocks when empty, which gives natural backpressure (ضغط عكسي: إبطاء المنتج عندما يتأخر المستهلك).</li>
  *   <li>{@code CopyOnWriteArrayList}: every write copies the array; reads never lock and never throw ConcurrentModificationException.</li>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
  *   <li>{@code ThreadPoolExecutor}: core/max threads, a bounded queue and a rejection policy for overload.</li>
  *   <li>{@code shutdownNow()}: interrupts running tasks and returns the queued ones.</li>

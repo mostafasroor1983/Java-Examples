@@ -5,7 +5,7 @@ import java.util.concurrent.locks.StampedLock;
 
 /**
  * StampedLock: optimistic reads cost no lock acquisition. Read, validate the stamp, fall back to a read lock
- * if a write happened in between. Not reentrant; no Conditions; never hold it across blocking calls.
+ * if a write happened in between. Not reentrant (قابل لإعادة الدخول: يمكن للخيط نفسه أخذ القفل مرة أخرى); no Conditions; never hold it across blocking calls.
  *
  * <p><b>APIs to know:</b>
  * <ul>

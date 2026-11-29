@@ -12,7 +12,7 @@ import java.util.function.IntFunction;
  * <ul>
  *   <li>Correct equals/hashCode ({@link PaymentRefFixed}): 0 misses.</li>
  *   <li>equals without hashCode ({@link PaymentRef}): almost every lookup misses, because each instance gets its
- *   own identity hash, so the equal key is searched in the wrong bucket.</li>
+ *   own identity hash, so the equal key is searched in the wrong bucket (خانة في جدول التجزئة).</li>
  * </ul>
  */
 public final class HashMapStress {

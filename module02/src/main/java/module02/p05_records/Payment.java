@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Records give you equals/hashCode/toString for free, but they are only shallowly immutable:
- * copy mutable components in the compact constructor.
+ * Records give you equals/hashCode/toString for free, but they are only shallowly immutable (غير قابل للتغيير بعد الإنشاء):
+ * copy mutable (قابل للتغيير بعد الإنشاء) components in the compact constructor.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -29,11 +29,11 @@ public record Payment(String id, BigDecimal amount, String currency, List<String
         if (amount.signum() <= 0) {
             throw new IllegalArgumentException("amount must be positive");
         }
-        tags = List.copyOf(tags); // defensive copy, also rejects nulls
+        tags = List.copyOf(tags); // defensive copy (نسخة دفاعية تمنع التعديل من الخارج), also rejects nulls
     }
 
     /**
-     * Static factory for the common case.
+     * Static factory (دالة إنشاء ثابتة بدل المنشئ) for the common case.
      */
     public static Payment of(String id, String amount, String currency) {
         return new Payment(id, new BigDecimal(amount), currency, List.of());

@@ -8,7 +8,7 @@ import java.util.Objects;
 
 /**
  * Build It #2: cart with add/remove/update quantity, subtotal, composable discounts, totals never negative.
- * Thread-safe per cart (one user), discount rules are pure functions over an immutable snapshot.
+ * Thread-safe (آمن عند الاستخدام من عدة خيوط معاً) per cart (one user), discount rules are pure functions over an immutable (غير قابل للتغيير بعد الإنشاء) snapshot (لقطة متسقة للحالة في لحظة واحدة).
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -17,7 +17,7 @@ import java.util.Objects;
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
  *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
- *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة) (required for parallel).</li>
  * </ul>
  */
 public final class ShoppingCart {

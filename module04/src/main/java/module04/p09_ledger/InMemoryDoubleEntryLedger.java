@@ -12,19 +12,19 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
- * Double-entry ledger in memory: every transfer writes a DEBIT entry on one account and a CREDIT entry on another,
- * so the sum of all balances is constant (zero-sum against an external "world" account). This is the invariant
- * auditors check, and the one a concurrency bug breaks first.
+ * Double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه) ledger (دفتر الأستاذ: السجل المحاسبي للقيود) in memory: every transfer writes a DEBIT (قيد خصم من الحساب) entry on one account and a CREDIT entry on another,
+ * so the sum of all balances is constant (zero-sum against an external "world" account). This is the invariant (ثابت يجب أن يبقى صحيحاً دائماً)
+ * auditors (التدقيق) check, and the one a concurrency bug breaks first.
  *
  * <p>Locking design:
  * <ul>
  *   <li><b>Per-account {@link ReentrantLock}s</b>, always acquired in account-id order: transfers on disjoint accounts
- *   run in parallel; A->B and B->A cannot deadlock.</li>
- *   <li><b>A {@link ReentrantReadWriteLock} "snapshot gate"</b>: every transfer holds the READ side (many at once);
+ *   run in parallel; A->B and B->A cannot deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر).</li>
+ *   <li><b>A {@link ReentrantReadWriteLock} "snapshot (لقطة متسقة للحالة في لحظة واحدة) gate"</b>: every transfer holds the READ side (many at once);
  *   {@link #snapshot()} takes the WRITE side, so it sees a state where no transfer is half-applied.
  *   Iterating a ConcurrentHashMap alone is only weakly consistent and could observe the debit without the credit.</li>
- *   <li><b>Idempotency</b>: the transfer reference is claimed with {@code putIfAbsent} on a CHM, then released if
- *   the transfer fails a business rule, so the client can retry after fixing the cause.</li>
+ *   <li><b>Idempotency (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة)</b>: the transfer reference is claimed with {@code putIfAbsent} on a CHM, then released if
+ *   the transfer fails a business rule, so the client can retry (إعادة المحاولة) after fixing the cause.</li>
  * </ul>
  *
  * <p>Scope: ONE JVM. Two service instances each holding this ledger would happily double-spend. Production ledgers
@@ -36,11 +36,11 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
  *   <li>{@code Collections.unmodifiableX}: a read-only view; changes to the original still show through.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
- *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts and Conditions.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts (مهلة زمنية قصوى) and Conditions.</li>
  *   <li>{@code ReadWriteLock}: many readers or one writer; a read lock cannot be upgraded to a write lock.</li>
  * </ul>
  */

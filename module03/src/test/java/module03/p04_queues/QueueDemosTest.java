@@ -25,7 +25,7 @@ class QueueDemosTest {
     @Test
     void priorityQueueOrdersByPriorityThenAmount() {
 
-        // Binary Heap -> adding: O(log n), polling: O(1)
+        // Binary Heap (الكومة) -> adding: O(log n), polling: O(1)
         PriorityQueue<QueueDemos.SettlementJob> pq = QueueDemos.settlementQueue();
         pq.add(new QueueDemos.SettlementJob("low", 1, BigDecimal.TEN));
         pq.add(new QueueDemos.SettlementJob("high-small", 5, BigDecimal.ONE));

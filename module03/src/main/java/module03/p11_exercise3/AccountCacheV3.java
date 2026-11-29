@@ -6,7 +6,7 @@ import java.util.Optional;
 
 /**
  * v3: hand-rolled LRU with HashMap + doubly linked list. O(1) get/put, no reliance on
- * LinkedHashMap internals, and the structure you would extend with TTL or size-based weights.
+ * LinkedHashMap internals, and the structure you would extend with TTL (مدة الصلاحية قبل الحذف التلقائي) or size-based weights.
  */
 public class AccountCacheV3 {
     private static final class Node {

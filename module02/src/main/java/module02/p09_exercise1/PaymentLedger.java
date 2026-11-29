@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Ledger keyed by a buggy PaymentRef. Demonstrates the symptom; see PaymentLedgerFixed.
+ * Ledger (دفتر الأستاذ: السجل المحاسبي للقيود) keyed by a buggy PaymentRef. Demonstrates the symptom; see PaymentLedgerFixed.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -16,7 +16,7 @@ import java.util.Optional;
 public class PaymentLedger {
     private final Map<PaymentRef, BigDecimal> entries = new HashMap<>();
 
-    // BUG: PaymentRef overrides equals but not hashCode, so equal refs hash to different buckets:
+    // BUG: PaymentRef overrides equals but not hashCode, so equal refs hash to different buckets (خانة في جدول التجزئة):
     // lookups miss existing entries and the same payment can be stored twice.
     // (PaymentRef's fields are final, so this is NOT the mutable-key bug - see module02.p02_mutablekey.)
     public void record(PaymentRef ref, BigDecimal amount) {

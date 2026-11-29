@@ -5,7 +5,7 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * Value object with normalisation: "Bob@Example.COM" equals "bob@example.com".
+ * Value object (كائن قيمة: يُعرَّف بقيمته لا بهويته) with normalisation: "Bob@Example.COM" equals "bob@example.com".
  *
  * <p><b>APIs to know:</b>
  * <ul>

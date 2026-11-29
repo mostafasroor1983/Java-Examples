@@ -32,7 +32,7 @@ public final class Item36EnumSet {
         return EnumSet.complementOf(EnumSet.of(Permission.EXPORT_DATA));
     }
 
-    /** Separation of duties: nobody may hold both INITIATE and APPROVE. */
+    /** Separation of duties (فصل المهام بين الأشخاص): nobody may hold both INITIATE and APPROVE. */
     public static boolean violatesSeparationOfDuties(Set<Permission> granted) {
         return granted.containsAll(EnumSet.of(Permission.INITIATE_PAYMENT, Permission.APPROVE_PAYMENT));
     }

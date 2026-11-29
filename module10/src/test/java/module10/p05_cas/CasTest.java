@@ -30,7 +30,7 @@ class CasTest {
         start.countDown();
         assertTrue(done.await(20, TimeUnit.SECONDS));
         assertEquals((long) threads * per, c.get());
-        assertTrue(c.casFailures() >= 0); // contention count is informational
+        assertTrue(c.casFailures() >= 0); // contention (تنافس الخيوط على المورد نفسه) count is informational
     }
 
     @Test

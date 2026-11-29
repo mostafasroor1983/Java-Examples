@@ -16,8 +16,8 @@ class MutableKeyTest {
         MutablePaymentKey key = new MutablePaymentKey("m1", "o1");
         map.put(key, BigDecimal.TEN);
 
-        //Mutating after insertion orphans the entry.
-        key.setOrderId("o2"); // hash changes, entry stays in old bucket
+        //Mutating after insertion orphans (يتيم: متروك بلا مالك أو متابعة) the entry.
+        key.setOrderId("o2"); // hash changes, entry stays in old bucket (خانة في جدول التجزئة)
 
         assertNull(map.get(key), "same reference, not found");
 

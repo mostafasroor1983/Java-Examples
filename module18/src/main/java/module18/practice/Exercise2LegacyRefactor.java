@@ -8,15 +8,15 @@ import java.util.Map;
 /**
  * Exercise 2 (items 17, 23, 34, 37, 61) - refactor a legacy transaction class. Reference solution.
  *
- * <p>{@link LegacyCardTxn} is the "before": mutable public fields, int constants for the type (item 34), a tagged class
+ * <p>{@link LegacyCardTxn} is the "before": mutable (قابل للتغيير بعد الإنشاء) public fields, int constants for the type (item 34), a tagged class
  * where most fields are unused depending on the type (item 23), a nullable boxed {@code Integer} (item 61), and an array
- * indexed by type for totals (item 37). The "after" is a sealed hierarchy of immutable records, an enum, an exhaustive
+ * indexed by type for totals (item 37). The "after" is a sealed hierarchy (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) of immutable (غير قابل للتغيير بعد الإنشاء) records, an enum, an exhaustive (شمولية: تغطية كل الحالات الممكنة)
  * pattern switch (Java 21) and an {@link EnumMap}. Both compute the same net effect on the account, which the test proves.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
- *   <li>Record pattern (Java 21): {@code case Type(var a, var b) ->} checks the type and unpacks the record in one step.</li>
+ *   <li>Record pattern (نمط السجل: فحص النوع وتفكيك الحقول معاً) (Java 21): {@code case Type(var a, var b) ->} checks the type and unpacks the record in one step.</li>
  *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
  *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
  *   <li>{@code EnumMap}/{@code EnumSet}: compact, fast collections for enum keys.</li>
@@ -31,7 +31,7 @@ public final class Exercise2LegacyRefactor {
         public static final int TYPE_PURCHASE = 0, TYPE_REFUND = 1, TYPE_ATM = 2;
         public int type;
         public BigDecimal amount;
-        public String merchant;      // PURCHASE and REFUND only
+        public String merchant;      // PURCHASE and REFUND (استرداد المبلغ للعميل) only
         public BigDecimal atmFee;    // ATM only
         public Integer originalTxn;  // REFUND only, nullable boxed
     }

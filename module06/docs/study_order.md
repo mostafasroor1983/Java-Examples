@@ -44,8 +44,8 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 |---|---|---|---|---|
 | 01 | `module06.p01_basics`<br>Stream basics | filter/map/reduce over `Transaction`s | none (entry point) | `p02_collectors`, `p03_lazy`, `p08_exercise1`, `p09_exercise2`, `p10_exercise3` |
 | 02 | `module06.p02_collectors`<br>Collectors | groupingBy, partitioningBy, teeing, toMap merge | `p01_basics` (code) | `p04_pitfalls`, `p06_settlement`, `p07_aml`, `p08_exercise1`, `p09_exercise2`, `p11_practice` |
-| 03 | `module06.p03_lazy`<br>Lazy evaluation | short-circuiting and operation order | `p01_basics` | `p04_pitfalls` |
-| 04 | `module06.p04_pitfalls`<br>Stream pitfalls | side effects, reuse, BigDecimal reductions | `p02_collectors`, `p03_lazy` | `p05_parallel` |
+| 03 | `module06.p03_lazy`<br>Lazy evaluation (تقييم كسول: الحساب عند الحاجة فقط) | short-circuiting (إيقاف مبكر عند معرفة النتيجة) and operation order | `p01_basics` | `p04_pitfalls` |
+| 04 | `module06.p04_pitfalls`<br>Stream pitfalls | side effects (أثر جانبي: تغيير حالة خارج الدالة), reuse, BigDecimal reductions | `p02_collectors`, `p03_lazy` | `p05_parallel` |
 | 05 | `module06.p05_parallel`<br>Parallel streams | when they help and when they hurt | `p04_pitfalls` | - |
 
 **Checkpoint before moving on:** You can write grouping/partitioning collectors, explain laziness and name the stream pitfalls.
@@ -54,8 +54,8 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 06 | `module06.p06_settlement`<br>Settlement netting | multilateral netting with collectors | `p02_collectors` | - |
-| 07 | `module06.p07_aml`<br>AML structuring detector | windowed aggregation to flag split deposits | `p02_collectors` | - |
+| 06 | `module06.p06_settlement`<br>Settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) netting (المقاصّة: حساب صافي المبالغ بين الأطراف) | multilateral netting with collectors | `p02_collectors` | - |
+| 07 | `module06.p07_aml`<br>AML (مكافحة غسل الأموال) structuring (تجزئة الإيداعات للتهرب من حد الإبلاغ) detector | windowed aggregation to flag split deposits | `p02_collectors` | - |
 
 **Checkpoint before moving on:** You can net settlements and detect structuring with collectors.
 

@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Exercise 1 (value object + equals/hashCode + normalisation) - BIC / SWIFT code. Reference solution.
+ * Exercise 1 (value object (كائن قيمة: يُعرَّف بقيمته لا بهويته) + equals/hashCode + normalisation) - BIC (رمز تعريف البنك، رمز SWIFT) / SWIFT code. Reference solution.
  *
  * <p>A BIC is 8 or 11 characters: bank (4 letters), country (2 letters), location (2 alphanumerics), optional branch (3
  * alphanumerics). An 8-character BIC means the primary office, which is the same as branch {@code XXX}:

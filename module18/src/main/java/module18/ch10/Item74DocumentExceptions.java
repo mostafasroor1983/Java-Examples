@@ -6,8 +6,8 @@ import java.util.Objects;
 /**
  * Item 74 - Document all exceptions thrown by each method.
  *
- * <p>Declare checked exceptions individually (never {@code throws Exception}) and document EVERY exception, checked
- * or unchecked, with {@code @throws} and the condition that triggers it. Do not put unchecked exceptions in the
+ * <p>Declare checked exceptions (استثناء يُلزم المترجم بمعالجته) individually (never {@code throws Exception}) and document EVERY exception, checked
+ * or unchecked, with {@code @throws} and the condition that triggers it. Do not put unchecked exceptions (استثناء لا يُلزم المترجم بمعالجته) in the
  * {@code throws} clause; the Javadoc tag is enough. If many methods throw the same exception for the same reason,
  * document it once at class level.
  *

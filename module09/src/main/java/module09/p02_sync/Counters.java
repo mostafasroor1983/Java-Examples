@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.LongAdder;
  * <ul>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
- *   <li>{@code LongAdder}: striped counter, faster than AtomicLong under contention; {@code sum()} is not a snapshot.</li>
+ *   <li>{@code LongAdder}: striped counter (تقسيم القفل/العداد إلى شرائح لتقليل التنافس), faster than AtomicLong under contention (تنافس الخيوط على المورد نفسه); {@code sum()} is not a snapshot (لقطة متسقة للحالة في لحظة واحدة).</li>
  * </ul>
  */
 public final class Counters {
@@ -23,7 +23,7 @@ public final class Counters {
         long value();
     }
 
-    /** BAD: ++ is read-modify-write; lost updates under contention. */
+    /** BAD: ++ is read-modify-write; lost updates (تحديث مفقود: كتابة خيطٍ تمحو كتابة خيطٍ آخر) under contention. */
     public static final class UnsafeCounter implements Counter {
         private long count;
 
@@ -38,7 +38,7 @@ public final class Counters {
         }
     }
 
-    /** BAD: volatile gives visibility, not atomicity. ++ is still three operations. */
+    /** BAD: volatile gives visibility, not atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ). ++ is still three operations. */
     public static final class VolatileCounter implements Counter {
         private volatile long count;
 
@@ -53,7 +53,7 @@ public final class Counters {
         }
     }
 
-    /** GOOD: intrinsic lock makes increment atomic and publishes the value. */
+    /** GOOD: intrinsic lock (القفل الضمني لكل كائن المستخدم مع synchronized) makes increment atomic and publishes the value. */
     public static final class SynchronizedCounter implements Counter {
         private long count;
 

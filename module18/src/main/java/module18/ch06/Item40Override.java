@@ -6,7 +6,7 @@ import java.util.Objects;
  * Item 40 - Consistently use the Override annotation.
  *
  * <p>{@code equals(PaymentId other)} looks like an override but is an OVERLOAD: HashSet calls {@code equals(Object)},
- * which is still identity-based, so duplicates slip through deduplication. Writing {@code @Override} on it would have
+ * which is still identity-based, so duplicates slip through deduplication (إزالة التكرار). Writing {@code @Override} on it would have
  * been a compile error. Put {@code @Override} on every method meant to override (including interface methods).
  *
  * <p><b>APIs to know:</b>

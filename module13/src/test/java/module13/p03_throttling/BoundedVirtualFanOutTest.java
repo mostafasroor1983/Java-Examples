@@ -13,7 +13,7 @@ class BoundedVirtualFanOutTest {
 
     private static String statementFor(int account) {
         try {
-            Thread.sleep(5); // simulated DB query: the virtual thread unmounts here
+            Thread.sleep(5); // simulated DB query: the virtual thread (خيوط افتراضية خفيفة تديرها JVM) unmounts here
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(e);

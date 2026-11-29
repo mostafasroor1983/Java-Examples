@@ -14,7 +14,7 @@ import static module18.ch12.SerializationSupport.deserialize;
 import static module18.ch12.SerializationSupport.serialize;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Chapter 12 - Serialization (items 85-90). */
+/** Chapter 12 - Serialization (التسلسل: تحويل الكائن إلى بايتات) (items 85-90). */
 class Chapter12Test {
 
     @Test
@@ -52,7 +52,7 @@ class Chapter12Test {
         var copy = (Item88DefensiveReadObject.InterestPeriod) deserialize(serialize(period), null);
         assertEquals(new Date(1_000), copy.end());
 
-        // Simulate a forged stream: break the invariant behind the constructor's back, then serialize.
+        // Simulate a forged stream: break the invariant (ثابت يجب أن يبقى صحيحاً دائماً) behind the constructor's back, then serialize.
         var forged = new Item88DefensiveReadObject.InterestPeriod(new Date(0), new Date(1_000));
         var startField = Item88DefensiveReadObject.InterestPeriod.class.getDeclaredField("start");
         startField.setAccessible(true);

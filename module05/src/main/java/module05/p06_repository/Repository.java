@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-/** Generic repository contract: T is the entity type, ID its identifier type. */
+/** Generic repository contract (عقد: ما تضمنه الدالة للمستدعي): T is the entity type, ID its identifier type. */
 public interface Repository<T extends Entity<ID>, ID> {
     T save(T entity);
 

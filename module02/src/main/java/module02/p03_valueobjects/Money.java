@@ -6,14 +6,14 @@ import java.util.Currency;
 import java.util.Objects;
 
 /**
- * Value object: identity is defined by state. BigDecimal.equals is scale-sensitive (1.0 != 1.00),
+ * Value object (كائن قيمة: يُعرَّف بقيمته لا بهويته): identity is defined by state. BigDecimal.equals is scale-sensitive (1.0 != 1.00),
  * so the constructor normalises scale - otherwise equals/hashCode disagree with compareTo.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code toPlainString()}: the number without scientific notation ({@code 1000}, not {@code 1E+3}).</li>
  *   <li>{@code Currency.getInstance(code)}: ISO 4217 currency; {@code getDefaultFractionDigits()} gives its decimals (JPY 0, EUR 2).</li>

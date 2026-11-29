@@ -12,7 +12,7 @@ import java.util.StringJoiner;
  *
  * <p>Naming patterns ("fields starting with secret are sensitive") fail silently on typos and cannot carry parameters.
  * An annotation is checked by the compiler, can target exactly the right elements and carry values. Here
- * {@code @Sensitive} marks record components, and a generic redactor uses the Java 16+ record reflection API
+ * {@code @Sensitive} marks record components, and a generic redactor uses the Java 16+ record reflection (الانعكاس: فحص الأصناف واستدعاؤها وقت التشغيل) API
  * ({@link RecordComponent}) to mask them. Unannotated components print normally.
  *
  * <p><b>APIs to know:</b>

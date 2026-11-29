@@ -8,10 +8,10 @@ import java.util.Optional;
 /**
  * Item 2 - Consider a builder when faced with many constructor parameters.
  *
- * <p>A payment instruction has 3 required and several optional parameters. Telescoping constructors are unreadable
- * ({@code new Payment("A", "B", amt, null, null, true, false)}) and JavaBeans setters leave the object mutable and
+ * <p>A payment instruction has 3 required and several optional parameters. Telescoping constructors (منشئات متتالية بعدد معاملات متزايد يصعب قراءتها) are unreadable
+ * ({@code new Payment("A", "B", amt, null, null, true, false)}) and JavaBeans setters leave the object mutable (قابل للتغيير بعد الإنشاء) and
  * possibly half-built. The builder takes required values up front, optional ones by name, and validates
- * cross-field rules once in {@link Builder#build()}. The product is an immutable record (Java 16+).
+ * cross-field rules once in {@link Builder#build()}. The product is an immutable (غير قابل للتغيير بعد الإنشاء) record (Java 16+).
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -72,7 +72,7 @@ public final class Item02Builder {
             return this;
         }
 
-        /** Cross-field invariants are checked once, here. */
+        /** Cross-field invariants (ثابت يجب أن يبقى صحيحاً دائماً) are checked once, here. */
         public PaymentInstruction build() {
             if (amount.signum() <= 0) throw new IllegalArgumentException("amount must be positive");
             if (debtorIban.equals(creditorIban)) throw new IllegalArgumentException("debtor and creditor must differ");

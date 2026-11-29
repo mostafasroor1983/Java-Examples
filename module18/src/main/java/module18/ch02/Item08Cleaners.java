@@ -4,10 +4,10 @@ import java.lang.ref.Cleaner;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Item 8 - Avoid finalizers and cleaners.
+ * Item 8 - Avoid finalizers (دالة إنهاء قديمة لا يُضمن تنفيذها) and cleaners.
  *
  * <p>Finalizers are deprecated for removal (JEP 421, Java 18) and cleaners run at an unpredictable time, maybe never.
- * Never rely on them to release scarce resources (file handles, DB connections, HSM sessions). The correct pattern is
+ * Never rely on them to release scarce resources (file handles, DB connections, HSM (وحدة أمان عتادية لحفظ المفاتيح التشفيرية) sessions). The correct pattern is
  * {@link AutoCloseable} + try-with-resources (Item 9). A {@link Cleaner} is acceptable only as a SAFETY NET that also
  * reports the leak, as shown here. The cleaning action must not reference the outer object (it would never become
  * unreachable), so the state lives in a static nested class.

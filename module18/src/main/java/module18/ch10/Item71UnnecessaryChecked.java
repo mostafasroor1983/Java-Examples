@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Item 71 - Avoid unnecessary use of checked exceptions.
+ * Item 71 - Avoid unnecessary use of checked exceptions (استثناء يُلزم المترجم بمعالجته).
  *
  * <p>A checked exception the caller cannot recover from just adds try/catch noise, and checked exceptions do not
  * compose with lambdas/streams. Alternatives: return an {@link Optional} (no detail needed), a result type with the
@@ -13,8 +13,8 @@ import java.util.Optional;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable (غير قابل للتغيير بعد الإنشاء); no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  *   <li>{@code flatMap}: map each element to a stream (or Optional) and flatten the results.</li>
  * </ul>
  */

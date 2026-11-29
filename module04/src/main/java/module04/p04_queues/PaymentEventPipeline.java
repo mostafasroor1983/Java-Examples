@@ -12,12 +12,12 @@ import java.util.concurrent.TimeUnit;
 /**
  * Blocking vs non-blocking queues.
  * - ArrayBlockingQueue: bounded, producers block when full -> natural back-pressure.
- * - ConcurrentLinkedQueue: unbounded, lock-free, never blocks -> fast but no back-pressure; can OOM.
- * The pipeline uses a poison pill to stop consumers deterministically.
+ * - ConcurrentLinkedQueue: unbounded, lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً), never blocks -> fast but no back-pressure; can OOM.
+ * The pipeline uses a poison pill (رسالة إيقاف خاصة تُنهي المستهلك) to stop consumers deterministically.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code BlockingQueue}: {@code put()} blocks when full, {@code take()} blocks when empty, which gives natural backpressure.</li>
+ *   <li>{@code BlockingQueue}: {@code put()} blocks when full, {@code take()} blocks when empty, which gives natural backpressure (ضغط عكسي: إبطاء المنتج عندما يتأخر المستهلك).</li>
  *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
  *   <li>{@code Thread.ofPlatform()} (Java 21): builder for normal OS threads (name, daemon...).</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
@@ -75,7 +75,7 @@ public final class PaymentEventPipeline {
         return consumed;
     }
 
-    /** Offer with timeout: the caller decides what to do on back-pressure instead of blocking forever. */
+    /** Offer with timeout (مهلة زمنية قصوى): the caller decides what to do on back-pressure instead of blocking forever. */
     public static boolean tryEnqueue(BlockingQueue<String> queue, String event, long timeoutMs) throws InterruptedException {
         return queue.offer(Objects.requireNonNull(event), timeoutMs, TimeUnit.MILLISECONDS);
     }

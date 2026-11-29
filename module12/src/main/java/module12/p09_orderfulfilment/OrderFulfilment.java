@@ -7,12 +7,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 /**
- * Card order fulfilment: in parallel fetch customer, check KYC, reserve card stock; then (sequentially)
- * charge the fee and dispatch. Illustrates mixing parallel fan-out with a dependent sequential tail.
+ * Card order fulfilment: in parallel fetch customer, check KYC (اعرف عميلك: التحقق من هوية العميل), reserve card stock; then (sequentially)
+ * charge the fee and dispatch. Illustrates mixing parallel fan-out (توزيع العمل على عدة مهام بالتوازي) with a dependent sequential tail.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  *   <li>{@code thenCompose}: chain another async call (flatMap); avoids a future inside a future.</li>
  *   <li>{@code thenApply}: transform the result when it arrives (map).</li>
  *   <li>{@code allOf}: completes when all complete (result is {@code Void}; read each future with {@code join()}).</li>

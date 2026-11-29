@@ -7,7 +7,7 @@ import java.math.BigDecimal;
  *
  * <p>When a failure happens in production, the exception is often all you have. Include the values of every parameter
  * and field that contributed (account id, requested amount, limit, state), and expose them through accessors so
- * code can act on them. Fintech caveat: NEVER include secrets (passwords, PINs, full PANs, tokens) or more personal
+ * code can act on them. Fintech caveat: NEVER include secrets (passwords, PINs, full PANs (رقم البطاقة الأساسي), tokens) or more personal
  * data than needed, because messages land in logs and monitoring tools. Record the identifiers, not the secrets.
  *
  * <p><b>APIs to know:</b>

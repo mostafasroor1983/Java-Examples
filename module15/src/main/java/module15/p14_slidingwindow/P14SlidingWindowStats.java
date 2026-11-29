@@ -7,8 +7,8 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
- * P14 - Sliding-window counter/sum over the last `window`, using `buckets` fixed sub-windows (ring buffer).
- * O(1) memory, O(buckets) query. Used for "spend in the last 24h" limits and velocity checks.
+ * P14 - Sliding-window (نافذة منزلقة تتحرك مع الزمن) counter/sum over the last `window`, using `buckets (خانة في جدول التجزئة)` fixed sub-windows (ring buffer).
+ * O(1) memory, O(buckets) query. Used for "spend in the last 24h" limits and velocity checks (فحص سرعة تكرار المعاملات).
  *
  * <p><b>APIs to know:</b>
  * <ul>

@@ -7,12 +7,12 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * {@link TreeMap}: keys kept sorted (red-black tree, O(log n)), with "nearest key" and range queries.
+ * {@link TreeMap}: keys kept sorted (red-black tree (شجرة حمراء-سوداء متوازنة), O(log n)), with "nearest key" and range queries.
  *
  * <ol>
  *   <li><b>Bracket lookup</b>: the fee tier for an amount with {@code floorEntry} ("largest key &lt;= amount").</li>
  *   <li><b>Range query</b>: total of transactions between two dates with {@code subMap}.</li>
- *   <li><b>Advanced - order book</b>: price levels sorted ascending (asks) and descending (bids); a market buy
+ *   <li><b>Advanced - order book (دفتر الأوامر: أوامر البيع والشراء مرتبة بالسعر)</b>: price levels sorted ascending (asks) and descending (bids); a market buy
  *   walks the cheapest asks with {@code firstEntry}/{@code pollFirstEntry}.</li>
  *   <li><b>Advanced - interval overlap</b>: reject a maintenance window that overlaps a booked one by looking
  *   only at its two neighbours ({@code floorEntry}/{@code ceilingEntry}), O(log n).</li>
@@ -81,7 +81,7 @@ public final class TreeMapUseCases {
     }
 
     /**
-     * Use case 3: a minimal order book (price in cents -> resting quantity). Not thread-safe.
+     * Use case 3: a minimal order book (price in cents -> resting quantity). Not thread-safe (آمن عند الاستخدام من عدة خيوط معاً).
      */
     public static final class OrderBook {
         // cheapest first, we use it to maintain the lowest value

@@ -9,16 +9,16 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Exercise 2 (kata) - newest-first statement pagination with an opaque cursor. Reference solution.
+ * Exercise 2 (kata) - newest-first statement pagination (تقسيم النتائج إلى صفحات) with an opaque cursor (مؤشر يحدد موضع الصفحة التالية). Reference solution.
  *
  * <p>The app shows the latest transactions first and loads older ones on scroll. Offset pagination ("page 2 = items
  * 20..39") shifts when new transactions arrive, so the user sees duplicates. Each transaction gets a monotonically
  * increasing sequence number; the cursor encodes "older than sequence N" (Base64, so clients treat it as opaque).
- * Appends are thread-safe; a malformed or tampered cursor is rejected.
+ * Appends are thread-safe (آمن عند الاستخدام من عدة خيوط معاً); a malformed or tampered cursor is rejected.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code orElse(v)} always evaluates {@code v}; use {@code orElseGet(supplier)} for expensive defaults.</li>
  * </ul>
  */

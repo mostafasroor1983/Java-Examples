@@ -32,7 +32,7 @@ public final class LinkedHashMapUseCases {
     }
 
     /**
-     * Use case 1: a bounded LRU cache, e.g. recently used FX rates. Not thread-safe.
+     * Use case 1: a bounded LRU cache, e.g. recently used FX rates (سعر صرف العملة). Not thread-safe (آمن عند الاستخدام من عدة خيوط معاً).
      */
     public static final class LruCache<K, V> extends LinkedHashMap<K, V> {
         private static final long serialVersionUID = 1L;
@@ -65,7 +65,7 @@ public final class LinkedHashMapUseCases {
     }
 
     /**
-     * Use case 3: remembers idempotency keys for {@code ttlMillis}. A key seen again within the TTL is a duplicate.
+     * Use case 3: remembers idempotency keys (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة) for {@code ttlMillis}. A key seen again within the TTL (مدة الصلاحية قبل الحذف التلقائي) is a duplicate.
      * The clock is injected so tests are deterministic. Not thread-safe.
      */
     public static final class ExpiringKeyStore {
@@ -103,7 +103,7 @@ public final class LinkedHashMapUseCases {
     }
 
     /**
-     * Use case 4: the first reference that occurs exactly once, e.g. an unmatched item in a settlement file.
+     * Use case 4: the first reference that occurs exactly once, e.g. an unmatched item in a settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) file.
      */
     public static Optional<String> firstUniqueOld(List<String> references) {
         Map<String, Integer> counts = new LinkedHashMap<>();

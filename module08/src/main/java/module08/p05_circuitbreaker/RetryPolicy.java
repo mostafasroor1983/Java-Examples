@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Retry with bounded attempts; only retries exceptions the domain marks retryable. Pairs with the breaker.
+ * Retry (إعادة المحاولة) with bounded attempts; only retries exceptions the domain marks retryable. Pairs with the breaker.
  *
  * <p><b>APIs to know:</b>
  * <ul>

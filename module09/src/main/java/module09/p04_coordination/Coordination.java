@@ -15,9 +15,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive (شمولية: تغطية كل الحالات الممكنة).</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
- *   <li>{@code updateAndGet(fn)}: atomic update with a function; it may run more than once, so keep it side-effect free.</li>
+ *   <li>{@code updateAndGet(fn)}: atomic update with a function; it may run more than once, so keep it side-effect (أثر جانبي: تغيير حالة خارج الدالة) free.</li>
  *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
  *   <li>{@code CyclicBarrier}: N threads wait for each other, then all continue; reusable.</li>
  *   <li>{@code Semaphore}: N permits to limit concurrency; release in {@code finally}; {@code tryAcquire} does not block.</li>
@@ -52,7 +52,7 @@ public final class Coordination {
     }
 
     /**
-     * Batch settlement in phases: every worker must finish phase k before anyone starts phase k+1.
+     * Batch settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) in phases: every worker must finish phase k before anyone starts phase k+1.
      * The barrier action runs once per phase when the last thread arrives.
      */
     public static List<String> phasedSettlement(int workers, int phases) throws InterruptedException {

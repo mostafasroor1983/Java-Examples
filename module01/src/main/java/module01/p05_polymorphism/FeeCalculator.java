@@ -3,8 +3,8 @@ package module01.p05_polymorphism;
 import java.math.BigDecimal;
 
 /**
- * Two flavours of polymorphism: subtype dispatch (method.fee) and
- * pattern matching over a sealed type (exhaustive switch, no default).
+ * Two flavours of polymorphism (تعدد الأشكال: الاستدعاء نفسه بسلوك مختلف حسب النوع): subtype dispatch (method.fee) and
+ * pattern matching over a sealed type (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) (exhaustive (شمولية: تغطية كل الحالات الممكنة) switch, no default).
  *
  * <p><b>APIs to know:</b>
  * <ul>

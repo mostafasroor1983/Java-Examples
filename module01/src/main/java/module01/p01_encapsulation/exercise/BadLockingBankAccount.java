@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicReference;
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code Collections.unmodifiableX}: a read-only view; changes to the original still show through.</li>
- *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry (إعادة المحاولة) in a loop (CAS).</li>
  * </ul>
  */
 
@@ -24,8 +24,8 @@ public final class BadLockingBankAccount {
     private AtomicReference<BigDecimal> balanceRef;
 
     /*
-     * history is a standard ArrayList, which is not thread-safe. Multiple threads calling deposit() or withdraw()
-     * concurrently will mutate the list structure simultaneously, leading to race conditions, lost updates,
+     * history is a standard ArrayList, which is not thread-safe (آمن عند الاستخدام من عدة خيوط معاً). Multiple threads calling deposit() or withdraw()
+     * concurrently will mutate the list structure simultaneously, leading to race conditions (حالة تسابق: النتيجة تعتمد على توقيت الخيوط), lost updates (تحديث مفقود: كتابة خيطٍ تمحو كتابة خيطٍ آخر),
      * corrupted internal arrays, or a ConcurrentModificationException
      * */
     private final List<String> history = new ArrayList<>();
@@ -78,7 +78,7 @@ public final class BadLockingBankAccount {
     }
 
     /**
-     * Defensive copy: callers cannot rewrite history.
+     * Defensive copy (نسخة دفاعية تمنع التعديل من الخارج): callers cannot rewrite history.
      */
     public synchronized List<String> history() {
         return Collections.unmodifiableList(new ArrayList<>(history));

@@ -5,7 +5,7 @@ import java.util.Deque;
 
 /**
  * BAD: `if` instead of `while` around wait() and notify() instead of notifyAll().
- * Spurious wake-ups or a wake-up stolen by another producer lead to take() on an empty queue
+ * Spurious wake-ups (استيقاظ زائف دون إشعار) or a wake-up stolen by another producer lead to take() on an empty queue
  * (NoSuchElementException / null) or put() beyond capacity.
  *
  * <p><b>APIs to know:</b>

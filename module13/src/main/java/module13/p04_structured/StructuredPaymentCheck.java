@@ -10,17 +10,17 @@ import java.util.concurrent.StructuredTaskScope;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Structured concurrency (preview in 21): subtasks are scoped to a block; if one fails the others are cancelled;
- * the scope cannot be exited until every subtask is done. No leaked threads, no orphaned work, readable stack traces.
+ * Structured concurrency (تزامن مُهيكل: المهام الفرعية تعيش داخل نطاق أبيها) (preview in 21): subtasks are scoped to a block; if one fails the others are cancelled;
+ * the scope cannot be exited until every subtask is done. No leaked threads, no orphaned (يتيم: متروك بلا مالك أو متابعة) work, readable stack traces.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable (قابل للتغيير بعد الإنشاء) one).</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
- *   <li>{@code StructuredTaskScope} (Java 21 preview): subtasks live inside a scope; failure or timeout cancels the rest.</li>
+ *   <li>{@code StructuredTaskScope} (Java 21 preview): subtasks live inside a scope; failure or timeout (مهلة زمنية قصوى) cancels the rest.</li>
  *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
- *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception (استثناء مكبوت مرفق بالاستثناء الأساسي).</li>
  * </ul>
  */
 public final class StructuredPaymentCheck {

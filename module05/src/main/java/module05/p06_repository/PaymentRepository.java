@@ -8,7 +8,7 @@ import java.util.List;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (تجميعي: طريقة تجميع العمليات لا تغيّر النتيجة) (required for parallel).</li>
  * </ul>
  */
 public final class PaymentRepository extends InMemoryRepository<Payment, PaymentId> {

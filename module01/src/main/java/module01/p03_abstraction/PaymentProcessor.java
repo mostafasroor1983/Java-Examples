@@ -3,8 +3,8 @@ package module01.p03_abstraction;
 import java.math.BigDecimal;
 
 /**
- * Abstraction: callers depend on "what" (process a payment) not "how" (card network, bank rails).
- * The abstract class owns the invariant workflow; subclasses supply the varying step.
+ * Abstraction (التجريد: إظهار الأساسي وإخفاء التفاصيل): callers depend on "what" (process a payment) not "how" (card network, bank rails).
+ * The abstract class owns the invariant (ثابت يجب أن يبقى صحيحاً دائماً) workflow; subclasses supply the varying step.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -14,7 +14,7 @@ import java.math.BigDecimal;
  */
 public abstract class PaymentProcessor {
 
-    /** Template method: validation and auditing are fixed, settlement varies. */
+    /** Template method: validation and auditing (التدقيق) are fixed, settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) varies. */
     public final PaymentReceipt process(String paymentId, BigDecimal amount, String currency) {
         validate(paymentId, amount, currency);
         String reference = settle(amount, currency);

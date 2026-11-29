@@ -5,17 +5,17 @@ import java.time.Period;
 import java.util.Set;
 
 /**
- * Exercise 2 (sealed hierarchy + pattern switch with guards) - KYC onboarding decision. Reference solution.
+ * Exercise 2 (sealed hierarchy (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) + pattern switch with guards) - KYC (اعرف عميلك: التحقق من هوية العميل) onboarding decision. Reference solution.
  *
  * <p>Rules (order matters: most severe first):
  * <ol>
  *   <li>Any applicant from a sanctioned country: REJECT.</li>
  *   <li>Individual under 18: REJECT.</li>
- *   <li>Individual who is a politically exposed person (PEP): REVIEW (enhanced due diligence).</li>
- *   <li>Business with no registered beneficial owner, or a business younger than 1 year in a high-risk sector: REVIEW.</li>
+ *   <li>Individual who is a politically exposed person (PEP (شخص معرّض سياسياً يتطلب تدقيقاً إضافياً)): REVIEW (enhanced due diligence).</li>
+ *   <li>Business with no registered beneficial owner (المالك المستفيد الحقيقي خلف الشركة), or a business younger than 1 year in a high-risk sector: REVIEW.</li>
  *   <li>Otherwise: APPROVE.</li>
  * </ol>
- * A guarded {@code case} per rule keeps each rule readable and the switch exhaustive (Java 21; Java 17 would need an
+ * A guarded {@code case} per rule keeps each rule readable and the switch exhaustive (شمولية: تغطية كل الحالات الممكنة) (Java 21; Java 17 would need an
  * if/instanceof chain with no exhaustiveness check).
  *
  * <p><b>APIs to know:</b>
@@ -23,7 +23,7 @@ import java.util.Set;
  *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
  *   <li>Pattern matching for switch (Java 21): {@code case Type t ->}; {@code when} adds a guard; no {@code default} needed for sealed types.</li>
  *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
- *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable (غير قابل للتغيير بعد الإنشاء); no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
  * </ul>
  */
 public final class Exercise2KycDecision {

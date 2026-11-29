@@ -5,12 +5,12 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * {@link PriorityQueue}: a binary heap, O(log n) offer/poll, always hands out the "smallest" element first.
+ * {@link PriorityQueue}: a binary heap (الكومة), O(log n) offer/poll, always hands out the "smallest" element first.
  *
  * <ol>
  *   <li><b>Process by priority</b>: urgent payments first, then by arrival time.</li>
  *   <li><b>Top-K</b>: the K largest transactions using a min-heap of size K (O(n log K), not a full sort).</li>
- *   <li><b>Advanced - K-way merge</b>: merge K time-sorted regional feeds into one in O(N log K), keeping only
+ *   <li><b>Advanced - K-way merge (دمج K قوائم مرتبة)</b>: merge K time-sorted regional feeds into one in O(N log K), keeping only
  *   one "head" per feed in the heap.</li>
  *   <li><b>Advanced - running median</b>: median payment amount after every new payment, with two heaps
  *   (max-heap for the lower half, min-heap for the upper half), O(log n) per payment.</li>
@@ -115,7 +115,7 @@ public final class PriorityQueueUseCases {
     }
 
     /**
-     * Use case 3: merge feeds that are each sorted by time into one sorted list. The heap holds one cursor per
+     * Use case 3: merge feeds that are each sorted by time into one sorted list. The heap holds one cursor (مؤشر يحدد موضع الصفحة التالية) per
      * feed (its current head), so it never has more than K entries.
      */
     public static List<FeedEvent> mergeFeedsOld(List<List<FeedEvent>> feeds) {
@@ -149,7 +149,7 @@ public final class PriorityQueueUseCases {
     }
 
     /**
-     * Use case 4: running median of payment amounts in minor units (cents). For an even count the median is the
+     * Use case 4: running median of payment amounts in minor units (أصغر وحدة للعملة مثل السنت) (cents). For an even count the median is the
      * average of the two middle values, rounded down to a whole cent.
      */
     public static final class RunningMedian {

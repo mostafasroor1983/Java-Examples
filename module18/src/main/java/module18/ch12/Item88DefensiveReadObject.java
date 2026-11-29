@@ -11,15 +11,15 @@ import java.util.Date;
  * Item 88 - Write readObject methods defensively.
  *
  * <p>{@code readObject} is effectively a public constructor that takes a byte stream an attacker controls. It must
- * (1) defensively copy any mutable component (otherwise the attacker keeps a reference into your object) and
- * (2) re-check every invariant, throwing {@link InvalidObjectException}. Never call overridable methods from it.
+ * (1) defensively copy any mutable (قابل للتغيير بعد الإنشاء) component (otherwise the attacker keeps a reference into your object) and
+ * (2) re-check every invariant (ثابت يجب أن يبقى صحيحاً دائماً), throwing {@link InvalidObjectException}. Never call overridable methods from it.
  * Note: fields cannot be final if readObject must assign copies, which is one more reason to prefer the
- * serialization proxy (Item 90) or a record.
+ * serialization proxy (وكيل التسلسل: كائن بسيط يُسلسَل بدلاً من الأصلي) (Item 90) or a record.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code readObject}: acts like a public constructor; copy and validate everything.</li>
- *   <li>{@code @Serial} (Java 14): lets the compiler check serialization members like {@code serialVersionUID}.</li>
+ *   <li>{@code @Serial} (Java 14): lets the compiler check serialization (التسلسل: تحويل الكائن إلى بايتات) members like {@code serialVersionUID}.</li>
  * </ul>
  */
 public final class Item88DefensiveReadObject {
@@ -51,7 +51,7 @@ public final class Item88DefensiveReadObject {
         @Serial
         private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
             in.defaultReadObject();
-            start = new Date(start.getTime()); // defensive copies FIRST
+            start = new Date(start.getTime()); // defensive copies (نسخة دفاعية تمنع التعديل من الخارج) FIRST
             end = new Date(end.getTime());
             if (start.after(end)) throw new InvalidObjectException("start after end"); // then validate
         }

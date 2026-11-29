@@ -14,9 +14,9 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Supplier;
 
 /**
- * Build It #8: double-entry ledger. A journal entry has >= 2 postings whose amounts sum to zero per currency.
- * The journal is append-only; balances are a derived projection kept in step under the write lock;
- * reconcile() rebuilds balances from the journal and compares. Idempotent by entry id.
+ * Build It #8: double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه) ledger (دفتر الأستاذ: السجل المحاسبي للقيود). A journal entry has >= 2 postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) whose amounts sum to zero per currency.
+ * The journal is append-only (إلحاق فقط: لا تعديل ولا حذف); balances are a derived projection kept in step under the write lock;
+ * reconcile() rebuilds balances from the journal and compares. Idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) by entry id.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -25,10 +25,10 @@ import java.util.function.Supplier;
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
  *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
  *   <li>{@code Collections.unmodifiableX}: a read-only view; changes to the original still show through.</li>
- *   <li>{@code ConcurrentHashMap.newKeySet()}: a thread-safe {@code Set}.</li>
+ *   <li>{@code ConcurrentHashMap.newKeySet()}: a thread-safe (آمن عند الاستخدام من عدة خيوط معاً) {@code Set}.</li>
  *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  * </ul>
  */
@@ -94,7 +94,7 @@ public final class Ledger {
 
     /**
      * Corrects a posted entry WITHOUT editing history: appends a new entry with every posting negated.
-     * Auditors must be able to see the original, the reversal, who did it and why, so posted entries are never
+     * Auditors (التدقيق) must be able to see the original, the reversal (عكس القيد بقيد مقابل بدلاً من حذفه), who did it and why, so posted entries are never
      * updated or deleted. Each original can be reversed at most once (atomic claim), even under concurrent requests,
      * and a reversal itself cannot be reversed (re-post the original instead).
      *
@@ -124,7 +124,7 @@ public final class Ledger {
         return true;
     }
 
-    /** Convenience: transfer = debit from, credit to. */
+    /** Convenience: transfer = debit (قيد خصم من الحساب) from, credit to. */
     public boolean transfer(String id, String from, String to, String currency, BigDecimal amount) {
         if (amount.signum() <= 0) throw new IllegalArgumentException("amount must be positive");
         return post(id, "transfer " + from + "->" + to, List.of(new Posting(from, currency, amount.negate()), new Posting(to, currency, amount)));

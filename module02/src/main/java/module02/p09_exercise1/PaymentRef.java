@@ -1,8 +1,8 @@
 package module02.p09_exercise1;
 
 /**
- * BUGGY key: equals() compares merchant+order, hashCode() is inherited from Object.
- * The ledger "loses" payments on lookup even though they were stored.
+ * BUGGY key: equals() compares merchant (التاجر)+order, hashCode() is inherited from Object.
+ * The ledger (دفتر الأستاذ: السجل المحاسبي للقيود) "loses" payments on lookup even though they were stored.
  * 2 equals objects will have different hashCode => inconsistency => loses payment on lookup
  *
  * <p><b>APIs to know:</b>

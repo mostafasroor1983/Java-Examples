@@ -5,8 +5,8 @@ package module03.p02_hashmapinternals;
  * 1. h = key.hashCode()
  * 2. spread: h ^ (h >>> 16)   (mix high bits into low bits because index uses only low bits)
  * 3. index = (n - 1) &amp; hash   (n = table length, always a power of two)
- * 4. bucket: linked list; converted to a red-black tree when a bucket has >= 8 nodes and n >= 64
- * 5. resize when size > capacity * 0.75 (default load factor); doubles the table, splits buckets
+ * 4. bucket (خانة في جدول التجزئة): linked list; converted to a red-black tree (شجرة حمراء-سوداء متوازنة) when a bucket has >= 8 nodes and n >= 64
+ * 5. resize when size > capacity * 0.75 (default load factor (معامل التحميل: نسبة الامتلاء قبل التوسيع)); doubles the table, splits buckets
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -47,7 +47,7 @@ public final class HashMapInternals {
         return tableSizeFor((int) Math.ceil(expected / DEFAULT_LOAD_FACTOR));
     }
 
-    /** Threshold at which a table of this length resizes. */
+    /** Threshold (حد يُطلق إجراءً عند تجاوزه) at which a table of this length resizes. */
     public static int resizeThreshold(int tableLength) {
         return (int) (tableLength * DEFAULT_LOAD_FACTOR);
     }

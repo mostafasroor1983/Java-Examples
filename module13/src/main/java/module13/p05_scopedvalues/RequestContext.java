@@ -4,16 +4,16 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.StructuredTaskScope;
 
 /**
- * ScopedValue (preview in 21): an immutable value bound for the dynamic extent of a call and automatically
+ * ScopedValue (preview in 21): an immutable (غير قابل للتغيير بعد الإنشاء) value bound for the dynamic extent of a call and automatically
  * inherited by subtasks forked in a StructuredTaskScope. Replaces ThreadLocal for request metadata
- * (trace id, tenant, authenticated user) - no leaks, no manual propagation, no remove().
+ * (trace id, tenant, authenticated user) - no leaks, no manual propagation (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط), no remove().
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code ThreadLocal}: one value per thread; call {@code remove()} in thread pools or it leaks to the next task.</li>
+ *   <li>{@code ThreadLocal}: one value per thread; call {@code remove()} in thread pools (مجموعة خيوط يُعاد استخدامها) or it leaks to the next task.</li>
  *   <li>{@code ScopedValue} (Java 21 preview): an immutable value visible only inside a scope; replaces ThreadLocal for context.</li>
- *   <li>{@code StructuredTaskScope} (Java 21 preview): subtasks live inside a scope; failure or timeout cancels the rest.</li>
- *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ *   <li>{@code StructuredTaskScope} (Java 21 preview): subtasks live inside a scope; failure or timeout (مهلة زمنية قصوى) cancels the rest.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception (استثناء مكبوت مرفق بالاستثناء الأساسي).</li>
  * </ul>
  */
 public final class RequestContext {
@@ -58,7 +58,7 @@ public final class RequestContext {
         });
     }
 
-    /** The ThreadLocal way, for contrast: mutable, must be removed, not inherited by pooled threads. */
+    /** The ThreadLocal way, for contrast: mutable (قابل للتغيير بعد الإنشاء), must be removed, not inherited by pooled threads. */
     public static final class ThreadLocalContext {
         private static final ThreadLocal<Context> TL = new ThreadLocal<>();
 

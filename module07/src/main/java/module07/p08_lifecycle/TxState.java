@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * Card transaction lifecycle as a sealed hierarchy of immutable records. Each state carries exactly the data that
+ * Card transaction lifecycle as a sealed hierarchy (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) of immutable (غير قابل للتغيير بعد الإنشاء) records. Each state carries exactly the data that
  * is valid in that state (an Initiated transaction has no auth code; a Captured one knows how much was captured),
- * so illegal combinations cannot be represented at all. Compare with one mutable class + status enum + nullable fields.
+ * so illegal combinations cannot be represented at all. Compare with one mutable (قابل للتغيير بعد الإنشاء) class + status enum + nullable fields.
  *
  * <pre>
  * Initiated -> Authorised -> Captured -> Settled -> (Refunded, partial or full)
@@ -16,7 +16,7 @@ import java.util.Objects;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive (شمولية: تغطية كل الحالات الممكنة).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  * </ul>
  */

@@ -5,7 +5,7 @@ import module01.p02_immutability.Money;
 import java.util.Objects;
 
 /**
- * Domain entity with an optimistic-lock version. Immutable: debit/credit return a new instance with
+ * Domain entity with an optimistic-lock version. Immutable (غير قابل للتغيير بعد الإنشاء): debit/credit return a new instance with
  * version + 1, so a failed transaction can simply discard the new objects (no rollback code needed).
  */
 public record Account(String id, Money balance, long version) {

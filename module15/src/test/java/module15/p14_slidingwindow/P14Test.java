@@ -13,7 +13,7 @@ class P14Test {
     @Test
     void slidesOutOldBuckets() {
         AtomicReference<Instant> now = new AtomicReference<>(Instant.EPOCH);
-        var w = new P14SlidingWindowStats(Duration.ofMinutes(10), 10, now::get); // 1-minute buckets
+        var w = new P14SlidingWindowStats(Duration.ofMinutes(10), 10, now::get); // 1-minute buckets (خانة في جدول التجزئة)
         w.record(new BigDecimal("10"));
         now.set(Instant.EPOCH.plus(Duration.ofMinutes(5)));
         w.record(new BigDecimal("20"));

@@ -49,20 +49,20 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 01 | `module03.p01_lists`<br>Lists | ArrayList vs LinkedList, removal while iterating | none (entry point) | `p02_hashmapinternals`, `p04_queues`, `p05_usecases`, `p06_ledgers` |
-| 02 | `module03.p02_hashmapinternals`<br>HashMap internals | hashing, colliding keys, treeified bins | `p01_lists` | `p03_maps`, `p05_usecases`, `p09_exercise1` |
+| 02 | `module03.p02_hashmapinternals`<br>HashMap internals | hashing (التجزئة: تحويل المفتاح إلى رقم), colliding keys, treeified (تحويل سلسلة الدلو إلى شجرة) bins | `p01_lists` | `p03_maps`, `p05_usecases`, `p09_exercise1` |
 | 03 | `module03.p03_maps`<br>Sorted maps | TreeMap / NavigableMap range queries | `p02_hashmapinternals` | `p05_usecases`, `p06_ledgers`, `p07_history`, `p08_reconciliation`, `p10_exercise2`, `p11_exercise3`, `p12_practice` |
 | 04 | `module03.p04_queues`<br>Queues and deques | ArrayDeque, PriorityQueue ordering | `p01_lists` | `p05_usecases`, `p11_exercise3`, `p12_practice` |
-| 05 | `module03.p05_usecases`<br>Collection use cases | two everyday and two advanced use cases (binary search, monotonic deque, BFS, K-way merge, running median, two-sum, order book, interval overlap, expiry, set algebra, streaks, leaderboard) for each collection in 'Choosing a collection' | `p01_lists`, `p02_hashmapinternals`, `p03_maps`, `p04_queues` | - |
+| 05 | `module03.p05_usecases`<br>Collection use cases | two everyday and two advanced use cases (binary search, monotonic deque (طابور ثنائي رتيب), BFS, K-way merge (دمج K قوائم مرتبة), running median, two-sum, order book (دفتر الأوامر: أوامر البيع والشراء مرتبة بالسعر), interval overlap, expiry, set algebra, streaks, leaderboard) for each collection in 'Choosing a collection' | `p01_lists`, `p02_hashmapinternals`, `p03_maps`, `p04_queues` | - |
 
-**Checkpoint before moving on:** You can pick List/Map/Queue implementations by complexity and explain HashMap buckets, treeification and resize.
+**Checkpoint before moving on:** You can pick List/Map/Queue implementations by complexity and explain HashMap buckets (خانة في جدول التجزئة), treeification and resize.
 
 ## Stage 2 - Applied collections
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 06 | `module03.p06_ledgers`<br>Transaction ledger | ordered, append-only ledger with lookups | `p01_lists`, `p03_maps` | `p08_reconciliation` |
+| 06 | `module03.p06_ledgers`<br>Transaction ledger (دفتر الأستاذ: السجل المحاسبي للقيود) | ordered, append-only (إلحاق فقط: لا تعديل ولا حذف) ledger with lookups | `p01_lists`, `p03_maps` | `p08_reconciliation` |
 | 07 | `module03.p07_history`<br>Balance history | `floorEntry` for as-of balances | `p03_maps` | - |
-| 08 | `module03.p08_reconciliation`<br>Statement reconciliation | matching bank statement vs ledger with maps | `p03_maps`, `p06_ledgers` | - |
+| 08 | `module03.p08_reconciliation`<br>Statement reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك) | matching bank statement (كشف الحساب) vs ledger with maps | `p03_maps`, `p06_ledgers` | - |
 
 **Checkpoint before moving on:** You can build a ledger, point-in-time balance history and a reconciliation diff with the right collections.
 
@@ -73,7 +73,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 09 | `module03.p09_exercise1`<br>Exercise: FX pair map | composite keys in a map | `p02_hashmapinternals` | - |
 | 10 | `module03.p10_exercise2`<br>Exercise: event frequency | counting with merge/TreeMap | `p03_maps` | - |
 | 11 | `module03.p11_exercise3`<br>Exercise: account cache | LRU / bounded cache variants | `p03_maps`, `p04_queues` | - |
-| 12 | `module03.p12_practice`<br>Practice exercises | tiered fee schedule and top merchants | `p03_maps`, `p04_queues` | - |
+| 12 | `module03.p12_practice`<br>Practice exercises | tiered fee schedule and top merchants (التاجر) | `p03_maps`, `p04_queues` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
 

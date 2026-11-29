@@ -13,8 +13,8 @@ import java.io.UncheckedIOException;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
- *   <li>{@code ObjectInputFilter} (Java 9): allow-list for deserialization; reject everything else.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception (استثناء مكبوت مرفق بالاستثناء الأساسي).</li>
+ *   <li>{@code ObjectInputFilter} (Java 9): allow-list for deserialization (إلغاء التسلسل: إعادة بناء الكائن من البايتات); reject everything else.</li>
  *   <li>{@code readObject}: acts like a public constructor; copy and validate everything.</li>
  * </ul>
  */

@@ -28,14 +28,14 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 |---|---|---|---|---|
 | 01 | `com.revolut.interview.p01_bank`<br>Bank account kata | `Money`, `AccountId`, `Account`, `Bank` | none (entry point) | `p02_bankTransfer`, `p03_payment`, `p05_practice` |
 
-**Checkpoint before moving on:** You can write a thread-safe bank with value types and tests in 30 minutes.
+**Checkpoint before moving on:** You can write a thread-safe (آمن عند الاستخدام من عدة خيوط معاً) bank with value types and tests in 30 minutes.
 
 ## Stage 2 - Services on top
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 02 | `com.revolut.interview.p02_bankTransfer`<br>Bank transfer kata | ordered locking transfer service | `p01_bank` (code) | - |
-| 03 | `com.revolut.interview.p03_payment`<br>Payment service kata | idempotent payments with fraud check | `p01_bank` (code) | - |
+| 03 | `com.revolut.interview.p03_payment`<br>Payment service kata | idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) payments with fraud (الاحتيال) check | `p01_bank` (code) | - |
 
 **Checkpoint before moving on:** You can add deadlock-free transfers and an idempotent payment service.
 
@@ -43,7 +43,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 04 | `com.revolut.interview.p04_ratelimiter`<br>Rate limiter kata | fixed window, sliding log, token bucket | none (entry point) | - |
+| 04 | `com.revolut.interview.p04_ratelimiter`<br>Rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) kata | fixed window (نافذة زمنية ثابتة تبدأ من جديد كل فترة), sliding log, token bucket (دلو الرموز: رصيد يُعاد ملؤه بمعدل ثابت) | none (entry point) | - |
 
 **Checkpoint before moving on:** You can implement three rate-limiter algorithms behind one interface.
 
@@ -51,7 +51,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 05 | `com.revolut.interview.p05_practice`<br>Practice exercises | overdraft account and statement pager | `p01_bank` | - |
+| 05 | `com.revolut.interview.p05_practice`<br>Practice exercises | overdraft (سحب على المكشوف: رصيد سالب مسموح) account and statement pager | `p01_bank` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
 

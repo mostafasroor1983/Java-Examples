@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.function.LongSupplier;
 
 /**
- * P07 - Token bucket: capacity tokens, refilled at `refillPerSecond`; a request consumes one token.
+ * P07 - Token bucket (دلو الرموز: رصيد يُعاد ملؤه بمعدل ثابت): capacity tokens, refilled at `refillPerSecond`; a request consumes one token.
  * Allows bursts up to capacity, then smooths to the refill rate. O(1) memory per key, lazy refill on access.
  */
 public final class P07TokenBucketRateLimiter {

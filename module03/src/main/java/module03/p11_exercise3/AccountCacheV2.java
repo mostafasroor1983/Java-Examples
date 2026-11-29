@@ -10,7 +10,8 @@ import java.util.Optional;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code new LinkedHashMap<>(16, 0.75f, true) { removeEldestEntry(...) }}: an LRU cache in a few lines (access order + eviction hook in an anonymous subclass).</li>
+ *   <li>{@code new LinkedHashMap<>(16, 0.75f, true) { removeEldestEntry(...) }}:
+ *   an LRU cache in a few lines (access order + eviction hook in an anonymous subclass).</li>
  * </ul>
  */
 public class AccountCacheV2 {

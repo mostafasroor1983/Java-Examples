@@ -11,16 +11,16 @@ import java.util.concurrent.atomic.LongAdder;
 import java.util.function.Supplier;
 
 /**
- * Build It #6: URL shortener. Base62 of a monotonically increasing id (no collisions, no retries),
- * custom aliases, expiry, click counting, same long URL -> same code (idempotent create).
+ * Build It #6: URL shortener. Base62 of a monotonically increasing id (no collisions (تصادم: مفتاحان في الخانة نفسها), no retries (إعادة المحاولة)),
+ * custom aliases, expiry, click counting, same long URL -> same code (idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) create).
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
- *   <li>{@code LongAdder}: striped counter, faster than AtomicLong under contention; {@code sum()} is not a snapshot.</li>
+ *   <li>{@code LongAdder}: striped counter (تقسيم القفل/العداد إلى شرائح لتقليل التنافس), faster than AtomicLong under contention (تنافس الخيوط على المورد نفسه); {@code sum()} is not a snapshot (لقطة متسقة للحالة في لحظة واحدة).</li>
  * </ul>
  */
 public final class UrlShortener {

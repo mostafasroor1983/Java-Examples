@@ -4,12 +4,12 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLongArray;
 
 /**
- * Exercise 2 (contention, striping, false sharing) - a simplified LongAdder for request metrics. Reference solution.
+ * Exercise 2 (contention (تنافس الخيوط على المورد نفسه), striping, false sharing (مشاركة زائفة: متغيرات مستقلة في سطر الذاكرة المؤقتة نفسه)) - a simplified LongAdder for request metrics. Reference solution.
  *
- * <p>One {@code AtomicLong} hit by 16 threads becomes a contention hot spot (CAS retries). Striping spreads increments
+ * <p>One {@code AtomicLong} hit by 16 threads becomes a contention hot spot (مفتاح ساخن يتلقى معظم الحمل) (CAS retries (إعادة المحاولة)). Striping spreads increments
  * over several cells; {@link #sum()} adds them up. Cells are spaced {@code PAD} longs apart in one
- * {@link AtomicLongArray} so neighbouring cells do not share a 64-byte cache line (false sharing). The trade-off:
- * {@code sum()} is not an atomic snapshot while increments continue, which is fine for metrics and wrong for balances.
+ * {@link AtomicLongArray} so neighbouring cells do not share a 64-byte cache line (سطر ذاكرة التخزين المؤقت للمعالج، عادة 64 بايت) (false sharing). The trade-off (مفاضلة بين مزايا وعيوب):
+ * {@code sum()} is not an atomic snapshot (لقطة متسقة للحالة في لحظة واحدة) while increments continue, which is fine for metrics and wrong for balances.
  * In production use {@link java.util.concurrent.atomic.LongAdder}; this exercise shows how it works.
  *
  * <p><b>APIs to know:</b>

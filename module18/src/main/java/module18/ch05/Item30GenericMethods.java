@@ -9,9 +9,9 @@ import java.util.function.UnaryOperator;
 /**
  * Item 30 - Favor generic methods.
  *
- * <p>Static utilities should be generic so callers get type inference and no casts. The recursive bound
+ * <p>Static utilities should be generic so callers get type inference and no casts. The recursive bound (قيد نوعي يشير إلى النوع نفسه)
  * {@code <E extends Comparable<? super E>>} lets {@code max} work for types whose compareTo is inherited from a
- * supertype. A generic singleton factory hands out one stateless instance typed for any T.
+ * supertype. A generic singleton factory hands out one stateless (عديم الحالة) instance typed for any T.
  */
 public final class Item30GenericMethods {
     private static final UnaryOperator<Object> IDENTITY = t -> t;

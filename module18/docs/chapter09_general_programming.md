@@ -1,7 +1,7 @@
 # Chapter 9 - General programming (items 57-68)
 
 Package `module18.ch09`, tests in `Chapter09Test`. Theme: everyday code quality: scoping, loops, libraries, numeric types,
-strings, interfaces, reflection, native code, optimisation and naming. Item 60 is the single most important one for fintech.
+strings, interfaces, reflection (الانعكاس: فحص الأصناف واستدعاؤها وقت التشغيل), native code, optimisation and naming. Item 60 is the single most important one for fintech.
 
 ---
 
@@ -28,18 +28,18 @@ is unbiased. `HexFormat` (17) formats digests.
 **Proof.** `item59_libraryBeatsHandRolled`.
 
 ## Item 60 - Avoid float and double if exact answers are required
-**In short.** Binary floating point cannot represent most decimal fractions. Use `BigDecimal` (from Strings) or integer minor units.
+**In short.** Binary floating point cannot represent most decimal fractions. Use `BigDecimal` (from Strings) or integer minor units (أصغر وحدة للعملة مثل السنت).
 **Example.** `1.03 - 0.42 == 0.6100000000000001`. Buying 0.10, 0.20, 0.30 ... items with 1.00 gives **3** items with double
 (0.3999999999999999 left) and **4** with BigDecimal or cents.
-**Why it matters.** Rounding errors accumulate across millions of postings and break reconciliation.
+**Why it matters.** Rounding errors accumulate across millions of postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) and break reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك).
 **Java 17/21.** Unchanged. See module02 (`BigDecimal` rules) and module14 (`long` minor units, property-tested).
 **Proof.** `item60_doubleGivesWrongMoneyAnswers`.
 
 ## Item 61 - Prefer primitive types to boxed primitives
-**In short.** Boxed values have identity (`==` compares references), can be null (unboxing NPE), and allocate.
+**In short.** Boxed values have identity (`==` compares references), can be null (unboxing (تغليف القيم الأولية في كائنات وفكها) NPE), and allocate.
 **Example.** `BROKEN.compare(1000, 1000)` returns 1 (two different Integer objects); `isHighRisk()` unboxes a null `Integer` and
 throws NPE.
-**Why it matters.** Risk scores and limits stored as `Integer` fields default to null and crash the authorisation path.
+**Why it matters.** Risk scores (درجة المخاطر المحسوبة للمعاملة) and limits stored as `Integer` fields default to null and crash the authorisation path.
 **Java 17/21.** Value types (Project Valhalla) are not available in 17/21.
 **Proof.** `item61_boxedPitfalls`.
 
@@ -65,21 +65,21 @@ you need class-specific behaviour.
 **In short.** Reflection loses compile-time checking and is slow and verbose. Use it only to instantiate a class known at
 runtime, then use it through an interface; translate reflective exceptions into one meaningful exception.
 **Example.** `load(className)` returns a `FeePolicy`; unknown classes and non-FeePolicy classes produce `IllegalArgumentException`.
-**Java 17/21.** `ServiceLoader` (with JPMS `provides/uses`) is often the cleaner plugin mechanism. Strong encapsulation (Java 16/17)
+**Java 17/21.** `ServiceLoader` (with JPMS `provides/uses`) is often the cleaner plugin mechanism. Strong encapsulation (التغليف: إخفاء الحالة الداخلية خلف الدوال) (Java 16/17)
 blocks deep reflection into JDK internals.
 **Proof.** `item65_reflectiveInstantiationInterfaceUse`.
 
 ## Item 66 - Use native methods judiciously
 **In short.** JNI is unsafe (memory corruption crashes the JVM), non-portable, and hard to debug; the JVM is fast enough for
 most work.
-**Example.** Settlement-file checksum with `CRC32C` (pure Java, JIT-intrinsified) instead of a native library.
+**Example.** Settlement-file checksum (مجموع اختباري للتحقق من سلامة البيانات) with `CRC32C` (pure Java, JIT-intrinsified) instead of a native library.
 **Java 17/21.** The **Foreign Function & Memory API** replaces most JNI: incubator in 17, preview in 19-21, **final in Java 22**
 (JEP 454). Not used here because the module avoids preview APIs.
 **Proof.** `item66_pureJavaChecksum`.
 
 ## Item 67 - Optimize judiciously
 **In short.** Write clear, well-designed code first; avoid API decisions that limit performance forever; measure before and after.
-**Example.** `measure(..)` shows how to time a call, and is explicitly not a benchmark (no warm-up or forks; see module14 and JMH).
+**Example.** `measure(..)` shows how to time a call, and is explicitly not a benchmark (no warm-up (الإحماء: تشغيل أولي حتى يُحسِّن JIT الشيفرة) or forks; see module14 and JMH).
 **Proof.** `item67_measureDontGuess`.
 
 ## Item 68 - Adhere to generally accepted naming conventions

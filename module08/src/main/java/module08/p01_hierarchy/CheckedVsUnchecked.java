@@ -5,7 +5,7 @@ import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 
 /**
- * Checked exceptions: the caller is expected to handle (file missing, network). Unchecked: programming
+ * Checked exceptions (استثناء يُلزم المترجم بمعالجته): the caller is expected to handle (file missing, network). Unchecked: programming
  * errors and business rule violations the immediate caller usually cannot fix.
  *
  * <p><b>APIs to know:</b>

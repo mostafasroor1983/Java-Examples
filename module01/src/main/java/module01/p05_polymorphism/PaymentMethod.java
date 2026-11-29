@@ -3,7 +3,7 @@ package module01.p05_polymorphism;
 import java.math.BigDecimal;
 
 /**
- * Sealed hierarchy: the compiler knows every subtype, enabling exhaustive switches.
+ * Sealed hierarchy (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً): the compiler knows every subtype, enabling exhaustive (شمولية: تغطية كل الحالات الممكنة) switches.
  *
  * <p><b>APIs to know:</b>
  * <ul>

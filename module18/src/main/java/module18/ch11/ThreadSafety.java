@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 
 /**
  * Documentation annotations for Item 82 (in the spirit of JCIP's annotations; defined here to stay dependency-free).
- * They have no runtime effect: they make the thread-safety contract visible in code and in Javadoc.
+ * They have no runtime effect: they make the thread-safety (آمن عند الاستخدام من عدة خيوط معاً) contract (عقد: ما تضمنه الدالة للمستدعي) visible in code and in Javadoc.
  */
 public final class ThreadSafety {
     private ThreadSafety() {

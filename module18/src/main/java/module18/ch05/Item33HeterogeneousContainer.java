@@ -6,9 +6,9 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Item 33 - Consider typesafe heterogeneous containers.
+ * Item 33 - Consider typesafe heterogeneous containers (حاوية تحفظ أنواعاً مختلفة بأمان عبر مفاتيح Class).
  *
- * <p>Parameterise the KEY instead of the container: a payment context holding a trace id (String), a risk score
+ * <p>Parameterise the KEY instead of the container: a payment context holding a trace id (String), a risk score (درجة المخاطر المحسوبة للمعاملة)
  * (Integer) and a customer tier (enum) under {@code Class<T>} keys. {@code Class.cast} gives a checked cast, so a
  * raw-typed caller cannot sneak in the wrong type. Limitation: cannot use non-reifiable keys like {@code List<String>.class}.
  *

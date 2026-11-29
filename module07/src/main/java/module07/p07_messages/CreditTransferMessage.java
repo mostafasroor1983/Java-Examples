@@ -5,12 +5,12 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * Renders a simplified ISO 20022 pacs.008-style credit transfer with a text block (Java 15+, used here as Java 17).
+ * Renders a simplified ISO 20022 (المعيار الدولي لرسائل المدفوعات المالية) pacs.008-style credit transfer with a text block (Java 15+, used here as Java 17).
  *
- * <p>Security: text blocks are just strings. Interpolating untrusted data (debtor name, remittance info) into XML
+ * <p>Security: text blocks are just strings. Interpolating untrusted data (debtor (المدين: الطرف الذي تُخصم منه الأموال) name, remittance (حوالة مالية، غالباً دولية) info) into XML
  * without escaping allows XML injection: a name like {@code </Nm><Amt>999999</Amt><Nm>} would forge elements.
  * Every free-text field is escaped, and amounts are formatted with {@code toPlainString()} (never scientific notation
- * such as {@code 1E+3}, which downstream parsers may reject or misread).
+ * such as {@code 1E+3}, which downstream (الخدمة التالية التي نستدعيها) parsers may reject or misread).
  *
  * <p>Production systems generate these messages with a schema-validated XML binder (JAXB, StAX) and validate against
  * the official XSD. This class shows the failure mode, not a replacement for proper marshalling.

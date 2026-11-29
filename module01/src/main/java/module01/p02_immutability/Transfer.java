@@ -3,7 +3,7 @@ package module01.p02_immutability;
 import java.time.Instant;
 import java.util.Objects;
 
-/** Immutable record with validation in the compact constructor. Safe to share across threads. */
+/** Immutable (غير قابل للتغيير بعد الإنشاء) record with validation in the compact constructor. Safe to share across threads. */
 public record Transfer(String id, String fromAccount, String toAccount, Money amount, Instant createdAt) {
     public Transfer {
         Objects.requireNonNull(id, "id");

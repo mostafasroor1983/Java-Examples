@@ -2,31 +2,31 @@
 
 > **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
 
-Package root: `module14`. Domain: fee tables, PAN masking, balance stores, request counters.
+Package root: `module14`. Domain: fee tables, PAN (رقم البطاقة الأساسي) masking, balance stores, request counters.
 Tests assert **correctness** of each fast/slow pair; timings are collected but not asserted, because CI hardware varies.
 For real numbers use JMH.
 
 ## Overview
-Payment systems have hard latency budgets: a card authorisation typically has a few hundred milliseconds end to end,
-of which your service gets a fraction. Meeting a p99 target depends on understanding the JVM: class loading and warm-up,
-JIT inlining, allocation and GC, boxing, false sharing and lock contention. This module demonstrates each with a fast/slow pair
+Payment systems have hard latency (زمن الاستجابة) budgets: a card authorisation (تفويض البطاقة: حجز المبلغ مؤقتاً قبل التحصيل) typically has a few hundred milliseconds end to end,
+of which your service gets a fraction. Meeting a p99 (المئين 99: زمن أبطأ 1٪ من الطلبات) target depends on understanding the JVM: class loading and warm-up (الإحماء: تشغيل أولي حتى يُحسِّن JIT الشيفرة),
+JIT (المترجم الفوري أثناء التشغيل) inlining (تضمين: نسخ جسم الدالة مكان استدعائها), allocation and GC, boxing (تغليف القيم الأولية في كائنات وفكها), false sharing (مشاركة زائفة: متغيرات مستقلة في سطر الذاكرة المؤقتة نفسه) and lock contention (تنافس الخيوط على المورد نفسه). This module demonstrates each with a fast/slow pair
 whose **correctness** is tested (timings are never asserted). It adds **minor-unit arithmetic vs `BigDecimal`** with a
 200k-case equivalence test, a **mini benchmark harness** explaining what JMH does for you, and a per-thread **allocation probe**.
 
 ## Learning objectives
-- Explain tiered JIT, inlining, escape analysis and why benchmarks need warm-up and result consumption.
-- Relate allocation rate to GC frequency and tail latency; measure allocation per operation.
-- Decide when `long` minor units beat `BigDecimal`, and how to keep them provably correct.
+- Explain tiered JIT, inlining, escape analysis (تحليل الهروب: إزالة التخصيص إن لم يخرج الكائن من الدالة) and why benchmarks need warm-up and result consumption.
+- Relate allocation rate (معدل تخصيص الذاكرة) to GC frequency and tail latency (زمن استجابة الشريحة الأبطأ مثل p99); measure allocation per operation.
+- Decide when `long` minor units (أصغر وحدة للعملة مثل السنت) beat `BigDecimal`, and how to keep them provably correct.
 - Profile before optimising: JFR, async-profiler, GC logs, `jcmd`, and JMH for micro-benchmarks.
 
 ## Prerequisites
-- Module10 (memory model: false sharing builds on cache lines), module11 (contention), module02 (`BigDecimal` rules).
+- Module10 (memory model: false sharing builds on cache lines (سطر ذاكرة التخزين المؤقت للمعالج، عادة 64 بايت)), module11 (contention), module02 (`BigDecimal` rules).
 
 ## Java version notes
 | Feature | Status | Where |
 |---|---|---|
-| G1 default GC, JFR built in (free since 11) | Java 9 / 11+ | tooling sections |
-| ZGC production-ready; Shenandoah in OpenJDK builds | Java 15+ | GC table |
+| G1 (جامع القمامة الافتراضي بهدف لزمن التوقف) default GC, JFR built in (free since 11) | Java 9 / 11+ | tooling sections |
+| ZGC (جامع قمامة بتوقفات أقل من ميلي ثانية) production-ready; Shenandoah in OpenJDK builds | Java 15+ | GC table |
 | Generational ZGC (`-XX:+UseZGC -XX:+ZGenerational`) | **Java 21** | GC table |
 | `getCurrentThreadAllocatedBytes()` | Java 14+ (HotSpot) | `p05_allocation.AllocationProbe` |
 | Records, pattern matching for `instanceof` | **Java 17** | new examples; module compiled with `--release 21` |
@@ -35,12 +35,12 @@ whose **correctness** is tested (timings are never asserted). It adds **minor-un
 - Hierarchy: bootstrap (java.base) -> platform -> application; **parent-first** delegation, so two child loaders sharing a parent see one `Class` object.
 - Loading is lazy; **initialisation** (static blocks, static field initialisers) happens on first *active use*: `new`, static method call, non-constant static field access, `Class.forName(name)` (default `initialize=true`).
 - Reading a compile-time constant (`static final String VERSION = "v1"`) is inlined by the compiler and does **not** initialise the class; `LOADED_AT = System.nanoTime()` does.
-- Class init is thread-safe and happens once (the JVM holds the init lock): the basis of the holder idiom (module10).
+- Class init is thread-safe (آمن عند الاستخدام من عدة خيوط معاً) and happens once (the JVM holds the init lock): the basis of the holder idiom (module10).
 
 ## JIT (`jit`)
-- Tiered compilation: interpreter -> C1 (quick) -> C2 (optimised, after ~10k invocations/back-edges). First requests after deploy are slow: warm up critical paths or use CDS/AOT.
-- **Monomorphic** call sites (one receiver class) are inlined; **megamorphic** (3+ classes) fall back to vtable dispatch. A `List<FeePolicy>` with many implementations in a hot loop is slower than it looks.
-- Dead-code elimination: a benchmark whose result is unused measures nothing. Always consume results (`consumed()` returns it).
+- Tiered compilation (ترجمة متدرجة: مفسّر ثم C1 ثم C2 للشيفرة الساخنة): interpreter -> C1 (quick) -> C2 (optimised, after ~10k invocations/back-edges). First requests after deploy are slow: warm up critical paths or use CDS/AOT.
+- **Monomorphic (استدعاء يرى نوعاً واحداً فقط فيسهل تضمينه)** call sites (one receiver class) are inlined; **megamorphic (استدعاء يرى أنواعاً كثيرة فيمنع التضمين)** (3+ classes) fall back to vtable dispatch. A `List<FeePolicy>` with many implementations in a hot loop is slower than it looks.
+- Dead-code elimination (حذف الشيفرة التي لا تؤثر في النتيجة): a benchmark whose result is unused measures nothing. Always consume results (`consumed()` returns it).
 - Escape analysis can remove allocations entirely; do not "optimise" allocations you have not measured.
 
 ## String pool (`strings`)
@@ -56,8 +56,8 @@ Loop concatenation is O(n^2); use `StringBuilder` with a capacity hint or `Strin
 ## GC pressure (`gc`)
 - Allocation rate drives young collections; medium-lived objects promote and drive expensive old collections.
 - `sumAllocHeavy` allocates one `BigDecimal` per cent plus a list; `sumAllocLight` accumulates a `long` in cents and converts once. Same result, orders of magnitude less garbage.
-- Reuse per-thread buffers for formatting hot messages (`ReusableBuffer`); on virtual threads prefer passing the buffer explicitly.
-- Read GC behaviour from `GarbageCollectorMXBean` or `-Xlog:gc`; typical collectors: G1 (default), ZGC (low pause), Parallel (throughput).
+- Reuse per-thread buffers for formatting hot messages (`ReusableBuffer`); on virtual threads (خيوط افتراضية خفيفة تديرها JVM) prefer passing the buffer explicitly.
+- Read GC behaviour from `GarbageCollectorMXBean` or `-Xlog:gc`; typical collectors: G1 (default), ZGC (low pause), Parallel (throughput (الإنتاجية: عدد العمليات في وحدة الزمن)).
 
 ## Boxing (`boxing`)
 - `Long sum = 0L; sum += i;` allocates a `Long` per iteration (outside the -128..127 cache).
@@ -77,14 +77,14 @@ The test proves both layouts count exactly; the speed-up is visible in the colle
 | `CoarseLocked` | one `synchronized` for every account | serialised |
 | `Striped(16)` | lock per hash stripe | parallel across stripes |
 | `Chm` | `ConcurrentHashMap.merge` (per-bin) | best, and no code to maintain |
-Also: shrink critical sections (compute outside, publish inside) and never do I/O while holding a lock.
+Also: shrink critical sections (المقطع الحرج الذي يحميه القفل) (compute outside, publish inside) and never do I/O while holding a lock.
 
 ## Key Takeaways
 - Measure with JMH, read the assembly if it matters, never trust `System.nanoTime` micro-loops in a unit test.
-- Allocation is the hidden cost in Java hot paths: boxing, varargs, lambdas capturing state, streams in tight loops, string concat.
-- Keep hot call sites monomorphic or bimorphic; sealed hierarchies with few types help the JIT.
+- Allocation is the hidden cost in Java hot paths: boxing, varargs (معاملات متغيرة العدد), lambdas capturing state, streams in tight loops, string concat.
+- Keep hot call sites monomorphic or bimorphic; sealed hierarchies (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) with few types help the JIT.
 - Know what triggers class initialisation; it explains "why did my static block run late / twice".
-- Contention kills scaling before CPU does: stripe, shard, or go lock-free.
+- Contention kills scaling before CPU does: stripe, shard, or go lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً).
 
 ## Cheat Sheet
 | Flag / tool | Purpose |
@@ -99,12 +99,12 @@ Also: shrink critical sections (compute outside, publish inside) and never do I/
 | JMH | the only honest micro-benchmark |
 
 ## 10 Interview Q&A
-1. **What triggers class initialisation?** First active use: instantiation, static method call, non-constant static field access, reflection with initialize=true, or a subclass initialising. Not: loading, constant access, array creation of the type.
-2. **Explain tiered compilation.** Interpreter gathers profiles, C1 compiles quickly with light optimisation, C2 recompiles hot code with aggressive optimisation (inlining, escape analysis, loop unrolling); deoptimisation happens if assumptions break.
+1. **What triggers class initialisation?** First active use: instantiation, static method call, non-constant static field access, reflection (الانعكاس: فحص الأصناف واستدعاؤها وقت التشغيل) with initialize=true, or a subclass initialising. Not: loading, constant access, array creation of the type.
+2. **Explain tiered compilation.** Interpreter gathers profiles, C1 compiles quickly with light optimisation, C2 recompiles hot code with aggressive optimisation (inlining, escape analysis, loop unrolling); deoptimisation (إلغاء التحسين والعودة للتفسير) happens if assumptions break.
 3. **Why is a megamorphic call slower?** The JIT cannot inline through a site with many receiver types, so each call is a virtual dispatch and blocks further optimisation across the boundary.
-4. **Where does the string pool live?** In the heap (since JDK 7); literals and `intern()` results are deduplicated there; `String.equals` is still the right comparison.
-5. **How do you reduce GC pressure in a payments hot path?** Primitives in cents, reuse buffers, avoid boxing/streams/varargs, keep objects short-lived, pre-size collections, avoid `String.format`.
-6. **What is the difference between young and old generation pauses?** Young collections are frequent and short (copying few survivors); old collections (or mixed in G1) are rarer but longer; promotion of medium-lived garbage is the usual culprit.
+4. **Where does the string pool live?** In the heap (الكومة) (since JDK 7); literals and `intern()` results are deduplicated there; `String.equals` is still the right comparison.
+5. **How do you reduce GC pressure (ضغط على جامع القمامة بسبب كثرة التخصيص) in a payments hot path?** Primitives in cents, reuse buffers, avoid boxing/streams/varargs, keep objects short-lived, pre-size collections, avoid `String.format`.
+6. **What is the difference between young and old generation (أجيال الكومة: الكائنات الباقية تُنقل للجيل القديم) pauses?** Young collections are frequent and short (copying few survivors); old collections (or mixed in G1) are rarer but longer; promotion of medium-lived garbage is the usual culprit.
 7. **What is false sharing?** Independent variables on one cache line cause cross-core invalidation on every write; fix by padding or striping.
 8. **Why does `LongAdder` scale better than `AtomicLong`?** It spreads increments over multiple cells (reducing CAS contention and cache-line bouncing) and sums on read.
 9. **How would you diagnose a slow endpoint after deploy that gets faster?** JIT warm-up; confirm with `-XX:+PrintCompilation`, mitigate with warm-up traffic, CDS, or GraalVM native image.
@@ -120,18 +120,18 @@ Also: shrink critical sections (compute outside, publish inside) and never do I/
 ## Production deep dive
 
 ### Example 1: `p08_money.MinorUnitFees`, `long` cents vs `BigDecimal`
-| | `BigDecimal` | `long` minor units + basis points |
+| | `BigDecimal` | `long` minor units + basis points (نقطة أساس = 0.01٪) |
 |---|---|---|
-| Correctness by default | high: arbitrary precision, explicit rounding | **your job**: overflow, rounding, scale |
+| Correctness by default | high: arbitrary precision (الدقة: عدد الأرقام المعنوية), explicit rounding | **your job**: overflow (تجاوز السعة الرقمية), rounding, scale |
 | Allocation per fee | several objects | zero |
 | Relative speed (one local run, not asserted) | 1x | about 5x |
 | Overflow | impossible | detected with `Math.multiplyExact` / `addExact` |
 | Readability | good | requires an API that hides the units |
 
-**Why it matters.** Interest accrual over millions of accounts or fee calculation on the authorisation path can be dominated
+**Why it matters.** Interest accrual (استحقاق الفائدة تدريجياً) over millions of accounts or fee calculation on the authorisation path can be dominated
 by `BigDecimal` allocation. Minor units are a legitimate optimisation, *if* they are proven equivalent.
 **How it is proven.** A property-style test runs 200,000 random (amount, rate) pairs (fixed seed, so reproducible) and asserts
-identical results to the `BigDecimal` reference, including HALF_EVEN ties (`14.5 -> 14`, `43.5 -> 44`) and negative amounts.
+identical results to the `BigDecimal` reference, including HALF_EVEN (تقريب المصرفيين: التعادل يذهب للرقم الزوجي) ties (`14.5 -> 14`, `43.5 -> 44`) and negative amounts.
 Overflow throws instead of wrapping into a negative fee.
 
 ### Example 2: `p01_benchmark.MiniBenchmark`, why JMH exists
@@ -143,7 +143,7 @@ flowchart LR
     P --> J[real decisions: JMH with forks, error bounds, -prof gc]
 ```
 **Pitfalls it demonstrates:** measuring cold code, letting the JIT delete unused results, and reporting averages for a
-latency SLA. JMH additionally forks JVMs, prevents constant folding, isolates GC noise and reports confidence intervals.
+latency SLA (اتفاقية مستوى الخدمة مع العميل). JMH additionally forks JVMs, prevents constant folding, isolates GC noise and reports confidence intervals.
 Use `-prof gc` in JMH to see allocation per operation.
 
 ### Example 3: `p05_allocation.AllocationProbe`
@@ -157,13 +157,13 @@ In production, use JFR allocation sampling or async-profiler `-e alloc` instead 
 |---|---|---|
 | G1 (default) | tunable target (`-XX:MaxGCPauseMillis`), tens of ms | most services; start here |
 | ZGC (generational in 21) | sub-millisecond pauses, more CPU and memory headroom | latency-critical APIs (authorisation, pricing) |
-| Parallel | longest pauses, best throughput | batch jobs (EOD reconciliation, statement runs) |
+| Parallel | longest pauses, best throughput | batch jobs (EOD reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك), statement runs) |
 | Serial | single-threaded | tiny containers and tools only |
 
 ## Performance investigation checklist
-1. **Define the SLO** (e.g. p99 < 50 ms at 2,000 TPS) and reproduce with a load test that uses production-like data.
+1. **Define the SLO (هدف مستوى الخدمة الداخلي مثل زمن الاستجابة)** (e.g. p99 < 50 ms at 2,000 TPS) and reproduce with a load test that uses production-like data.
 2. **Look before tuning:** GC logs (`-Xlog:gc*`), JFR (`jcmd <pid> JFR.start duration=60s filename=rec.jfr`), thread dumps.
-3. **Find the bottleneck:** CPU (profiler flame graph), allocation (JFR/async-profiler alloc), locks (JFR `jdk.JavaMonitorEnter`), I/O.
+3. **Find the bottleneck (عنق الزجاجة الذي يحد الأداء):** CPU (profiler flame graph), allocation (JFR/async-profiler alloc), locks (JFR `jdk.JavaMonitorEnter`), I/O.
 4. **Change one thing**, re-measure the same percentile, and keep the JMH or load-test evidence with the change.
 5. Containers: set `-XX:MaxRAMPercentage`, check that `availableProcessors()` matches the CPU quota, and avoid swap.
 
@@ -191,7 +191,7 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 **Scenario.** A risk job loads tens of millions of transactions into memory for range queries. As objects they cost over
 100 bytes each and stress the GC.
 **Requirements.**
-1. Store rows in parallel primitive arrays (`int` epoch-day, `long` minor units, `int` merchant id), 16 bytes per row.
+1. Store rows in parallel primitive arrays (`int` epoch-day, `long` minor units, `int` merchant (التاجر) id), 16 bytes per row.
 2. Rows are appended in date order (others rejected); arrays grow by doubling.
 3. `sumBetween(from, to)` uses a **lower-bound** binary search (first row on or after `from`), then scans; overflow-checked.
 4. Allocation for 200,000 rows is under a third of the object-based version (measured with `AllocationProbe`).
@@ -205,7 +205,7 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 **Requirements.**
 1. `log(Level, Supplier<String>)` evaluates the supplier only if the level is enabled.
 2. 1,000 disabled DEBUG calls build zero messages.
-3. Eager and lazy forms produce identical output when enabled.
+3. Eager (فوري: يُحسب مباشرة لا عند الحاجة) and lazy forms produce identical output when enabled.
 **Hints.** This is what SLF4J `log.debug("{}", x)` and `System.Logger.log(Level, Supplier)` give you.
 **Acceptance tests.** `PracticeTest#exercise2_supplierNotEvaluatedWhenDisabled`, `#exercise2_eagerAndLazyProduceSameOutput`.
 **Stretch.** Measure the allocation saved with `AllocationProbe`; then note that a capturing lambda can itself allocate unless escape analysis removes it.

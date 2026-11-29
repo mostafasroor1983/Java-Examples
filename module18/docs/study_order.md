@@ -45,7 +45,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 |---|---|---|---|---|
 | 01 | `module18.ch02`<br>Creating and destroying objects (items 1-9) | factories, builders, singletons, try-with-resources | none (entry point) | `ch03` |
 | 02 | `module18.ch03`<br>Methods common to all objects (items 10-14) | equals, hashCode, toString, clone, Comparable | `ch02` | `ch04` |
-| 03 | `module18.ch04`<br>Classes and interfaces (items 15-25) | immutability, composition, sealed types | `ch03` | `ch05`, `ch08`, `ch12`, `practice` |
+| 03 | `module18.ch04`<br>Classes and interfaces (items 15-25) | immutability (غير قابل للتغيير بعد الإنشاء), composition (التركيب: بناء الكائن من كائنات أخرى), sealed types (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) | `ch03` | `ch05`, `ch08`, `ch12`, `practice` |
 
 **Checkpoint before moving on:** You can explain items 1-25 with an example each.
 
@@ -53,9 +53,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 04 | `module18.ch05`<br>Generics (items 26-33) | PECS, erasure, typesafe containers | `ch04` | `ch06`, `ch07` |
+| 04 | `module18.ch05`<br>Generics (الأنواع العامة) (items 26-33) | PECS (المنتج extends والمستهلك super), erasure (محو الأنواع: معاملات النوع تختفي وقت التشغيل), typesafe containers | `ch04` | `ch06`, `ch07` |
 | 05 | `module18.ch06`<br>Enums and annotations (items 34-41) | EnumMap, strategy enums | `ch05` | - |
-| 06 | `module18.ch07`<br>Lambdas and streams (items 42-48) | functional interfaces, stream discipline | `ch05` | - |
+| 06 | `module18.ch07`<br>Lambdas and streams (items 42-48) | functional interfaces (واجهة بدالة مجردة واحدة تُستخدم مع lambda), stream discipline | `ch05` | - |
 
 **Checkpoint before moving on:** You can explain items 26-48.
 
@@ -63,9 +63,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 07 | `module18.ch08`<br>Methods (items 49-56) | validation, defensive copies, Optional | `ch04` | `ch09`, `ch10` |
+| 07 | `module18.ch08`<br>Methods (items 49-56) | validation, defensive copies (نسخة دفاعية تمنع التعديل من الخارج), Optional | `ch04` | `ch09`, `ch10` |
 | 08 | `module18.ch09`<br>General programming (items 57-68) | BigDecimal for money, interfaces over classes | `ch08` | - |
-| 09 | `module18.ch10`<br>Exceptions (items 69-77) | checked vs unchecked, failure atomicity | `ch08` | `ch11`, `ch12` |
+| 09 | `module18.ch10`<br>Exceptions (items 69-77) | checked vs unchecked, failure atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) | `ch08` | `ch11`, `ch12` |
 
 **Checkpoint before moving on:** You can explain items 49-77.
 
@@ -73,8 +73,8 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 10 | `module18.ch11`<br>Concurrency (items 78-84) | synchronisation, executors, virtual threads | `ch10` | `practice` |
-| 11 | `module18.ch12`<br>Serialization (items 85-90) | filters, records, serialization proxy | `ch04`, `ch10` | - |
+| 10 | `module18.ch11`<br>Concurrency (items 78-84) | synchronisation, executors, virtual threads (خيوط افتراضية خفيفة تديرها JVM) | `ch10` | `practice` |
+| 11 | `module18.ch12`<br>Serialization (التسلسل: تحويل الكائن إلى بايتات) (items 85-90) | filters, records, serialization proxy (وكيل التسلسل: كائن بسيط يُسلسَل بدلاً من الأصلي) | `ch04`, `ch10` | - |
 
 **Checkpoint before moving on:** You can explain items 78-90.
 

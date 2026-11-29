@@ -3,7 +3,7 @@ package module18.ch06;
 /**
  * Item 35 - Use instance fields instead of ordinals.
  *
- * <p>{@code ordinal()} is the declaration position, not business data. Deriving "settlement days" from it breaks the
+ * <p>{@code ordinal()} is the declaration position, not business data. Deriving "settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) days" from it breaks the
  * day someone inserts {@code T_PLUS_0_INSTANT} at the top or reorders constants. Store the value in a field.
  * The only legitimate users of ordinal() are general-purpose structures like EnumSet and EnumMap.
  */

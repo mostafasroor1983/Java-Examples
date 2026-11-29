@@ -7,13 +7,13 @@ import java.util.List;
  *
  * <p>Make every member as private as possible: the public API is a promise you must keep forever, while private
  * details can change. Watch out for {@code public static final} ARRAYS: the reference is final but the contents are
- * mutable, so any caller can rewrite the list of supported currencies. Expose an unmodifiable List or a copy.
+ * mutable (قابل للتغيير بعد الإنشاء), so any caller can rewrite the list of supported currencies. Expose an unmodifiable List or a copy.
  * Java 9 modules ({@code module-info.java} with selective {@code exports}) add a further layer.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
- *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable (غير قابل للتغيير بعد الإنشاء); no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies (نسخ سطحي: الكائنات الداخلية مشتركة); the usual way to defensively copy arrays.</li>
  * </ul>
  */
 public final class Item15Accessibility {

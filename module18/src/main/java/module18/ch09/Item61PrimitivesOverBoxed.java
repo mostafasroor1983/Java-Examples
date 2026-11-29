@@ -20,7 +20,7 @@ public final class Item61PrimitivesOverBoxed {
 
     private static Integer riskScore; // null by default
 
-    /** BAD: unboxing a null Integer throws NullPointerException. */
+    /** BAD: unboxing (تغليف القيم الأولية في كائنات وفكها) a null Integer throws NullPointerException. */
     public static boolean isHighRisk() {
         return riskScore > 80;
     }

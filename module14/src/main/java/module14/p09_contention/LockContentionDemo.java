@@ -6,19 +6,19 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * Lock contention: one coarse lock serialises everything; striping by key (or using CHM's per-bin locking)
- * lets independent accounts proceed in parallel. Also: shrink the critical section (compute outside, publish inside).
+ * Lock contention (تنافس الخيوط على المورد نفسه): one coarse lock serialises everything; striping by key (or using CHM's per-bin locking)
+ * lets independent accounts proceed in parallel. Also: shrink the critical section (المقطع الحرج الذي يحميه القفل) (compute outside, publish inside).
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code Math.floorDiv}/{@code floorMod}: round towards negative infinity; {@code floorMod} is never negative for a positive divisor.</li>
  *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
  *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
- *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts and Conditions.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts (مهلة زمنية قصوى) and Conditions.</li>
  *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
- *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock (رتيب: لا يرجع للخلف) for measuring durations, not the time of day.</li>
  * </ul>
  */
 public final class LockContentionDemo {
@@ -44,7 +44,7 @@ public final class LockContentionDemo {
         }
     }
 
-    /** GOOD: lock striping - accounts hash to one of N locks. */
+    /** GOOD: lock striping (تقسيم القفل/العداد إلى شرائح لتقليل التنافس) - accounts hash to one of N locks. */
     public static final class Striped implements BalanceStore {
         private final ReentrantLock[] locks;
         private final java.util.List<java.util.Map<String, BigDecimal>> shards; // List avoids a raw generic array

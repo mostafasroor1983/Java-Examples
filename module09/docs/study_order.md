@@ -38,7 +38,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 01 | `module09.p01_threads`<br>Threads | lifecycle, interruption, join | none (entry point) | `p02_sync`, `p05_executors` |
 | 02 | `module09.p02_sync`<br>Synchronisation | synchronized, volatile flags, atomic counters | `p01_threads` | `p03_producerconsumer`, `p04_coordination` |
 
-**Checkpoint before moving on:** You can explain visibility vs atomicity and fix a racy counter three ways.
+**Checkpoint before moving on:** You can explain visibility vs atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) and fix a racy counter three ways.
 
 ## Stage 2 - Coordination
 
@@ -54,8 +54,8 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 05 | `module09.p05_executors`<br>Executors | pools, futures, shutdown | `p01_threads`, `p04_coordination` | `p06_scheduling`, `p07_context`, `p08_practice` |
-| 06 | `module09.p06_scheduling`<br>Resilient scheduling | a failing periodic task must not kill the schedule | `p05_executors` | - |
-| 07 | `module09.p07_context`<br>Context propagation | correlation ids across executor threads | `p05_executors` | - |
+| 06 | `module09.p06_scheduling`<br>Resilient (المرونة والتعافي من الأعطال) scheduling | a failing periodic task must not kill the schedule | `p05_executors` | - |
+| 07 | `module09.p07_context`<br>Context propagation (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) | correlation ids (معرّف ترابط لتتبع الطلب عبر الخدمات) across executor threads | `p05_executors` | - |
 
 **Checkpoint before moving on:** You can size and shut down a pool, schedule safely, and propagate context across threads.
 
@@ -63,7 +63,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 08 | `module09.p08_practice`<br>Practice exercises | concurrency-limited client and end-of-day settlement | `p04_coordination`, `p05_executors` | - |
+| 08 | `module09.p08_practice`<br>Practice exercises | concurrency-limited client and end-of-day (نهاية يوم العمل المصرفي حيث تُغلق الأرصدة وتُجرى التسويات) settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) | `p04_coordination`, `p05_executors` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
 

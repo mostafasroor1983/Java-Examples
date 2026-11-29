@@ -53,7 +53,7 @@ class InMemoryDoubleEntryLedgerTest {
         AtomicBoolean done = new AtomicBoolean();
         AtomicInteger inconsistentSnapshots = new AtomicInteger(), snapshots = new AtomicInteger();
 
-        // auditor thread: every snapshot must sum to the constant total, even mid-traffic
+        // auditor (التدقيق) thread: every snapshot (لقطة متسقة للحالة في لحظة واحدة) must sum to the constant total, even mid-traffic
         Thread auditor = Thread.ofPlatform().start(() -> {
             while (!done.get()) {
                 if (total(l.snapshot()).compareTo(expectedTotal) != 0) inconsistentSnapshots.incrementAndGet();

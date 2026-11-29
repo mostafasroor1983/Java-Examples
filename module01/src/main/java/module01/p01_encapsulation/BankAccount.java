@@ -6,8 +6,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Encapsulation: balance can only change through operations that preserve invariants
- * (never negative, every change recorded). No setters, no exposed mutable collections.
+ * Encapsulation (التغليف: إخفاء الحالة الداخلية خلف الدوال): balance can only change through operations that preserve invariants (ثابت يجب أن يبقى صحيحاً دائماً)
+ * (never negative, every change recorded). No setters, no exposed mutable (قابل للتغيير بعد الإنشاء) collections.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -57,7 +57,7 @@ public final class BankAccount {
         return accountId;
     }
 
-    /** Defensive copy: callers cannot rewrite history. */
+    /** Defensive copy (نسخة دفاعية تمنع التعديل من الخارج): callers cannot rewrite history. */
     public synchronized List<String> history() {
         return Collections.unmodifiableList(new ArrayList<>(history));
     }

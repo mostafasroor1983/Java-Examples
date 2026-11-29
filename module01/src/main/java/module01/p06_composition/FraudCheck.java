@@ -3,7 +3,7 @@ package module01.p06_composition;
 import java.math.BigDecimal;
 
 /**
- * A single fraud rule. Rules are composed, not inherited.
+ * A single fraud (الاحتيال) rule. Rules are composed, not inherited.
  */
 @FunctionalInterface
 public interface FraudCheck {

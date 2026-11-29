@@ -13,8 +13,8 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 /**
- * Build It #3: money transfer with accounts, idempotent transfers, per-account history, daily outbound limit,
- * and an audit trail. Lock ordering by account id; typed outcomes; injected clock for limits.
+ * Build It #3: money transfer with accounts, idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) transfers, per-account history, daily outbound limit,
+ * and an audit trail (سجل تدقيق لا يُعدَّل). Lock ordering by account id; typed outcomes; injected clock for limits.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -22,9 +22,9 @@ import java.util.function.Supplier;
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
  *   <li>{@code Collections.unmodifiableX}: a read-only view; changes to the original still show through.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
- *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts and Conditions.</li>
+ *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts (مهلة زمنية قصوى) and Conditions.</li>
  * </ul>
  */
 public final class MoneyTransferSystem {
@@ -70,7 +70,7 @@ public final class MoneyTransferSystem {
         try {
             result = execute(transferId, from, to, amount, now);
         } catch (RuntimeException e) {
-            byId.remove(transferId, placeholder); // unexpected failure: release the id so the client can retry
+            byId.remove(transferId, placeholder); // unexpected failure: release the id so the client can retry (إعادة المحاولة)
             throw e;
         }
         byId.put(transferId, result);

@@ -10,14 +10,14 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Bounded capacity, no duplicates, health flags, pluggable strategy.
- * Backend list is copy-on-write (read-heavy), health map is a CHM; next() works on a snapshot.
+ * Backend list is copy-on-write (النسخ عند الكتابة) (read-heavy), health map is a CHM; next() works on a snapshot (لقطة متسقة للحالة في لحظة واحدة).
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
  *   <li>{@code computeIfPresent(k, f)}: updates only an existing key; returning {@code null} removes it.</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  *   <li>{@code CopyOnWriteArrayList}: every write copies the array; reads never lock and never throw ConcurrentModificationException.</li>
  * </ul>
  */

@@ -5,12 +5,12 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Exercise 1 (AtomicReference + immutable snapshot + optimistic concurrency) - versioned risk configuration.
+ * Exercise 1 (AtomicReference + immutable (غير قابل للتغيير بعد الإنشاء) snapshot (لقطة متسقة للحالة في لحظة واحدة) + optimistic concurrency (قفل متفائل: التحقق من رقم الإصدار عند الحفظ)) - versioned risk configuration.
  * Reference solution.
  *
  * <p>Several admin tools may update the risk limits at the same time. Each writer reads version N, prepares changes and
  * submits "update if still at version N". If another writer got there first, the update is REJECTED (no silent
- * last-writer-wins overwrite), and the caller re-reads and retries or shows a conflict. Readers always see one complete,
+ * last-writer-wins overwrite), and the caller re-reads and retries (إعادة المحاولة) or shows a conflict. Readers always see one complete,
  * consistent snapshot through a single volatile read.
  *
  * <p><b>APIs to know:</b>

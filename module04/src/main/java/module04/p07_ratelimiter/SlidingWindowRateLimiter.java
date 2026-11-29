@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
- * Sliding-window log rate limiter: at most `limit` requests per `window` per key.
+ * Sliding-window (نافذة منزلقة تتحرك مع الزمن) log rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة): at most `limit` requests per `window` per key.
  * Each key holds a deque of timestamps; on each request we evict timestamps older than now - window.
  * Memory: O(limit) per key. Exact (no boundary burst like fixed windows).
  *
@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
  *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
  *   <li>{@code ArrayDeque}: the default stack ({@code push}/{@code pop}) and queue ({@code offer}/{@code poll}); no {@code null}s.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  * </ul>
  */
 public final class SlidingWindowRateLimiter {

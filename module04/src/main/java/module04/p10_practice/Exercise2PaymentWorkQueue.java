@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code PriorityBlockingQueue}: thread-safe heap; {@code take()} blocks while empty; unbounded.</li>
+ *   <li>{@code PriorityBlockingQueue}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) heap (الكومة); {@code take()} blocks while empty; unbounded.</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
  *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
  * </ul>
@@ -44,7 +44,7 @@ public final class Exercise2PaymentWorkQueue {
         this.maxPending = maxPending;
     }
 
-    /** @return false when the queue is full (caller should reject with 503 / retry later). */
+    /** @return false when the queue is full (caller should reject with 503 / retry (إعادة المحاولة) later). */
     public boolean submit(String paymentId, Priority priority) {
         Objects.requireNonNull(paymentId);
         Objects.requireNonNull(priority);
@@ -52,7 +52,7 @@ public final class Exercise2PaymentWorkQueue {
         return queue.offer(new Task(paymentId, priority, sequence.getAndIncrement()));
     }
 
-    /** Waits up to the timeout for the next task; null if none. */
+    /** Waits up to the timeout (مهلة زمنية قصوى) for the next task; null if none. */
     public Task next(long timeout, TimeUnit unit) throws InterruptedException {
         return queue.poll(timeout, unit);
     }

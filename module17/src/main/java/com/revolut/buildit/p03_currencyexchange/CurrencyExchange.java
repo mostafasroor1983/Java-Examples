@@ -9,18 +9,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Build It #5: multi-currency wallet exchange. Rates are published as immutable snapshots (AtomicReference),
- * conversions quote mid rate +/- a spread, exchange debits one pocket and credits another atomically,
+ * Build It #5: multi-currency wallet exchange. Rates are published as immutable (غير قابل للتغيير بعد الإنشاء) snapshots (لقطة متسقة للحالة في لحظة واحدة) (AtomicReference),
+ * conversions quote mid rate +/- a spread, exchange debits (قيد خصم من الحساب) one pocket and credits another atomically,
  * and a rate that is too stale is rejected.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  *   <li>{@code BigDecimal.divide}: pass a scale and {@code RoundingMode}, otherwise {@code 1/3} throws {@code ArithmeticException}.</li>
- *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding (تقريب المصرفيين: التعادل يذهب للرقم الزوجي), ties go to the even digit (no upward bias).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
- *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units (أصغر وحدة للعملة مثل السنت) to 12.34.</li>
  *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
  *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
  *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
@@ -95,7 +95,7 @@ public final class CurrencyExchange {
         Quote expected = priceFrom(snap, q.from(), q.to(), q.amount()).orElseThrow();
         if (expected.rate().compareTo(q.rate()) != 0 || expected.result().compareTo(q.result()) != 0) return Outcome.INVALID_QUOTE;
         ConcurrentHashMap<String, BigDecimal> w = wallet(customerId);
-        synchronized (w) { // two-pocket atomicity for one customer
+        synchronized (w) { // two-pocket atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) for one customer
             BigDecimal have = w.getOrDefault(q.from(), BigDecimal.ZERO);
             if (have.compareTo(q.amount()) < 0) return Outcome.INSUFFICIENT_FUNDS;
             w.put(q.from(), have.subtract(q.amount()));

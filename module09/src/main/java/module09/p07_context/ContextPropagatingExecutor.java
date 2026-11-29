@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.concurrent.Executor;
 
 /**
- * Decorator that propagates {@link CorrelationContext} from the submitting thread to the worker thread and
+ * Decorator that propagates (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) {@link CorrelationContext} from the submitting thread to the worker thread and
  * ALWAYS restores the worker's previous state afterwards, so nothing leaks into the next task on a pooled thread.
  */
 public final class ContextPropagatingExecutor implements Executor {

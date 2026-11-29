@@ -5,8 +5,8 @@ import module01.p02_immutability.Money;
 import java.util.Objects;
 
 /**
- * Dual-control ("four eyes") policy for outgoing payments. The thresholds are business configuration,
- * so they live in a value object instead of being hard-coded inside the aggregate.
+ * Dual-control ("four eyes") policy for outgoing payments. The thresholds (حد يُطلق إجراءً عند تجاوزه) are business configuration,
+ * so they live in a value object (كائن قيمة: يُعرَّف بقيمته لا بهويته) instead of being hard-coded inside the aggregate.
  *
  * <ul>
  *   <li>amount &lt;= autoApproveLimit: no human approval (straight-through processing)</li>

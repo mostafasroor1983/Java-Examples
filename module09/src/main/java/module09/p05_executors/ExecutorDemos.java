@@ -12,11 +12,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Executors, Callable/Future, invokeAll, graceful shutdown, exceptions inside tasks.
+ * Executors, Callable/Future, invokeAll, graceful shutdown (إيقاف منظم بعد إنهاء العمل الجاري), exceptions inside tasks.
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
  *   <li>{@code newFixedThreadPool} has an unbounded queue; {@code newCachedThreadPool} has unbounded threads; both can exhaust memory under load.</li>
  *   <li>{@code shutdownNow()}: interrupts running tasks and returns the queued ones.</li>
  *   <li>{@code awaitTermination(t)}: waits for tasks to finish after {@code shutdown()}.</li>
@@ -30,7 +30,7 @@ public final class ExecutorDemos {
     private ExecutorDemos() {
     }
 
-    /** Fan-out fee calculations over a fixed pool and collect results in submission order. */
+    /** Fan-out (توزيع العمل على عدة مهام بالتوازي) fee calculations over a fixed pool and collect results in submission order. */
     public static List<BigDecimal> calculateFees(List<BigDecimal> amounts, BigDecimal rate, int threads) throws InterruptedException, ExecutionException {
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         try {
@@ -61,7 +61,7 @@ public final class ExecutorDemos {
         pool.execute(r);
     }
 
-    /** get with timeout + cancel: never block forever on a dependency. */
+    /** get with timeout (مهلة زمنية قصوى) + cancel: never block forever on a dependency. */
     public static String withTimeout(ExecutorService pool, Callable<String> slow, long timeoutMs) throws InterruptedException, ExecutionException {
         Future<String> f = pool.submit(slow);
         try {

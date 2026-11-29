@@ -6,13 +6,13 @@ Package root: `com.revolut.buildit`. See `docs/README.md` for the index and one 
 
 ## Overview
 "Build It" rounds ask you to design and implement a small system end to end: requirements, model, concurrency, tests and
-trade-offs, in about 45-60 minutes. Eight reference systems cover the usual prompts: load balancer, shopping cart, money transfer,
-subscription billing, currency exchange, URL shortener, tiered rate limiter and a double-entry ledger (now with **immutable reversals**).
-Each `approach_NN_*.md` has the design and a "Deeper dive" with edge cases, failure scenarios and production notes.
+trade-offs (مفاضلة بين مزايا وعيوب), in about 45-60 minutes. Eight reference systems cover the usual prompts: load balancer (موازنة الحمل بين عدة خوادم), shopping cart, money transfer,
+subscription billing (الفوترة), currency exchange, URL shortener, tiered rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) and a double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه) ledger (دفتر الأستاذ: السجل المحاسبي للقيود) (now with **immutable (غير قابل للتغيير بعد الإنشاء) reversals (عكس القيد بقيد مقابل بدلاً من حذفه)**).
+Each `approach_NN_*.md` has the design and a "Deeper dive" with edge cases (حالة حدّية نادرة), failure scenarios and production notes.
 
 ## Learning objectives
-- Turn requirements into explicit invariants and choose the minimal concurrency mechanism that protects them.
-- Reuse a small set of patterns: immutable values, a single mutable aggregate, versioned snapshots, idempotent claims, typed outcomes.
+- Turn requirements into explicit invariants (ثابت يجب أن يبقى صحيحاً دائماً) and choose the minimal concurrency mechanism that protects them.
+- Reuse a small set of patterns: immutable values, a single mutable (قابل للتغيير بعد الإنشاء) aggregate, versioned snapshots (لقطة متسقة للحالة في لحظة واحدة), idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) claims, typed outcomes.
 - State rounding, time and idempotency policies explicitly, and test them with exact numbers.
 - Explain which guarantees are in-memory only and what production needs instead.
 
@@ -24,7 +24,7 @@ Compiled with `--release 17`; tests use JUnit 5.10 and AssertJ 3.24. Records, se
 `Stream.toList()` are used. No Java 20/21 features are required.
 
 ## The shape of every solution
-1. Requirements -> invariants (money conserved, no overdraft, idempotent id, balanced entry).
+1. Requirements -> invariants (money conserved, no overdraft (سحب على المكشوف: رصيد سالب مسموح), idempotent id, balanced entry).
 2. Immutable records for values; one mutable aggregate with a clear lock or atomic swap.
 3. Typed outcomes (`enum`) for business results; exceptions for invalid input/config.
 4. Injected clock (`Supplier<Instant>`, `Supplier<LocalDate>`, `LongSupplier`).
@@ -40,11 +40,11 @@ Compiled with `--release 17`; tests use JUnit 5.10 and AssertJ 3.24. Records, se
 ```
 
 ## Key Takeaways
-- Idempotency keys appear in 4 of 8 systems; make `putIfAbsent`/unique-constraint claiming a reflex.
+- Idempotency keys (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة) appear in 4 of 8 systems; make `putIfAbsent`/unique-constraint claiming a reflex.
 - Versioned immutable snapshots solve "atomic config/rate update" without locks.
 - A ledger's invariant is per-currency zero sum per entry; everything else is projection.
-- Sliding window counter is the pragmatic middle between fixed windows and exact logs.
-- Proration and rounding need a stated policy (HALF_EVEN for fairness, DOWN when the house must not lose).
+- Sliding window (نافذة منزلقة تتحرك مع الزمن) counter is the pragmatic middle between fixed windows and exact logs.
+- Proration (احتساب نسبي حسب المدة المستخدمة) and rounding need a stated policy (HALF_EVEN (تقريب المصرفيين: التعادل يذهب للرقم الزوجي) for fairness, DOWN when the house must not lose).
 
 ## Cheat Sheet
 | System | Core structure | Concurrency tool | Test that matters |
@@ -52,26 +52,26 @@ Compiled with `--release 17`; tests use JUnit 5.10 and AssertJ 3.24. Records, se
 | Load balancer | COW list + health map | atomic counter | even split under 8 threads |
 | Cart | LinkedHashMap lines | synchronized cart | exact pennies with stacked discounts |
 | Transfer | per-account lock, id order | putIfAbsent idempotency | opposing transfers conserve total |
-| Subscription | records + compute() | CHM compute | proration pennies, cancellation at period end |
+| Subscription | records + compute() | CHM compute | proration pennies, cancellation (الإلغاء) at period end |
 | FX | AtomicReference snapshot | per-wallet monitor | stale quote rejected, pockets never overdrawn |
 | Shortener | two CHMs + sequence | putIfAbsent race fix | one code for 16 concurrent shortens |
 | Rate limiter | sliding counter windows | per-client monitor + global | weighted window, global ceiling exact |
 | Ledger | journal + projection | RW lock + id set | reconcile() empty after 4000 concurrent entries |
 
 ## 10 Interview Q&A
-1. **Why base62 of a sequence rather than a hash?** No collisions, short codes, O(1); hashes need collision handling and are longer.
+1. **Why base62 of a sequence rather than a hash?** No collisions (تصادم: مفتاحان في الخانة نفسها), short codes, O(1); hashes need collision handling and are longer.
 2. **How do you make rate updates atomic for readers?** Build a new immutable snapshot and swap the reference; quotes carry the version.
 3. **Why round FX results down?** The institution must not lose fractions of a cent to rounding; state the policy explicitly.
-4. **Why is the journal append-only?** Auditability and rebuildability; corrections are new reversing entries.
+4. **Why is the journal append-only (إلحاق فقط: لا تعديل ولا حذف)?** Auditability and rebuildability; corrections are new reversing entries.
 5. **What does `reconcile()` protect against?** Bugs in the projection path; in production it compares DB balances to journal sums nightly.
-6. **Fixed vs sliding counter vs token bucket for an API?** Counter gives smooth limits with O(1) memory; bucket allows bursts; fixed is cheap but gamed at boundaries.
-7. **How do you prorate a plan change?** Price difference times remaining days over period days; credit when negative; apply at the next invoice or immediately.
+6. **Fixed vs sliding counter vs token bucket (دلو الرموز: رصيد يُعاد ملؤه بمعدل ثابت) for an API?** Counter gives smooth limits with O(1) memory; bucket (خانة في جدول التجزئة) allows bursts; fixed is cheap but gamed at boundaries.
+7. **How do you prorate a plan change?** Price difference times remaining days over period days; credit when negative; apply at the next invoice (فاتورة) or immediately.
 8. **How does the cart keep totals non-negative?** Cap total discount at subtotal + shipping before subtracting.
-9. **How would you scale the transfer system?** Partition by account id; same-shard transfers lock locally; cross-shard via saga with reserve/confirm.
-10. **How do you test these without flakiness?** Inject clocks, start threads with a latch, await with a timeout, assert exact totals.
+9. **How would you scale the transfer system?** Partition by account id; same-shard transfers lock locally; cross-shard via saga (سلسلة معاملات محلية مع خطوات تعويض عند الفشل) with reserve/confirm.
+10. **How do you test these without flakiness?** Inject clocks, start threads with a latch, await with a timeout (مهلة زمنية قصوى), assert exact totals.
 
 ## Exercises for the reader
-1. Add weighted round robin to the load balancer and prove the ratio under 8 threads (reference: `p09_practice.Exercise1WeightedRoundRobin`).
+1. Add weighted round robin (الدور الدائري: كل خادم بدوره) to the load balancer and prove the ratio under 8 threads (reference: `p09_practice.Exercise1WeightedRoundRobin`).
 2. ~~Give the ledger a `reverse(entryId)`~~ now implemented as `Ledger.reverse(reversalId, originalId, reason)` (try it yourself first, then compare). Next step: support *partial* reversals and prove that the reversed total can never exceed the original.
 3. Add quote expiry by time to `CurrencyExchange` in addition to version and test both rejections (a server-side variant is `p09_practice.Exercise2QuoteBook`).
 
@@ -101,14 +101,14 @@ an id clash releases the claim, and a seeded property test with 2,000 transfers 
 |---|---|---|
 | Idempotent claim (`putIfAbsent` / key set) | transfer, shortener, ledger (+ reversal) | `UNIQUE` constraint + stored response |
 | Versioned immutable snapshot | FX, load balancer backends | config service / rate feed with versions |
-| Ordered locks for multi-entity atomicity | transfer, rate limiter (client -> global) | row locks in id order; partitioned single writer |
-| Append-only journal + projection | ledger | ledger table + balance table, nightly reconciliation |
+| Ordered locks for multi-entity atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) | transfer, rate limiter (client -> global) | row locks in id order; partitioned single writer |
+| Append-only journal + projection | ledger | ledger table + balance table, nightly reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك) |
 | Explicit rounding policy | cart, subscription, FX | documented per product, tested to the penny |
 
 ## In-memory vs production
 Every system here is correct **inside one JVM**. None survives a restart, and none coordinates across instances. In production:
-balances and idempotency keys live in a database with constraints; events leave via an outbox; rate-limit state lives in a shared store
-with an explicit fail-open or fail-closed policy; FX quotes are persisted for audit. Say this out loud in the interview, then explain the mapping.
+balances and idempotency keys live in a database with constraints; events leave via an outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل); rate-limit state lives in a shared store
+with an explicit fail-open or fail-closed policy; FX quotes (عرض سعر صالح لفترة محددة) are persisted for audit (التدقيق). Say this out loud in the interview, then explain the mapping.
 
 ## Common pitfalls
 - Designing before stating invariants and policies (rounding, time zone, idempotency window).
@@ -121,7 +121,7 @@ with an explicit fail-open or fail-closed policy; FX quotes are persisted for au
 - [ ] Requirements -> invariants -> data model -> concurrency -> tests -> trade-offs, in that order.
 - [ ] Every money path has an exact-penny test and a concurrency test with conservation.
 - [ ] Policies (rounding, time, idempotency, fail-open/closed) are explicit in code and docs.
-- [ ] Production mapping prepared (DB, outbox, shared state, observability).
+- [ ] Production mapping prepared (DB, outbox, shared state, observability (قابلية المراقبة عبر السجلات والمقاييس والتتبع)).
 
 ---
 
@@ -135,11 +135,11 @@ provider. Weight 0 disables a provider."
 **Requirements.**
 1. Smooth WRR (the nginx algorithm): add each weight to its current value, pick the largest, subtract the total from the winner.
 2. Weights 5/1/1 give exactly `A A B A C A A`; 1,000 picks with 5/3/2 give exactly 500/300/200; never 3 A's in a row.
-3. Thread-safe and exact under 8 threads (24,000 picks at 2:1 give 16,000/8,000).
+3. Thread-safe (آمن عند الاستخدام من عدة خيوط معاً) and exact under 8 threads (24,000 picks at 2:1 give 16,000/8,000).
 4. Reject all-zero weights and duplicate names.
 **Hints.** The state update touches every backend, so it is a compound action: synchronise `next()`.
 **Acceptance tests.** `PracticeTest#exercise1_smoothInterleavingAndExactRatios`, `#exercise1_exactUnderConcurrencyAndValidation`.
-**Talking points.** Dynamic weights from health and approval rates; least-cost routing; sticky routing for refunds (same acquirer).
+**Talking points.** Dynamic weights from health and approval rates; least-cost routing; sticky routing for refunds (استرداد المبلغ للعميل) (same acquirer (بنك التاجر الذي يحصّل مدفوعات البطاقات)).
 
 ### Exercise 2 - Server-side FX quote book (`p09_practice.Exercise2QuoteBook`)
 **Prompt.** "Customers get an FX quote valid for 30 seconds and can execute it once. Clients must not be able to change the price."

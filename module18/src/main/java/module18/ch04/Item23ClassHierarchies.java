@@ -7,18 +7,18 @@ import java.math.RoundingMode;
  * Item 23 - Prefer class hierarchies to tagged classes.
  *
  * <p>A "tagged class" has a kind field plus fields for every kind, most unused, and a switch in every method. It is
- * verbose, error-prone (forget a case, read the wrong field) and memory-wasteful. Java 17 sealed interfaces + records
- * give each variant exactly its own fields, and Java 21 pattern-matching switch makes handling exhaustive.
+ * verbose, error-prone (forget a case, read the wrong field) and memory-wasteful. Java 17 sealed interfaces (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) + records
+ * give each variant exactly its own fields, and Java 21 pattern-matching switch makes handling exhaustive (شمولية: تغطية كل الحالات الممكنة).
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
- *   <li>Record pattern (Java 21): {@code case Type(var a, var b) ->} checks the type and unpacks the record in one step.</li>
+ *   <li>Record pattern (نمط السجل: فحص النوع وتفكيك الحقول معاً) (Java 21): {@code case Type(var a, var b) ->} checks the type and unpacks the record in one step.</li>
  *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
- *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
- *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
- *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode (طريقة التقريب) it throws if digits would be lost.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding (تقريب المصرفيين: التعادل يذهب للرقم الزوجي), ties go to the even digit (no upward bias).</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units (أصغر وحدة للعملة مثل السنت) to 12.34.</li>
  * </ul>
  */
 public final class Item23ClassHierarchies {

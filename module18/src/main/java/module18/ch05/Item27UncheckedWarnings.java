@@ -11,7 +11,7 @@ import java.util.Arrays;
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies (نسخ سطحي: الكائنات الداخلية مشتركة); the usual way to defensively copy arrays.</li>
  *   <li>{@code Objects.checkIndex(i, n)}: throws {@code IndexOutOfBoundsException} unless {@code 0 <= i < n}.</li>
  * </ul>
  */
@@ -19,7 +19,7 @@ public final class Item27UncheckedWarnings {
     private Item27UncheckedWarnings() {
     }
 
-    /** A growable buffer of settlement entries backed by Object[]. */
+    /** A growable buffer of settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) entries backed by Object[]. */
     public static final class Buffer<E> {
         private Object[] items = new Object[2];
         private int size;

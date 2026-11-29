@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * P02 - Account balance with deposits, withdrawals, overdraft limit and an immutable statement.
- * Interview angle: BigDecimal, invariants, defensive copies, lock scope.
+ * P02 - Account balance with deposits, withdrawals, overdraft (سحب على المكشوف: رصيد سالب مسموح) limit and an immutable (غير قابل للتغيير بعد الإنشاء) statement.
+ * Interview angle: BigDecimal, invariants (ثابت يجب أن يبقى صحيحاً دائماً), defensive copies (نسخة دفاعية تمنع التعديل من الخارج), lock scope.
  *
  * <p><b>APIs to know:</b>
  * <ul>

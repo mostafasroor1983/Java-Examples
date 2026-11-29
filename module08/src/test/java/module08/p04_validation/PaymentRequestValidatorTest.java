@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PaymentRequestValidatorTest {
-    private static final String DE = "DE89 3704 0044 0532 0130 00";  // public example IBAN
+    private static final String DE = "DE89 3704 0044 0532 0130 00";  // public example IBAN (رقم الحساب المصرفي الدولي)
     private static final String GB = "GB82WEST12345698765432";
     private final PaymentRequestValidator v = new PaymentRequestValidator();
 

@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * P05 - Idempotent payment submission: same key + same payload => same result, executed once.
+ * P05 - Idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) payment submission: same key + same payload (حمولة الطلب: البيانات المرسلة) => same result, executed once.
  * Same key + different payload => conflict (client bug). Concurrent duplicates wait on the same in-flight future.
  *
  * <p><b>APIs to know:</b>
@@ -15,9 +15,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
  *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
- *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
+ *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks (بديل احتياطي عند الفشل) and tests.</li>
  *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
  *   <li>{@code join()}: like {@code get()} but throws the unchecked {@code CompletionException}.</li>
  *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
@@ -27,7 +27,7 @@ public final class P05IdempotentPaymentService {
     public record Request(String idempotencyKey, String accountId, BigDecimal amount) {
         /**
          * Payload comparison for conflict detection. Record equals() compares BigDecimal by scale, so a client that
-         * retries "10.00" after "10.0" would be told the key was reused with a DIFFERENT payload. Amounts are compared
+         * retries (إعادة المحاولة) "10.00" after "10.0" would be told the key was reused with a DIFFERENT payload. Amounts are compared
          * with compareTo instead.
          */
         boolean samePayloadAs(Request other) {

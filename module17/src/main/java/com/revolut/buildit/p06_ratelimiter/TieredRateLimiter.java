@@ -7,15 +7,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 
 /**
- * Build It #7: API rate limiter with per-tier limits (sliding window counter: current + previous window weighted),
+ * Build It #7: API rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) with per-tier limits (sliding window (نافذة منزلقة تتحرك مع الزمن) counter: current + previous window weighted),
  * a global ceiling, and Retry-After hints. Sliding window *counter* approximates the log with O(1) memory.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code Math.floorDiv}/{@code floorMod}: round towards negative infinity; {@code floorMod} is never negative for a positive divisor.</li>
  *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
- *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe (آمن عند الاستخدام من عدة خيوط معاً) map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
  *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
  *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
  * </ul>
@@ -51,7 +51,7 @@ public final class TieredRateLimiter {
         int limit = Optional.ofNullable(limitsPerWindow.get(tier)).orElseThrow(() -> new IllegalArgumentException("no limit for " + tier));
         long now = clock.getAsLong();
         Window w = windows.computeIfAbsent(clientId, k -> new Window());
-        // Lock order is always client -> global, so no deadlock; both checks and both increments happen atomically.
+        // Lock order is always client -> global, so no deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر); both checks and both increments happen atomically.
         synchronized (w) {
             roll(w, now);
             double est = estimate(w, now);

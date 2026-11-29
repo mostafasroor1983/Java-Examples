@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A settlement file sent to a clearing house: a list of payment references plus a detached signature.
+ * A settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) file sent to a clearing (المقاصّة قبل التسوية) house: a list of payment references plus a detached signature.
  *
- * <p>Two immutability traps in one record:
+ * <p>Two immutability (غير قابل للتغيير بعد الإنشاء) traps in one record:
  * <ol>
  *   <li><b>List component</b>: copied with {@code List.copyOf} (also rejects null elements).</li>
  *   <li><b>Array component</b>: records compare arrays by <em>reference</em> and return the internal array from the accessor.
@@ -22,7 +22,7 @@ import java.util.Objects;
  * <ul>
  *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
  *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
- *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies (نسخ سطحي: الكائنات الداخلية مشتركة); the usual way to defensively copy arrays.</li>
  *   <li>{@code HexFormat} (Java 17): convert bytes to and from hex strings.</li>
  *   <li>{@code Objects.hash(...)}: easy {@code hashCode}; allocates an array on every call.</li>
  * </ul>

@@ -13,9 +13,9 @@ import java.util.stream.Collectors;
  * {@link HashSet}: unique elements with O(1) average {@code add}/{@code contains}. No ordering.
  *
  * <ol>
- *   <li><b>Deduplication</b>: skip payment events already processed ({@code add} returns false for a duplicate).</li>
+ *   <li><b>Deduplication (إزالة التكرار)</b>: skip payment events already processed ({@code add} returns false for a duplicate).</li>
  *   <li><b>Membership check</b>: reject transfers to blocked countries.</li>
- *   <li><b>Advanced - set algebra for reconciliation</b>: matched, missing-at-bank and missing-in-ledger with
+ *   <li><b>Advanced - set algebra for reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك)</b>: matched, missing-at-bank and missing-in-ledger with
  *   {@code retainAll}/{@code removeAll} on copies, O(n + m).</li>
  *   <li><b>Advanced - longest streak</b>: the longest run of consecutive active days in O(n) without sorting:
  *   only start counting at a day whose previous day is absent.</li>
@@ -37,7 +37,7 @@ public final class HashSetUseCases {
     }
 
     /**
-     * Result of comparing the ledger's references with the bank statement's references. Sorted for readability.
+     * Result of comparing the ledger (دفتر الأستاذ: السجل المحاسبي للقيود)'s references with the bank statement (كشف الحساب)'s references. Sorted for readability.
      */
     public record Reconciliation(Set<String> matched, Set<String> missingAtBank, Set<String> missingInLedger) {
     }

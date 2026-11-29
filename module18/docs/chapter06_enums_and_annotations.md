@@ -18,11 +18,11 @@ metadata instead of ints, bit masks, ordinals and naming conventions.
 
 ## Item 34 - Use enums instead of int constants
 **In short.** Enums are type-safe, namespaced, printable classes that can carry data and constant-specific behaviour.
-**Example.** `CardScheme` holds a PAN prefix and interchange rate. `AMEX` overrides `interchange` with a minimum fee, and
+**Example.** `CardScheme` holds a PAN (رقم البطاقة الأساسي) prefix and interchange (رسوم التبادل بين بنك التاجر وبنك حامل البطاقة) rate. `AMEX` overrides `interchange` with a minimum fee, and
 `fromPan` is an Optional-returning lookup built from a static map.
 **Why it matters.** `int status = 3` in a payment table gets misread, renumbered or confused with another constant set.
-**Java 17/21.** Pattern-matching `switch` over enums is exhaustive without `default` (as switch expressions since 14). Since
-Java 21, enum constants can be qualified in `case` labels of a switch over a sealed interface.
+**Java 17/21.** Pattern-matching `switch` over enums is exhaustive (شمولية: تغطية كل الحالات الممكنة) without `default` (as switch expressions since 14). Since
+Java 21, enum constants can be qualified in `case` labels of a switch over a sealed interface (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً).
 **Pitfalls.** Persisting enums by `ordinal()` (item 35); persist the name or an explicit code.
 **Proof.** `item34_enumsCarryDataAndBehaviour`.
 
@@ -30,14 +30,14 @@ Java 21, enum constants can be qualified in `case` labels of a switch over a sea
 **In short.** `ordinal()` is a position, not data. Store business values in fields.
 **Example.** `SettlementCycleBad.daysToSettle()` uses the ordinal. In `SettlementCycle`, adding `INSTANT` first changed
 `T0.ordinal()` to 1 but kept `daysToSettle()` at 0.
-**Why it matters.** Settlement days, priority levels and fee tiers derived from ordinals silently change when someone reorders constants.
+**Why it matters.** Settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) days, priority levels and fee tiers derived from ordinals silently change when someone reorders constants.
 **Proof.** `item35_ordinalIsNotBusinessData`.
 
 ## Item 36 - Use EnumSet instead of bit fields
 **In short.** `EnumSet` has bit-vector performance with type safety, readable `toString`, and the full `Set` API.
 **Example.** Operator and supervisor roles as `EnumSet<Permission>`. `violatesSeparationOfDuties` checks that nobody holds both
-INITIATE and APPROVE (maker-checker, module01).
-**Why it matters.** Permission bugs are security bugs. `[VIEW_BALANCES, INITIATE_PAYMENT]` in an audit log beats `3`.
+INITIATE and APPROVE (maker-checker (مُنشئ ومُراجع: موافقة شخصين مختلفين), module01).
+**Why it matters.** Permission bugs are security bugs. `[VIEW_BALANCES, INITIATE_PAYMENT]` in an audit (التدقيق) log beats `3`.
 **Java 17/21.** Unchanged. Wrap with `Collections.unmodifiableSet` (or `Set.copyOf`) when exposing it.
 **Proof.** `item36_enumSetForPermissions`.
 
@@ -60,17 +60,17 @@ interface (`<T extends Enum<T> & FeeRule>`) or on any collection of rules.
 ## Item 39 - Prefer annotations to naming patterns
 **In short.** Naming conventions ("fields starting with secret") fail silently and cannot carry parameters. Annotations are
 compiler-checked, targeted and parameterised.
-**Example.** `@Sensitive(keepLast = 4)` on record components, plus a redactor using the Java 16+ `RecordComponent` reflection
+**Example.** `@Sensitive(keepLast = 4)` on record components, plus a redactor using the Java 16+ `RecordComponent` reflection (الانعكاس: فحص الأصناف واستدعاؤها وقت التشغيل)
 API: `CardHolder[name=Jane, pan=************1111, cvv=***, country=DE]`.
-**Why it matters.** Systematic redaction of PANs/CVVs in logs (PCI-DSS) driven by metadata on the data model.
-**Java 17/21.** `ElementType.RECORD_COMPONENT` (16) propagates annotations to the field, accessor and constructor parameter as targeted.
+**Why it matters.** Systematic redaction (حجب البيانات الحساسة) of PANs/CVVs in logs (PCI-DSS (معيار أمان بيانات بطاقات الدفع)) driven by metadata on the data model.
+**Java 17/21.** `ElementType.RECORD_COMPONENT` (16) propagates (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) annotations to the field, accessor and constructor parameter as targeted.
 **Proof.** `item39_annotationDrivenRedaction`.
 
 ## Item 40 - Consistently use the Override annotation
 **In short.** Put `@Override` on every method that should override. The compiler then catches overloads that look like overrides.
 **Example.** `OverloadedPaymentId.equals(OverloadedPaymentId)` overloads instead of overriding, so a HashSet keeps two equal ids.
 `@Override` on it would not compile.
-**Why it matters.** Duplicate payment ids slipping through deduplication.
+**Why it matters.** Duplicate payment ids slipping through deduplication (إزالة التكرار).
 **Java 17/21.** Records generate equals correctly; hand-written classes still need `@Override`.
 **Proof.** `item40_overloadedEqualsLetsDuplicatesThrough`.
 

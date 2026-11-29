@@ -5,10 +5,10 @@ import java.util.regex.Pattern;
 /**
  * Item 6 - Avoid creating unnecessary objects.
  *
- * <p>{@code String.matches} compiles a regex {@link Pattern} on EVERY call; validating millions of IBANs per day that
+ * <p>{@code String.matches} compiles a regex {@link Pattern} on EVERY call; validating millions of IBANs (رقم الحساب المصرفي الدولي) per day that
  * way wastes CPU and allocation. Compile once into a static final constant. Similarly, {@code Long sum} in a loop boxes
  * on each iteration. But do not pool cheap objects "for speed": modern GCs make short-lived objects nearly free, and
- * pools add bugs. Defensive copies (Item 50) are NOT unnecessary objects.
+ * pools add bugs. Defensive copies (نسخة دفاعية تمنع التعديل من الخارج) (Item 50) are NOT unnecessary objects.
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -26,7 +26,7 @@ public final class Item06UnnecessaryObjects {
         return s.matches("[A-Z]{2}\\d{2}[A-Z0-9]{11,30}");
     }
 
-    /** GOOD: reuses the precompiled, immutable, thread-safe Pattern. */
+    /** GOOD: reuses the precompiled, immutable (غير قابل للتغيير بعد الإنشاء), thread-safe (آمن عند الاستخدام من عدة خيوط معاً) Pattern. */
     public static boolean looksLikeIban(String s) {
         return IBAN_SHAPE.matcher(s).matches();
     }

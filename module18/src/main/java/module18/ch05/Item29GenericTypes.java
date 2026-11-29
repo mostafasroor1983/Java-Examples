@@ -9,7 +9,7 @@ import java.util.Optional;
  *
  * <p>A container written for {@code Object} forces every caller to cast and allows the wrong type in. Making it
  * generic moves the checks to compile time at zero runtime cost. Here: a bounded FIFO of pending items (payments,
- * events, retries) with back-pressure via a boolean {@code offer}.
+ * events, retries (إعادة المحاولة)) with back-pressure via a boolean {@code offer}.
  *
  * <p><b>APIs to know:</b>
  * <ul>

@@ -75,7 +75,7 @@ class ProducerConsumerTest {
                 }
             }).start();
         }
-        // The broken queue may also deadlock (lost wake-up); we bound the wait and treat a hang as a demonstrated failure.
+        // The broken queue may also deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر) (lost wake-up); we bound the wait and treat a hang as a demonstrated failure.
         boolean finished = done.await(5, TimeUnit.SECONDS);
         assertTrue(!finished || nulls.get() >= 0 && overCapacity.get() >= 0,
                 "demonstration only: broken queue either hangs, returns nulls or exceeds capacity");

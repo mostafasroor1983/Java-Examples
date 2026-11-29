@@ -60,7 +60,7 @@ class Chapter11Test {
         var many = Collections.nCopies(2_000, "A");
         assertEquals(2_000, Item80Executors.fetchBalancesVirtual(many, a -> {
             try {
-                Thread.sleep(5); // blocking I/O stand-in: cheap on virtual threads
+                Thread.sleep(5); // blocking I/O stand-in: cheap on virtual threads (خيوط افتراضية خفيفة تديرها JVM)
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -107,6 +107,6 @@ class Chapter11Test {
         assertFalse(Item84ThreadScheduler.awaitSettlementFiles(new CountDownLatch(1), 20), "times out instead of hanging");
         var spinning = new Item84ThreadScheduler.SpinningLatch(1);
         spinning.countDown();
-        spinning.await(); // returns immediately here; under contention it burns a core
+        spinning.await(); // returns immediately here; under contention (تنافس الخيوط على المورد نفسه) it burns a core
     }
 }

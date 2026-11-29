@@ -12,9 +12,9 @@ import java.util.Optional;
  *
  * <ol>
  *   <li><b>Index by id</b>: find an account by its id without scanning a list.</li>
- *   <li><b>Aggregate by key</b>: total spend per merchant with {@code merge}.</li>
+ *   <li><b>Aggregate by key</b>: total spend per merchant (التاجر) with {@code merge}.</li>
  *   <li><b>Advanced - complement lookup ("two-sum")</b>:
- *   find two open invoices that exactly match one incoming payment in O(n) instead of checking every pair in O(n^2).
+ *   find two open invoices (فاتورة) that exactly match one incoming payment in O(n) instead of checking every pair in O(n^2).
  *   </li>
  *   <li><b>Advanced - multimap with a composite record key</b>: group transactions by (account, currency) with
  *   {@code computeIfAbsent}. A record key gets correct equals/hashCode for free.</li>
@@ -42,7 +42,7 @@ public final class HashMapUseCases {
 
     public record Posting(String account, String currency, long amountCents) { }
 
-    /** Composite key: two fields, value semantics, immutable - ideal for a map key. */
+    /** Composite key: two fields, value semantics, immutable (غير قابل للتغيير بعد الإنشاء) - ideal for a map key. */
     public record AccountCurrency(String account, String currency) { }
 
     /** Use case 1: an in-memory index of accounts by id. */
@@ -87,7 +87,7 @@ public final class HashMapUseCases {
         return Optional.empty();
     }
 
-    /** Use case 4: postings grouped per (account, currency), each group in original order. */
+    /** Use case 4: postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) grouped per (account, currency), each group in original order. */
     public static Map<AccountCurrency, List<Posting>> groupByAccountAndCurrency(List<Posting> postings) {
         Map<AccountCurrency, List<Posting>> groups = new HashMap<>();
         for (Posting p : postings) {

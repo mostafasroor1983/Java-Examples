@@ -8,18 +8,18 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * Item 90 - Prefer serialization proxies to readObject.
+ * Item 90 - Prefer serialization proxies (وكيل التسلسل: كائن بسيط يُسلسَل بدلاً من الأصلي) to readObject.
  *
- * <p>The outer class stays fully immutable (final fields) and its only "constructor" is the public one. A private
+ * <p>The outer class stays fully immutable (غير قابل للتغيير بعد الإنشاء) (final fields) and its only "constructor" is the public one. A private
  * static nested proxy captures the logical state; {@code writeReplace} serializes the proxy instead of the object; the
- * proxy's {@code readResolve} rebuilds the object THROUGH the public constructor/factory, so all invariants are
+ * proxy's {@code readResolve} rebuilds the object THROUGH the public constructor/factory, so all invariants (ثابت يجب أن يبقى صحيحاً دائماً) are
  * enforced; {@code readObject} on the outer class throws, so a forged stream cannot construct it directly.
  * Records give most of this for free (Java 16+), which is why they are the modern default for serializable values.
  *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
- *   <li>{@code writeReplace}/{@code readResolve}: swap the object during serialization (singletons, serialization proxy).</li>
+ *   <li>{@code writeReplace}/{@code readResolve}: swap the object during serialization (التسلسل: تحويل الكائن إلى بايتات) (singletons, serialization proxy).</li>
  *   <li>{@code readObject}: acts like a public constructor; copy and validate everything.</li>
  *   <li>{@code @Serial} (Java 14): lets the compiler check serialization members like {@code serialVersionUID}.</li>
  * </ul>
@@ -28,7 +28,7 @@ public final class Item90SerializationProxy {
     private Item90SerializationProxy() {
     }
 
-    /** SEPA direct-debit mandate. */
+    /** SEPA (منطقة المدفوعات الموحدة باليورو) direct-debit mandate (تفويض الخصم المباشر). */
     public static final class Mandate implements Serializable {
         @java.io.Serial
         private static final long serialVersionUID = 1L; // Item 86: always explicit

@@ -7,11 +7,11 @@ import java.util.function.Consumer;
 
 /**
  * P11 - Batch processor: buffers items and flushes when size reaches `batchSize` or when `flush()` is called
- * (a scheduler would call it on a timer). Flush of a failing batch keeps the items for retry. Thread-safe.
+ * (a scheduler would call it on a timer). Flush of a failing batch keeps the items for retry (إعادة المحاولة). Thread-safe (آمن عند الاستخدام من عدة خيوط معاً).
  *
  * <p><b>APIs to know:</b>
  * <ul>
- *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable (غير قابل للتغيير بعد الإنشاء) copies; reject {@code null}s.</li>
  * </ul>
  */
 public final class P11BatchProcessor<T> {

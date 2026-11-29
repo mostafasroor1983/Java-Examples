@@ -3,7 +3,7 @@ package module02.p01_equalshashcode;
 import java.util.Objects;
 
 /**
- * BAD: equals() overridden, hashCode() not. Two "equal" accounts land in different HashMap buckets,
+ * BAD: equals() overridden, hashCode() not. Two "equal" accounts land in different HashMap buckets (خانة في جدول التجزئة),
  * so HashSet.contains() and HashMap.get() lie.
  */
 public class BrokenAccount {

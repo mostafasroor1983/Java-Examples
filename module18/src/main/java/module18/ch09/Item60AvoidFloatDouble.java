@@ -6,7 +6,7 @@ import java.math.BigDecimal;
  * Item 60 - Avoid float and double if exact answers are required.
  *
  * <p>Binary floating point cannot represent 0.10 exactly: {@code 1.03 - 0.42} is {@code 0.6100000000000001}. For money
- * use {@link BigDecimal} (constructed from Strings), or {@code long}/{@code int} minor units when performance matters
+ * use {@link BigDecimal} (constructed from Strings), or {@code long}/{@code int} minor units (أصغر وحدة للعملة مثل السنت) when performance matters
  * and the range fits. double is fine for statistics, risk models and ML features, never for balances.
  *
  * <p><b>APIs to know:</b>
