@@ -27,6 +27,17 @@ import java.util.function.Supplier;
  * </ul>
  * FX quotes shown to a customer must also carry their own expiry (quote id + valid-until) so the executed rate
  * matches the quoted one even if the cache refreshes in between.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ *   <li>{@code compute(k, (key, old) -> new)}: read-modify-write of one entry (atomic on ConcurrentHashMap); {@code null} removes.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
+ *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
+ *   <li>{@code join()}: like {@code get()} but throws the unchecked {@code CompletionException}.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ * </ul>
  */
 public final class FxRateCache {
     private record Timed(CompletableFuture<BigDecimal> rate, Instant loadedAt) {

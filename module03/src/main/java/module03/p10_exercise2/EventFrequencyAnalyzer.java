@@ -12,6 +12,14 @@ import java.util.TreeMap;
 /**
  * Exercise 2: count payment event types and expose top-N. Three implementations of the count step
  * show the evolution from get/put to merge().
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code getOrDefault(k, 0) + 1} vs {@code merge(k, 1, Integer::sum)}: two ways to count; merge is one call.</li>
+ *   <li>{@code Map.Entry.comparingByValue(Comparator.reverseOrder())}: sort entries by value, descending.</li>
+ *   <li>{@code thenComparing(Map.Entry.comparingByKey())}: tie-break by key.</li>
+ *   <li>{@code subList(0, Math.min(n, size))}: top-N without going past the end.</li>
+ * </ul>
  */
 public final class EventFrequencyAnalyzer {
     private final Map<String, Integer> counts = new HashMap<>();

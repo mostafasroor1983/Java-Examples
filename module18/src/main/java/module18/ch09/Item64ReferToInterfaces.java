@@ -12,6 +12,12 @@ import java.util.SequencedCollection;
  * can change without touching callers. Java 21 adds {@link SequencedCollection} (JEP 431): one interface for
  * "ordered with first/last", implemented by List, Deque, LinkedHashSet and more, so methods can accept any of them.
  * Use a class type only when you need class-specific behaviour (e.g. {@code PriorityQueue} ordering).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Sequenced collections (Java 21): {@code getFirst()}, {@code getLast()}, {@code reversed()} on lists, deques and linked maps.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ * </ul>
  */
 public final class Item64ReferToInterfaces {
     private Item64ReferToInterfaces() {

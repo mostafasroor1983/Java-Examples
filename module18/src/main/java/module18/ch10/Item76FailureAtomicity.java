@@ -11,6 +11,13 @@ import java.util.List;
  * objects (nothing to roll back); check parameters and state BEFORE mutating; order the computation so anything that
  * can fail happens first; work on a temporary copy and swap it in at the end. {@link BrokenBatch} posts entries one by
  * one and leaves half a batch on failure; {@link AtomicBatch} validates everything first, then commits.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ * </ul>
  */
 public final class Item76FailureAtomicity {
     private Item76FailureAtomicity() {

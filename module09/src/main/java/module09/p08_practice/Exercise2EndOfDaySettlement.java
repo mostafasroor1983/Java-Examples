@@ -21,6 +21,20 @@ import java.util.function.Function;
  * (run once, by the last arriving thread) aggregates the grand total, before anyone continues. If one region fails or
  * times out, the barrier breaks and every waiting region is released with {@link BrokenBarrierException}, so no
  * partial settlement is published.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code CyclicBarrier}: N threads wait for each other, then all continue; reusable.</li>
+ *   <li>{@code newFixedThreadPool} has an unbounded queue; {@code newCachedThreadPool} has unbounded threads; both can exhaust memory under load.</li>
+ *   <li>{@code shutdownNow()}: interrupts running tasks and returns the queued ones.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ * </ul>
  */
 public final class Exercise2EndOfDaySettlement {
     private Exercise2EndOfDaySettlement() {

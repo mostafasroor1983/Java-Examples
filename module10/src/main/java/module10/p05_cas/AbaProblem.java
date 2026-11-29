@@ -7,6 +7,12 @@ import java.util.concurrent.atomic.AtomicStampedReference;
  * ABA: thread 1 reads A, is preempted; thread 2 changes A->B->A; thread 1's CAS(A, C) succeeds although
  * the world changed underneath it. With references this can corrupt a lock-free stack (a node was freed and reused).
  * Fix: AtomicStampedReference (value + version stamp) - the stamp differs even if the value is back to A.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code AtomicStampedReference}: value plus a version stamp, which prevents the ABA problem.</li>
+ * </ul>
  */
 public final class AbaProblem {
     private AbaProblem() {

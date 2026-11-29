@@ -8,6 +8,14 @@ import java.util.Set;
 /**
  * P04 - Payment lifecycle state machine with an explicit transition table.
  * CREATED -> AUTHORISED -> CAPTURED -> SETTLED; AUTHORISED -> VOIDED; CAPTURED/SETTLED -> REFUNDED; any non-final -> FAILED.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
+ *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code EnumMap}/{@code EnumSet}: compact, fast collections for enum keys.</li>
+ * </ul>
  */
 public final class P04PaymentStateMachine {
     public enum State { CREATED, AUTHORISED, CAPTURED, SETTLED, VOIDED, REFUNDED, FAILED }

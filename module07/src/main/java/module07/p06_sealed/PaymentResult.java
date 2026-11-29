@@ -7,6 +7,13 @@ import java.util.Objects;
 /**
  * Sealed hierarchy: the set of outcomes is closed, so a switch over it is exhaustive without `default`.
  * Adding a new outcome breaks compilation at every switch - which is exactly what you want.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>Pattern matching for switch (Java 21): {@code case Type t ->}; {@code when} adds a guard; no {@code default} needed for sealed types.</li>
+ *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
+ * </ul>
  */
 public sealed interface PaymentResult permits PaymentResult.Success, PaymentResult.Declined, PaymentResult.Pending, PaymentResult.Failed {
 

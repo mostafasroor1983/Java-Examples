@@ -15,6 +15,12 @@ import java.util.Objects;
  * Responsibilities: orchestration only. Business rules live in {@link Account}; persistence guarantees
  * (atomicity, version checks, unique idempotency key) live behind the port. On an optimistic-lock conflict
  * the whole read-modify-write is retried a bounded number of times, then the conflict is surfaced.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
+ * </ul>
  */
 public final class TransferMoneyService {
     public enum Outcome { COMPLETED, DUPLICATE }

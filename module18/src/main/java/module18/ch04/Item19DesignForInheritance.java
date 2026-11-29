@@ -12,6 +12,12 @@ import java.math.BigDecimal;
  *
  * <p>Java 21: {@code javac -Xlint:this-escape} (new in JDK 21) warns about exactly this bug in
  * {@code FeeCalculatorBase}: "possible 'this' escape before subclass is fully initialized".
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ * </ul>
  */
 public final class Item19DesignForInheritance {
     private Item19DesignForInheritance() {

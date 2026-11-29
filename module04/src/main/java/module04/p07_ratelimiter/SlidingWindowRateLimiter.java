@@ -14,6 +14,14 @@ import java.util.function.Supplier;
  * Memory: O(limit) per key. Exact (no boundary burst like fixed windows).
  *
  * Per-key synchronisation on the deque keeps different keys independent.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
+ *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
+ *   <li>{@code ArrayDeque}: the default stack ({@code push}/{@code pop}) and queue ({@code offer}/{@code poll}); no {@code null}s.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ * </ul>
  */
 public final class SlidingWindowRateLimiter {
     private final int limit;

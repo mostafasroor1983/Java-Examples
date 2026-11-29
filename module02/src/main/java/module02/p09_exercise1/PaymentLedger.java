@@ -5,7 +5,14 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** Ledger keyed by a buggy PaymentRef. Demonstrates the symptom; see PaymentLedgerFixed. */
+/**
+ * Ledger keyed by a buggy PaymentRef. Demonstrates the symptom; see PaymentLedgerFixed.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ * </ul>
+ */
 public class PaymentLedger {
     private final Map<PaymentRef, BigDecimal> entries = new HashMap<>();
 

@@ -11,7 +11,21 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-/** Executors, Callable/Future, invokeAll, graceful shutdown, exceptions inside tasks. */
+/**
+ * Executors, Callable/Future, invokeAll, graceful shutdown, exceptions inside tasks.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code newFixedThreadPool} has an unbounded queue; {@code newCachedThreadPool} has unbounded threads; both can exhaust memory under load.</li>
+ *   <li>{@code shutdownNow()}: interrupts running tasks and returns the queued ones.</li>
+ *   <li>{@code awaitTermination(t)}: waits for tasks to finish after {@code shutdown()}.</li>
+ *   <li>{@code invokeAll}: run all tasks and wait for all; {@code invokeAny}: first successful result.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ * </ul>
+ */
 public final class ExecutorDemos {
     private ExecutorDemos() {
     }

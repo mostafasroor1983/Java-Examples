@@ -9,6 +9,11 @@ import java.util.Set;
  * <p>Bit fields ({@code READ | APPROVE}) are unreadable when printed, have a fixed maximum width and no type safety.
  * {@link EnumSet} is internally a bit vector (as fast), but type-safe, readable ({@code [VIEW, APPROVE]}) and a real
  * {@link Set}. Accept {@code Set<Permission>} in APIs; use EnumSet as the implementation.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code EnumMap}/{@code EnumSet}: compact, fast collections for enum keys.</li>
+ * </ul>
  */
 public final class Item36EnumSet {
     private Item36EnumSet() {

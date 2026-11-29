@@ -15,6 +15,17 @@ import java.util.function.Supplier;
 /**
  * Build It #3: money transfer with accounts, idempotent transfers, per-account history, daily outbound limit,
  * and an audit trail. Lock ordering by account id; typed outcomes; injected clock for limits.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
+ *   <li>{@code Collections.unmodifiableX}: a read-only view; changes to the original still show through.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts and Conditions.</li>
+ * </ul>
  */
 public final class MoneyTransferSystem {
     public enum Outcome { COMPLETED, INSUFFICIENT_FUNDS, DAILY_LIMIT_EXCEEDED, UNKNOWN_ACCOUNT, SAME_ACCOUNT, INVALID_AMOUNT, DUPLICATE }

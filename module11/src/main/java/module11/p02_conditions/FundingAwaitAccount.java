@@ -22,6 +22,17 @@ import java.util.concurrent.locks.ReentrantLock;
  * Production caveat: a thread blocked for minutes per payout does not scale, and is lost on restart. Real systems
  * persist the payout as PENDING_FUNDING and re-evaluate on the "funds received" event. This class shows the
  * in-process primitive.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts and Conditions.</li>
+ *   <li>{@code lockInterruptibly()}: waits for the lock but can be cancelled with {@code interrupt()}.</li>
+ *   <li>{@code Condition}: {@code await()} releases the lock while waiting; always wait in a {@code while} loop.</li>
+ *   <li>{@code awaitNanos(t)}: waits up to a timeout and returns the time left ({@code <= 0} means timed out).</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
  */
 public final class FundingAwaitAccount {
     private final ReentrantLock lock = new ReentrantLock();

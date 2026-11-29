@@ -17,6 +17,15 @@ import java.util.Objects;
  *   equals/hashCode/toString with {@link Arrays} methods.</li>
  * </ol>
  * {@link Instant} is already immutable, so no copy is needed (unlike {@code java.util.Date}).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ *   <li>{@code HexFormat} (Java 17): convert bytes to and from hex strings.</li>
+ *   <li>{@code Objects.hash(...)}: easy {@code hashCode}; allocates an array on every call.</li>
+ * </ul>
  */
 public record SignedSettlementBatch(String batchId, List<String> paymentRefs, Instant cutOff, byte[] signature) {
     public SignedSettlementBatch {

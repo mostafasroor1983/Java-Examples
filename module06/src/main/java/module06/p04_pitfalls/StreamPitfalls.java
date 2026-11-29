@@ -6,7 +6,18 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/** Mistakes that pass code review and fail in production. */
+/**
+ * Mistakes that pass code review and fail in production.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code Collectors.toMap}: throws on duplicate keys unless you pass a merge function.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
+ * </ul>
+ */
 public final class StreamPitfalls {
     private StreamPitfalls() {
     }

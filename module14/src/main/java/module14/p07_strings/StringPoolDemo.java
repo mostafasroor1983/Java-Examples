@@ -4,6 +4,11 @@ package module14.p07_strings;
  * String pool: compile-time constants and intern()ed strings live in one table; `==` compares references.
  * Strings are immutable; concatenation in loops allocates; StringBuilder or String.join avoids it.
  * Since JDK 9 strings are Latin-1 compacted (1 byte/char when possible).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code intern()}: returns the canonical pooled copy of the string.</li>
+ * </ul>
  */
 public final class StringPoolDemo {
     private StringPoolDemo() {

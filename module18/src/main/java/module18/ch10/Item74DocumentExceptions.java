@@ -12,6 +12,12 @@ import java.util.Objects;
  * document it once at class level.
  *
  * <p>Class-level: every method throws {@link NullPointerException} if an argument is null.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public final class Item74DocumentExceptions {
     private Item74DocumentExceptions() {

@@ -9,6 +9,19 @@ import java.util.function.Supplier;
 /**
  * thenApply (map), thenCompose (flatMap), thenCombine (zip two), allOf/anyOf (fan-in), thenAccept/thenRun (side effects).
  * Rule: thenCompose when the function returns a future; thenApply when it returns a value.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code supplyAsync}: without an executor it runs on the shared ForkJoinPool, which is bad for blocking calls.</li>
+ *   <li>{@code thenCompose}: chain another async call (flatMap); avoids a future inside a future.</li>
+ *   <li>{@code thenApply}: transform the result when it arrives (map).</li>
+ *   <li>{@code thenCombine}: combine the results of two independent futures.</li>
+ *   <li>{@code allOf}: completes when all complete (result is {@code Void}; read each future with {@code join()}).</li>
+ *   <li>{@code anyOf}: completes with the first future to complete.</li>
+ *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
+ *   <li>Bit tricks: {@code >>>} is an unsigned shift; {@code Integer.bitCount}/{@code numberOfLeadingZeros} work on raw bits.</li>
+ * </ul>
  */
 public final class Composition {
     private Composition() {

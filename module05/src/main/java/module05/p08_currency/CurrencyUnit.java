@@ -4,6 +4,11 @@ package module05.p08_currency;
  * Currencies as TYPES. Each currency is a singleton class, so {@code Amount<EUR>} and {@code Amount<USD>} are
  * different static types and the compiler rejects {@code eur.plus(usd)}. Sealed: the set of supported currencies
  * is closed and reviewed (adding one is a deliberate change, not a typo).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ * </ul>
  */
 public sealed interface CurrencyUnit permits CurrencyUnit.EUR, CurrencyUnit.USD, CurrencyUnit.GBP, CurrencyUnit.JPY {
     String code();

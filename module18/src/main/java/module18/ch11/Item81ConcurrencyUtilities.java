@@ -13,6 +13,15 @@ import java.util.concurrent.TimeUnit;
  * wake-ups). Use {@code java.util.concurrent}: concurrent collections ({@link ConcurrentHashMap#putIfAbsent} for
  * atomic "intern"), synchronizers ({@link CountDownLatch}, Semaphore, CyclicBarrier, Phaser), BlockingQueue. If you
  * must maintain legacy wait/notify code: always wait in a while loop, and prefer notifyAll.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ * </ul>
  */
 public final class Item81ConcurrencyUtilities {
     private static final ConcurrentMap<String, String> CANONICAL_CURRENCIES = new ConcurrentHashMap<>();

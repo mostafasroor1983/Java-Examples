@@ -7,6 +7,11 @@ import java.util.Optional;
 
 /**
  * Exercise 3 v1: naive unbounded cache. Correct for a single thread, but grows forever.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ * </ul>
  */
 public class AccountCache {
     public record Account(String id, BigDecimal balance) {

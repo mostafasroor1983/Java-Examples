@@ -14,6 +14,11 @@ import java.util.Objects;
  *   failure as the cause and the compensation failure as a SUPPRESSED exception, so operations sees both.</li>
  * </ol>
  * This is the smallest possible saga; real ones persist each step so they survive a crash (module15 P16, module16 docs/09).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public final class Exercise2CompensatingTransfer {
     private Exercise2CompensatingTransfer() {

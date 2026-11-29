@@ -16,6 +16,13 @@ import java.util.Objects;
  *
  * <p>Production note: in a real system the PAN never reaches most services. It is tokenised at the edge
  * (a vault / HSM returns a token), and only the PCI-scoped vault holds the clear value.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code String.repeat(n)} (Java 11): the string repeated n times.</li>
+ *   <li>{@code MessageDigest.isEqual}: constant-time comparison, so timing does not leak secrets.</li>
+ *   <li>{@code MessageDigest}/{@code Mac}: hashing and HMAC signatures.</li>
+ * </ul>
  */
 public record CardNumber(String pan) {
     public CardNumber {

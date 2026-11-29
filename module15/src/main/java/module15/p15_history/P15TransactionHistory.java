@@ -14,6 +14,15 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 /**
  * P15 - Transaction history with time-range queries, "balance as of", and pagination.
  * TreeMap keyed by timestamp (ties resolved by sequence) gives O(log n + k) range queries.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code Collections.unmodifiableX}: a read-only view; changes to the original still show through.</li>
+ *   <li>{@code subMap}/{@code headMap}/{@code tailMap}: live views of a key range in a sorted map.</li>
+ *   <li>{@code ReadWriteLock}: many readers or one writer; a read lock cannot be upgraded to a write lock.</li>
+ * </ul>
  */
 public final class P15TransactionHistory {
     public record Tx(long seq, Instant at, String accountId, BigDecimal amount, String description) {

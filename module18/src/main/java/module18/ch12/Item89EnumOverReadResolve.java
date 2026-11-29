@@ -9,6 +9,12 @@ import java.io.Serializable;
  * <p>Deserialization creates a NEW instance, which breaks a classic singleton. {@code readResolve} can substitute the
  * real instance, but every instance field must be transient or an attacker can smuggle a reference out before
  * readResolve runs. An enum singleton gets instance control from the JVM for free, under serialization and reflection.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code writeReplace}/{@code readResolve}: swap the object during serialization (singletons, serialization proxy).</li>
+ *   <li>{@code @Serial} (Java 14): lets the compiler check serialization members like {@code serialVersionUID}.</li>
+ * </ul>
  */
 public final class Item89EnumOverReadResolve {
     private Item89EnumOverReadResolve() {

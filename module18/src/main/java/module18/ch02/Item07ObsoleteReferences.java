@@ -9,6 +9,11 @@ import java.util.EmptyStackException;
  * <p>A class that manages its own memory (array-backed stack, cache, listener list) must null out slots it no longer
  * uses; otherwise the GC still sees them as reachable and a long-running payment service slowly leaks. Other classic
  * leaks: caches without eviction (use bounded caches / TTLs) and listeners that are registered but never removed.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ * </ul>
  */
 public final class Item07ObsoleteReferences {
     private Item07ObsoleteReferences() {

@@ -11,6 +11,12 @@ import java.util.random.RandomGenerator;
  * {@link HexFormat} (Java 17), {@code String.strip/isBlank/repeat} (11), {@code Collectors.teeing} (12),
  * {@code Stream.toList} (16), the {@link RandomGenerator} API (17), sequenced collections (21). Know java.lang,
  * java.util (incl. concurrent and function) and java.io/nio.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Math.floorDiv}/{@code floorMod}: round towards negative infinity; {@code floorMod} is never negative for a positive divisor.</li>
+ *   <li>{@code HexFormat} (Java 17): convert bytes to and from hex strings.</li>
+ * </ul>
  */
 public final class Item59KnowTheLibraries {
     private Item59KnowTheLibraries() {

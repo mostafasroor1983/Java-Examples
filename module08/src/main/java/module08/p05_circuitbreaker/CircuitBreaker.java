@@ -11,6 +11,13 @@ import java.util.function.Supplier;
  * Circuit breaker: CLOSED (normal) -> OPEN after N consecutive failures (fail fast, no calls) ->
  * HALF_OPEN after a cooldown (one trial call) -> CLOSED on success / OPEN on failure.
  * Protects a payments service from hammering a dead provider and lets it recover.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ * </ul>
  */
 public final class CircuitBreaker {
     public enum State { CLOSED, OPEN, HALF_OPEN }

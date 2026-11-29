@@ -6,7 +6,16 @@ import java.util.Comparator;
 import java.util.Deque;
 import java.util.PriorityQueue;
 
-/** ArrayDeque for stacks/queues (never java.util.Stack), PriorityQueue for ordering by priority. */
+/**
+ * ArrayDeque for stacks/queues (never java.util.Stack), PriorityQueue for ordering by priority.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code push}/{@code pop}: stack operations on ArrayDeque (head of the deque); {@code pop} throws when empty.</li>
+ *   <li>{@code Comparator.comparingInt(...).reversed()}: highest first; note that {@code reversed()} flips the whole chain built so far.</li>
+ *   <li>{@code thenComparing(key, Comparator.reverseOrder())}: tie-breaker in descending order for one key only.</li>
+ * </ul>
+ */
 public final class QueueDemos {
     private QueueDemos() {
     }

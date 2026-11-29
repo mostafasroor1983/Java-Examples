@@ -12,6 +12,12 @@ import java.util.concurrent.atomic.AtomicReference;
  * submits "update if still at version N". If another writer got there first, the update is REJECTED (no silent
  * last-writer-wins overwrite), and the caller re-reads and retries or shows a conflict. Readers always see one complete,
  * consistent snapshot through a single volatile read.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ * </ul>
  */
 public final class Exercise1VersionedConfig {
     public record Snapshot(long version, Map<String, Long> limitsMinor) {

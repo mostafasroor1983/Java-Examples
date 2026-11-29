@@ -12,6 +12,12 @@ import java.util.Objects;
  * cross-platform structured formats (JSON, Protocol Buffers, Avro) mapped to explicit DTOs. If you cannot avoid it,
  * install an ALLOW-LIST {@link ObjectInputFilter} (Java 9, JEP 290; JVM-wide filter factories since Java 17, JEP 415)
  * with limits on depth, references and array sizes. Deny-lists are never complete.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code toPlainString()}: the number without scientific notation ({@code 1000}, not {@code 1E+3}).</li>
+ *   <li>{@code ObjectInputFilter} (Java 9): allow-list for deserialization; reject everything else.</li>
+ * </ul>
  */
 public final class Item85AlternativesToSerialization {
     private Item85AlternativesToSerialization() {

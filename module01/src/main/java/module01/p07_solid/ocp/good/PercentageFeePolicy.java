@@ -2,6 +2,12 @@ package module01.p07_solid.ocp.good;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+/**
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ * </ul>
+ */
 
 public final class PercentageFeePolicy implements FeePolicy {
     private final String type;

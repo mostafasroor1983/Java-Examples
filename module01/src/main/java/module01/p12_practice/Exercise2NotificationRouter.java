@@ -14,6 +14,13 @@ import java.util.Optional;
  * preferred channel order; during quiet hours (22:00-07:00) intrusive channels (SMS, push) are skipped; if a channel
  * fails, the next one is tried. Time comes from an injected {@link Clock}, channels are injected, so the router is
  * fully unit-testable without a phone or a mail server.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code Clock}: an injectable time source; pass a fixed clock in tests instead of calling {@code now()} directly.</li>
+ * </ul>
  */
 public final class Exercise2NotificationRouter {
     private Exercise2NotificationRouter() {

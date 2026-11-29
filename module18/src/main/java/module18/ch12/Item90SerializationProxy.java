@@ -15,6 +15,14 @@ import java.util.Objects;
  * proxy's {@code readResolve} rebuilds the object THROUGH the public constructor/factory, so all invariants are
  * enforced; {@code readObject} on the outer class throws, so a forged stream cannot construct it directly.
  * Records give most of this for free (Java 16+), which is why they are the modern default for serializable values.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code writeReplace}/{@code readResolve}: swap the object during serialization (singletons, serialization proxy).</li>
+ *   <li>{@code readObject}: acts like a public constructor; copy and validate everything.</li>
+ *   <li>{@code @Serial} (Java 14): lets the compiler check serialization members like {@code serialVersionUID}.</li>
+ * </ul>
  */
 public final class Item90SerializationProxy {
     private Item90SerializationProxy() {

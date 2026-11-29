@@ -13,6 +13,13 @@ import java.util.concurrent.atomic.AtomicInteger;
  *  - executor submit -> task start; Future.get -> after task completion
  *
  * Each method publishes a plain (non-volatile) int through one of these edges and returns what the reader saw.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>{@code Thread.onSpinWait()}: CPU hint inside a busy-wait loop.</li>
+ * </ul>
  */
 public final class HappensBefore {
     private HappensBefore() {

@@ -7,6 +7,11 @@ import java.util.Optional;
 /**
  * v2: bounded LRU using LinkedHashMap in access-order mode + removeEldestEntry.
  * The idiomatic "LRU in 10 lines" interviewers expect.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code new LinkedHashMap<>(16, 0.75f, true) { removeEldestEntry(...) }}: an LRU cache in a few lines (access order + eviction hook in an anonymous subclass).</li>
+ * </ul>
  */
 public class AccountCacheV2 {
     private final int capacity;

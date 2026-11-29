@@ -17,6 +17,15 @@ import java.util.Objects;
  * remainders (ties broken by position, so results are deterministic and reproducible for audit).
  *
  * <p>Typical uses: splitting a bill between users, allocating interest across sub-accounts, pro-rata fee sharing.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class MoneyAllocator {
     private MoneyAllocator() {

@@ -2,7 +2,14 @@ package module02.p02_mutablekey;
 
 import java.util.Objects;
 
-/** BAD: mutable object used as a HashMap key. Mutating after insertion orphans the entry. */
+/**
+ * BAD: mutable object used as a HashMap key. Mutating after insertion orphans the entry.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Objects.hash(...)}: easy {@code hashCode}; allocates an array on every call.</li>
+ * </ul>
+ */
 public class MutablePaymentKey {
     private String merchantId;
     private String orderId;

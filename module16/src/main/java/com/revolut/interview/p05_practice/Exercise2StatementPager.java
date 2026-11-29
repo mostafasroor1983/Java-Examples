@@ -15,6 +15,12 @@ import java.util.Optional;
  * 20..39") shifts when new transactions arrive, so the user sees duplicates. Each transaction gets a monotonically
  * increasing sequence number; the cursor encodes "older than sequence N" (Base64, so clients treat it as opaque).
  * Appends are thread-safe; a malformed or tampered cursor is rejected.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code orElse(v)} always evaluates {@code v}; use {@code orElseGet(supplier)} for expensive defaults.</li>
+ * </ul>
  */
 public final class Exercise2StatementPager {
     public record Txn(long seq, String description, BigDecimal amount) { }

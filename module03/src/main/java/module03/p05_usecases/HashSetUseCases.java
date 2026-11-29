@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /**
  * {@link HashSet}: unique elements with O(1) average {@code add}/{@code contains}. No ordering.
@@ -19,6 +20,14 @@ import java.util.TreeSet;
  *   <li><b>Advanced - longest streak</b>: the longest run of consecutive active days in O(n) without sorting:
  *   only start counting at a day whose previous day is absent.</li>
  * </ol>
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code add(e)}: returns false if the element was already present.</li>
+ *   <li>{@code retainAll(other)}: keeps only common elements (intersection); modifies the set.</li>
+ *   <li>{@code removeAll(other)}: removes the other set's elements (difference); modifies the set.</li>
+ *   <li>{@code stream().toList()} (Java 16+): returns an unmodifiable list.</li>
+ * </ul>
  */
 public final class HashSetUseCases {
     private HashSetUseCases() {
@@ -27,40 +36,41 @@ public final class HashSetUseCases {
     public record Transfer(String id, String destinationCountry) {
     }
 
-    /** Result of comparing the ledger's references with the bank statement's references. Sorted for readability. */
+    /**
+     * Result of comparing the ledger's references with the bank statement's references. Sorted for readability.
+     */
     public record Reconciliation(Set<String> matched, Set<String> missingAtBank, Set<String> missingInLedger) {
     }
 
-    /** Use case 1: process each event id once, in arrival order, ignoring redeliveries. */
+    /**
+     * Use case 1: process each event id once, in arrival order, ignoring redeliveries.
+     * We use Set collection as container for unique elements
+     */
     public static List<String> processOnce(List<String> deliveredEventIds) {
         Set<String> seen = new HashSet<>();
-        List<String> processed = new ArrayList<>();
         for (String id : deliveredEventIds) {
-            if (seen.add(id)) {                        // false = already seen, so skip it
-                processed.add(id);
-            }
+            seen.add(id);
         }
-        return processed;
+        return new ArrayList<>(seen);
     }
 
-    /** Use case 2: the transfers that must be blocked because of their destination country. */
+    /**
+     * Use case 2: the transfers that must be blocked because of their destination country.
+     */
     public static List<Transfer> blocked(List<Transfer> transfers, Set<String> blockedCountries) {
-        Set<String> blockedSet = new HashSet<>(blockedCountries); // O(1) contains, whatever set the caller passed
-        List<Transfer> result = new ArrayList<>();
-        for (Transfer t : transfers) {
-            if (blockedSet.contains(t.destinationCountry())) {
-                result.add(t);
-            }
-        }
-        return result;
+        return transfers.stream()
+                .filter(transfer -> blockedCountries.contains(transfer.destinationCountry))
+                .toList();
     }
 
-    /** Use case 3: compare two sets of references. The inputs are not modified (we work on copies). */
-    public static Reconciliation reconcile(Collection<String> ledgerRefs, Collection<String> bankRefs) {
+    /**
+     * Use case 3: compare two sets of references. The inputs are not modified (we work on copies).
+     */
+    public static Reconciliation reconcileOld(Collection<String> ledgerRefs, Collection<String> bankRefs) {
         Set<String> ledger = new HashSet<>(ledgerRefs);
         Set<String> bank = new HashSet<>(bankRefs);
-
         Set<String> matched = new HashSet<>(ledger);
+
         matched.retainAll(bank);                       // intersection
         Set<String> missingAtBank = new HashSet<>(ledger);
         missingAtBank.removeAll(bank);                 // ledger minus bank
@@ -70,8 +80,32 @@ public final class HashSetUseCases {
         return new Reconciliation(new TreeSet<>(matched), new TreeSet<>(missingAtBank), new TreeSet<>(missingInLedger));
     }
 
-    /** Use case 4: length of the longest run of consecutive days in {@code activeDays} (duplicates allowed). */
-    public static int longestStreak(Collection<LocalDate> activeDays) {
+
+    /**
+     * Use case 3: compare two sets of references. The inputs are not modified (we work on copies).
+     */
+    public static Reconciliation reconcile(Collection<String> ledgerRefs, Collection<String> bankRefs) {
+
+        Set<String> missedAtBank = ledgerRefs.stream()
+                .filter(t -> !bankRefs.contains(t))
+                .collect(Collectors.toSet());
+
+        Set<String> missedAtLedger = bankRefs.stream()
+                .filter(t -> !ledgerRefs.contains(t))
+                .collect(Collectors.toSet());
+
+        Set<String> matched = bankRefs.stream()
+                .filter(t -> ledgerRefs.contains(t))
+                .collect(Collectors.toSet());
+
+        return new Reconciliation(matched, missedAtBank, missedAtLedger);
+
+    }
+
+    /**
+     * Use case 4: length of the longest run of consecutive days in {@code activeDays} (duplicates allowed).
+     */
+    public static int longestStreakOld(Collection<LocalDate> activeDays) {
         Set<LocalDate> days = new HashSet<>(activeDays);
         int best = 0;
         for (LocalDate day : days) {
@@ -85,5 +119,23 @@ public final class HashSetUseCases {
             best = Math.max(best, length);
         }
         return best;                                   // each day is visited at most twice overall: O(n)
+    }
+
+    public static int longestStreak(Collection<LocalDate> activeDays) {
+        Set<LocalDate> sortedDays = new TreeSet<>(activeDays);
+
+        int longestStreak = 0;
+        int streak = 1;
+
+        for (LocalDate day : sortedDays) {
+            if (sortedDays.contains(day.plusDays(1))) {
+                streak++;
+            } else if (streak > longestStreak) {
+                longestStreak = streak;
+                streak = 1;
+            }
+        }
+
+        return longestStreak;
     }
 }

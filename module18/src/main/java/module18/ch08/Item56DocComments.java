@@ -13,6 +13,13 @@ import java.math.RoundingMode;
  * targets 21 so it is used below. Run {@code javadoc -Xdoclint} to catch missing tags.
  *
  * <p>Thread safety: this class is stateless and therefore thread-safe.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public final class Item56DocComments {
     private Item56DocComments() {

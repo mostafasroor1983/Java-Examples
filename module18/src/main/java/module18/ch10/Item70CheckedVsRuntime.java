@@ -9,6 +9,12 @@ import java.math.BigDecimal;
  * decline carries a decline code and a retry-after hint the caller can act on. Runtime exception: precondition
  * violations ({@code IllegalArgumentException} for a negative amount): the caller has a bug. Never subclass
  * {@code Error}. Give checked exceptions accessor methods for the recovery information, not just a message.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public final class Item70CheckedVsRuntime {
     private Item70CheckedVsRuntime() {

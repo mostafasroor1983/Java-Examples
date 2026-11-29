@@ -3,7 +3,16 @@ package module09.p02_sync;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 
-/** Four counters: one broken, three correct in different ways. Tests hammer them with N threads. */
+/**
+ * Four counters: one broken, three correct in different ways. Tests hammer them with N threads.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code LongAdder}: striped counter, faster than AtomicLong under contention; {@code sum()} is not a snapshot.</li>
+ * </ul>
+ */
 public final class Counters {
     private Counters() {
     }

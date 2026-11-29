@@ -14,6 +14,13 @@ import java.util.OptionalLong;
  * collection (return an empty collection), use Optional for fields, parameters or map values, return null from an
  * Optional-returning method, or box primitives ({@link OptionalLong}). Prefer {@code orElseThrow()} (Java 10) to
  * {@code get()}.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ *   <li>{@code orElse(v)} always evaluates {@code v}; use {@code orElseGet(supplier)} for expensive defaults.</li>
+ * </ul>
  */
 public final class Item55Optionals {
     private static final Map<String, BigDecimal> LIMITS = Map.of("ACC-1", new BigDecimal("500"));

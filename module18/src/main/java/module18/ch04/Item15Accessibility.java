@@ -9,6 +9,12 @@ import java.util.List;
  * details can change. Watch out for {@code public static final} ARRAYS: the reference is final but the contents are
  * mutable, so any caller can rewrite the list of supported currencies. Expose an unmodifiable List or a copy.
  * Java 9 modules ({@code module-info.java} with selective {@code exports}) add a further layer.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ * </ul>
  */
 public final class Item15Accessibility {
     private Item15Accessibility() {

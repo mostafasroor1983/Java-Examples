@@ -16,6 +16,12 @@ import java.util.function.Supplier;
  *
  * <p>Safety: hedge only IDEMPOTENT reads (balance lookup, FX quote, KYC status). Hedging a payment submission without an
  * idempotency key is how you pay twice.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code whenComplete}: side effect on completion; does not change the result.</li>
+ *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
+ * </ul>
  */
 public final class Exercise2HedgedRequest {
     private Exercise2HedgedRequest() {

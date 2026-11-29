@@ -9,6 +9,16 @@ import java.util.Objects;
 /**
  * Build It #2: cart with add/remove/update quantity, subtotal, composable discounts, totals never negative.
  * Thread-safe per cart (one user), discount rules are pure functions over an immutable snapshot.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ * </ul>
  */
 public final class ShoppingCart {
     public record Line(String sku, String name, BigDecimal unitPrice, int quantity) {

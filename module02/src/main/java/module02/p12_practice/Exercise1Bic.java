@@ -11,6 +11,11 @@ import java.util.Objects;
  * {@code DEUTDEFF} and {@code DEUTDEFFXXX} identify the SAME institution. If you compare raw strings, a payment
  * screening list keyed by BIC misses one of the two spellings. The fix is to normalise once in the constructor; then
  * the record's generated equals/hashCode are automatically consistent with the domain meaning.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ * </ul>
  */
 public record Exercise1Bic(String value) {
     public Exercise1Bic {

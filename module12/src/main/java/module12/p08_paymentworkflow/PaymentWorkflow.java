@@ -13,6 +13,20 @@ import java.util.function.Supplier;
 /**
  * End-to-end async payment: validate -> fraud check (timeout + fallback to manual review) -> debit ->
  * notify (fire-and-forget, failures logged not propagated). Includes retry with bounded attempts.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code wait}/{@code notifyAll}: only while holding the monitor; always wait in a {@code while} loop.</li>
+ *   <li>{@code thenCompose}: chain another async call (flatMap); avoids a future inside a future.</li>
+ *   <li>{@code thenApply}: transform the result when it arrives (map).</li>
+ *   <li>{@code exceptionally(fn)}: replace a failure with a fallback value.</li>
+ *   <li>{@code whenComplete}: side effect on completion; does not change the result.</li>
+ *   <li>{@code orTimeout(d)} (Java 9): fails with {@code TimeoutException} if not done in time.</li>
+ *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
+ *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
+ * </ul>
  */
 public final class PaymentWorkflow {
     public enum Status { APPROVED, MANUAL_REVIEW, DECLINED }

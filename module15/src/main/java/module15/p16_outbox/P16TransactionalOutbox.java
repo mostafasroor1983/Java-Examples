@@ -28,6 +28,13 @@ import java.util.function.Consumer;
  * </ol>
  * The "database" here is a lock-protected in-memory simulation so the protocol can be tested with failure injection.
  * In production the outbox is a real table (often relayed by CDC such as Debezium) and the broker is Kafka or similar.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
+ *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
+ * </ul>
  */
 public final class P16TransactionalOutbox {
 

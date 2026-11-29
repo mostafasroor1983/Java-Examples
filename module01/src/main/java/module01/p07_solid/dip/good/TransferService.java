@@ -3,7 +3,14 @@ package module01.p07_solid.dip.good;
 import java.math.BigDecimal;
 import java.util.Objects;
 
-/** GOOD: depends on the Ledger abstraction, injected by the caller. */
+/**
+ * GOOD: depends on the Ledger abstraction, injected by the caller.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
+ */
 public final class TransferService {
     private final Ledger ledger;
 

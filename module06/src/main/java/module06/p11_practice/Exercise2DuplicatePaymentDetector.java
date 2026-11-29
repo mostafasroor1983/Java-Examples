@@ -16,6 +16,17 @@ import java.util.stream.Collectors;
  * 10.0 and 10.00 match) and occur within a time window of each other. Typical cause: a customer double-tapping "pay" or
  * a client retrying without an idempotency key. Group by a normalised key, sort each group by time, and compare
  * neighbours. Output is deterministic (sorted by first payment id).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code stripTrailingZeros()}: {@code 2.50} to {@code 2.5}; can produce {@code 1E+3}, print with {@code toPlainString()}.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
+ *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code Duration.between(a, b)}: elapsed time between two instants.</li>
+ * </ul>
  */
 public final class Exercise2DuplicatePaymentDetector {
     private Exercise2DuplicatePaymentDetector() {

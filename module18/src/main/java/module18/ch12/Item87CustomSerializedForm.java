@@ -15,6 +15,12 @@ import java.util.List;
  * field), which ties you to it forever and can be slow or overflow the stack. Write the LOGICAL content instead:
  * mark implementation fields {@code transient}, and write a compact form in {@code writeObject}/{@code readObject}.
  * Here the transaction log stores only the entry count and the entries; the derived running total is recomputed.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code readObject}: acts like a public constructor; copy and validate everything.</li>
+ *   <li>{@code @Serial} (Java 14): lets the compiler check serialization members like {@code serialVersionUID}.</li>
+ * </ul>
  */
 public final class Item87CustomSerializedForm {
     private Item87CustomSerializedForm() {

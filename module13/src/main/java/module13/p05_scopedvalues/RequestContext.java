@@ -7,6 +7,14 @@ import java.util.concurrent.StructuredTaskScope;
  * ScopedValue (preview in 21): an immutable value bound for the dynamic extent of a call and automatically
  * inherited by subtasks forked in a StructuredTaskScope. Replaces ThreadLocal for request metadata
  * (trace id, tenant, authenticated user) - no leaks, no manual propagation, no remove().
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code ThreadLocal}: one value per thread; call {@code remove()} in thread pools or it leaks to the next task.</li>
+ *   <li>{@code ScopedValue} (Java 21 preview): an immutable value visible only inside a scope; replaces ThreadLocal for context.</li>
+ *   <li>{@code StructuredTaskScope} (Java 21 preview): subtasks live inside a scope; failure or timeout cancels the rest.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ * </ul>
  */
 public final class RequestContext {
     public record Context(String traceId, String customerId) {

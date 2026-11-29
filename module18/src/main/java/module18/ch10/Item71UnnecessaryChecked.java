@@ -10,6 +10,13 @@ import java.util.Optional;
  * compose with lambdas/streams. Alternatives: return an {@link Optional} (no detail needed), a result type with the
  * reason, or split into a state-testing method plus an unchecked action. Here a lookup that "throws
  * AccountNotFoundException" becomes an Optional, which streams use directly.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code flatMap}: map each element to a stream (or Optional) and flatten the results.</li>
+ * </ul>
  */
 public final class Item71UnnecessaryChecked {
     private Item71UnnecessaryChecked() {

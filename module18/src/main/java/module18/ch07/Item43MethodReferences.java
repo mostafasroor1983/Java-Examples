@@ -12,6 +12,12 @@ import java.util.Map;
  * ({@code Integer::parseInt}), bound ({@code prefix::concat}), unbound ({@code String::strip}), class constructor
  * ({@code ArrayList::new}) and array constructor ({@code int[]::new}). When the lambda is clearer (short parameter
  * names that explain intent, or a long class name), keep the lambda.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ * </ul>
  */
 public final class Item43MethodReferences {
     private Item43MethodReferences() {

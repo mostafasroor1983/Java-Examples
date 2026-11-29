@@ -133,6 +133,18 @@ class CollectionUseCasesTest {
                     "the C -> A cycle terminates and the source is excluded; X is upstream, not reachable");
             assertTrue(ArrayDequeUseCases.reachableWithin(transfers, "D", 5).isEmpty());
         }
+
+
+        @Test
+        void advanced_fundTracingWithinHops2() {
+            var transfers = List.of(new TransferEdge("A", "B"), new TransferEdge("B", "C"), new TransferEdge("C", "D"),
+                    new TransferEdge("C", "A"), new TransferEdge("X", "A"), new TransferEdge("B", "E"));
+            assertEquals(Set.of("B"), ArrayDequeUseCases.reachableWithin2(transfers, "A", 1));
+            assertEquals(Set.of("B", "C", "E"), ArrayDequeUseCases.reachableWithin2(transfers, "A", 2));
+            assertEquals(Set.of("B", "C", "D", "E"), ArrayDequeUseCases.reachableWithin2(transfers, "A", 10),
+                    "the C -> A cycle terminates and the source is excluded; X is upstream, not reachable");
+            assertTrue(ArrayDequeUseCases.reachableWithin2(transfers, "D", 5).isEmpty());
+        }
     }
 
     @Nested
@@ -140,15 +152,18 @@ class CollectionUseCasesTest {
         @Test
         void urgentFirstThenOldestFirst() {
             List<String> order = PriorityQueueUseCases.processingOrder(List.of(
-                    new PaymentJob("low-1", Urgency.LOW, 1), new PaymentJob("normal-5", Urgency.NORMAL, 5),
-                    new PaymentJob("urgent-9", Urgency.URGENT, 9), new PaymentJob("normal-2", Urgency.NORMAL, 2),
+                    new PaymentJob("low-1", Urgency.LOW, 1),
+                    new PaymentJob("normal-5", Urgency.NORMAL, 5),
+                    new PaymentJob("urgent-9", Urgency.URGENT, 9),
+                    new PaymentJob("normal-2", Urgency.NORMAL, 2),
                     new PaymentJob("urgent-3", Urgency.URGENT, 3)));
             assertEquals(List.of("urgent-3", "urgent-9", "normal-2", "normal-5", "low-1"), order);
         }
 
         @Test
         void topKLargestTransactions() {
-            var ts = List.of(new PriorityQueueUseCases.Transaction("a", bd("5")),
+            var ts = List.of(
+                    new PriorityQueueUseCases.Transaction("a", bd("5")),
                     new PriorityQueueUseCases.Transaction("b", bd("900")),
                     new PriorityQueueUseCases.Transaction("c", bd("42")),
                     new PriorityQueueUseCases.Transaction("d", bd("1000")),
@@ -161,11 +176,17 @@ class CollectionUseCasesTest {
 
         @Test
         void advanced_kWayMergeOfRegionalFeeds() {
-            var eu = List.of(new FeedEvent("eu1", 1), new FeedEvent("eu2", 6));
-            var us = List.of(new FeedEvent("us1", 2), new FeedEvent("us2", 3), new FeedEvent("us3", 9));
+            var eu = List.of(new FeedEvent("eu1", 1),
+                    new FeedEvent("eu2", 6));
+            var us = List.of(new FeedEvent("us1", 2),
+                    new FeedEvent("us2", 3),
+                    new FeedEvent("us3", 9));
+
             var apac = List.of(new FeedEvent("ap1", 6));
+
             List<String> merged = PriorityQueueUseCases.mergeFeeds(List.of(eu, us, List.of(), apac)).stream()
                     .map(FeedEvent::id).toList();
+
             assertEquals(List.of("eu1", "us1", "us2", "eu2", "ap1", "us3"), merged, "ties broken by feed order");
             assertTrue(PriorityQueueUseCases.mergeFeeds(List.of()).isEmpty());
         }
@@ -205,8 +226,8 @@ class CollectionUseCasesTest {
 
         @Test
         void advanced_twoInvoicesMatchAPayment() {
-            var invoices = List.of(new Invoice("I1", 12_000), new Invoice("I2", 4_550), new Invoice("I3", 7_450),
-                    new Invoice("I4", 5_000));
+            var invoices = List.of(new Invoice("I1", 12_000), new Invoice("I2", 4_550),
+                    new Invoice("I3", 7_450), new Invoice("I4", 5_000));
             assertEquals(List.of("I2", "I3"), HashMapUseCases.matchTwoInvoices(invoices, 12_000).orElseThrow()
                     .stream().map(Invoice::id).toList());
             assertEquals(Optional.empty(), HashMapUseCases.matchTwoInvoices(invoices, 10_000),
@@ -233,7 +254,10 @@ class CollectionUseCasesTest {
         @Test
         void feeTierByFloorEntry() {
             var fees = new TreeMapUseCases.FeeSchedule()
-                    .tier(bd("0"), bd("1.00")).tier(bd("100"), bd("2.50")).tier(bd("1000"), bd("5.00"));
+                    .tier(bd("0"), bd("1.00"))
+                    .tier(bd("100"), bd("2.50"))
+                    .tier(bd("1000"), bd("5.00"));
+
             assertEquals(bd("1.00"), fees.feeFor(bd("99.99")));
             assertEquals(bd("2.50"), fees.feeFor(bd("100")), "bracket lower bound is inclusive");
             assertEquals(bd("5.00"), fees.feeFor(bd("250000")));
@@ -243,8 +267,10 @@ class CollectionUseCasesTest {
         @Test
         void totalForDateRange() {
             var daily = new TreeMap<LocalDate, BigDecimal>(Map.of(
-                    LocalDate.of(2026, 1, 1), bd("10"), LocalDate.of(2026, 1, 2), bd("20"),
-                    LocalDate.of(2026, 1, 5), bd("50"), LocalDate.of(2026, 2, 1), bd("999")));
+                    LocalDate.of(2026, 1, 1), bd("10"),
+                    LocalDate.of(2026, 1, 2), bd("20"),
+                    LocalDate.of(2026, 1, 5), bd("50"),
+                    LocalDate.of(2026, 2, 1), bd("999")));
             assertEquals(bd("80"), TreeMapUseCases.totalBetween(daily, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31)));
             assertEquals(bd("20"), TreeMapUseCases.totalBetween(daily, LocalDate.of(2026, 1, 2), LocalDate.of(2026, 1, 4)));
         }
@@ -261,9 +287,11 @@ class CollectionUseCasesTest {
             assertEquals(10_050L, book.bestAsk());
             assertEquals(10_000L, book.bestBid(), "highest bid first");
 
-            assertEquals(List.of(new Fill(10_050, 5), new Fill(10_100, 2)), book.marketBuy(7));
+            assertEquals(List.of(new Fill(10_050, 5),
+                    new Fill(10_100, 2)), book.marketBuy(7));
             assertEquals(10_100L, book.bestAsk(), "partially consumed level stays with 3 left");
-            assertEquals(List.of(new Fill(10_100, 3), new Fill(10_200, 10)), book.marketBuy(100), "book runs dry");
+            assertEquals(List.of(new Fill(10_100, 3),
+                    new Fill(10_200, 10)), book.marketBuy(100), "book runs dry");
             assertNull(book.bestAsk());
         }
 
@@ -300,6 +328,7 @@ class CollectionUseCasesTest {
             var basket = LinkedHashMapUseCases.basket(List.of("milk", "bread", "milk", "eggs", "bread", "milk"));
             assertEquals(List.of("milk", "bread", "eggs"), List.copyOf(basket.keySet()));
             assertEquals(List.of(3, 2, 1), List.copyOf(basket.values()));
+            assertEquals(Map.of("milk", 3, "bread", 2, "eggs", 1), basket);
         }
 
         @Test
@@ -324,6 +353,15 @@ class CollectionUseCasesTest {
                     LinkedHashMapUseCases.firstUnique(List.of("R1", "R2", "R1", "R3", "R2", "R4")));
             assertEquals(Optional.empty(), LinkedHashMapUseCases.firstUnique(List.of("R1", "R1")));
         }
+
+        @Test
+        void advanced_firstUniqueIndex() {
+            assertEquals(1, LinkedHashMapUseCases.firstUniqueIndex("SWISS"));
+            assertEquals(5, LinkedHashMapUseCases.firstUniqueIndex("DLBBLMD"));
+            assertEquals(-1, LinkedHashMapUseCases.firstUniqueIndex("LKFFKL"));
+            assertThrows(IllegalArgumentException.class, () -> LinkedHashMapUseCases.firstUniqueIndex(null));
+        }
+
     }
 
     @Nested
@@ -336,8 +374,8 @@ class CollectionUseCasesTest {
 
         @Test
         void blockedDestinationCountries() {
-            var blocked = HashSetUseCases.blocked(List.of(
-                    new Transfer("t1", "DE"), new Transfer("t2", "KP"), new Transfer("t3", "IR")), Set.of("KP", "IR"));
+            var blocked = HashSetUseCases.blocked(List.of(new Transfer("t1", "DE"),
+                    new Transfer("t2", "KP"), new Transfer("t3", "IR")), Set.of("KP", "IR"));
             assertEquals(List.of("t2", "t3"), blocked.stream().map(Transfer::id).toList());
         }
 
@@ -372,7 +410,9 @@ class CollectionUseCasesTest {
 
         @Test
         void nextSettlementDateOnOrAfter() {
-            var dates = List.of(LocalDate.of(2026, 3, 2), LocalDate.of(2026, 3, 4), LocalDate.of(2026, 3, 9));
+            var dates = List.of(LocalDate.of(2026, 3, 2),
+                    LocalDate.of(2026, 3, 4),
+                    LocalDate.of(2026, 3, 9));
             assertEquals(Optional.of(LocalDate.of(2026, 3, 4)),
                     TreeSetUseCases.nextSettlementDate(dates, LocalDate.of(2026, 3, 3)));
             assertEquals(Optional.of(LocalDate.of(2026, 3, 4)),

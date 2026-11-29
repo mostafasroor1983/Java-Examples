@@ -4,7 +4,18 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Nested records, defensive copies, Optional component handled via overload, and a local record in a method. */
+/**
+ * Nested records, defensive copies, Optional component handled via overload, and a local record in a method.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ *   <li>{@code orElse(v)} always evaluates {@code v}; use {@code orElseGet(supplier)} for expensive defaults.</li>
+ * </ul>
+ */
 public record PaymentRequest(String id, Money amount, Counterparty from, Counterparty to, List<String> tags, String reference) {
 
     public record Counterparty(String accountId, String name) {

@@ -4,9 +4,16 @@ package module03.p02_hashmapinternals;
  * What HashMap does with a key (JDK 8+):
  * 1. h = key.hashCode()
  * 2. spread: h ^ (h >>> 16)   (mix high bits into low bits because index uses only low bits)
- * 3. index = (n - 1) & hash   (n = table length, always a power of two)
+ * 3. index = (n - 1) &amp; hash   (n = table length, always a power of two)
  * 4. bucket: linked list; converted to a red-black tree when a bucket has >= 8 nodes and n >= 64
  * 5. resize when size > capacity * 0.75 (default load factor); doubles the table, splits buckets
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Integer.bitCount(n) == 1}: true only when {@code n} is a power of two.</li>
+ *   <li>{@code -1 >>> Integer.numberOfLeadingZeros(cap - 1)}: rounds up to the next power of two, minus one (the trick inside {@code HashMap.tableSizeFor}).</li>
+ *   <li>{@code >>>}: unsigned right shift, fills with zeros (used in {@code h ^ (h >>> 16)}).</li>
+ * </ul>
  */
 public final class HashMapInternals {
     public static final int TREEIFY_THRESHOLD = 8;

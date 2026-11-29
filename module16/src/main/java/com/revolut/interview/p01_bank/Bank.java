@@ -4,7 +4,17 @@ import java.util.Currency;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Account registry: open is idempotent-safe via putIfAbsent, lookup returns Optional. */
+/**
+ * Account registry: open is idempotent-safe via putIfAbsent, lookup returns Optional.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
+ * </ul>
+ */
 public final class Bank {
     private final ConcurrentHashMap<AccountId, Account> accounts = new ConcurrentHashMap<>();
 

@@ -4,7 +4,15 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/** GOOD: implements only what it can honour. */
+/**
+ * GOOD: implements only what it can honour.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
+ */
 public final class RefundService implements Refunder {
     private final List<String> refunds = new ArrayList<>();
 

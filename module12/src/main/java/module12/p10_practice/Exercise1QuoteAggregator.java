@@ -18,6 +18,20 @@ import java.util.function.Function;
  * ({@code completeOnTimeout(null)} / {@code exceptionally(null)}), so one bad provider never fails the whole quote.
  * The customer gets the best rate (the highest amount of target currency per unit). If NO provider answers in time,
  * the aggregate fails with a clear exception so the app can show "pricing unavailable".
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
+ *   <li>{@code reversed()} flips the whole comparator chain so far; {@code reverseOrder()} gives descending natural order.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code flatMap}: map each element to a stream (or Optional) and flatten the results.</li>
+ *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
+ *   <li>{@code thenApply}: transform the result when it arrives (map).</li>
+ *   <li>{@code allOf}: completes when all complete (result is {@code Void}; read each future with {@code join()}).</li>
+ *   <li>{@code exceptionally(fn)}: replace a failure with a fallback value.</li>
+ *   <li>{@code completeOnTimeout(v, d)} (Java 9): completes with a default value if not done in time.</li>
+ *   <li>Bit tricks: {@code >>>} is an unsigned shift; {@code Integer.bitCount}/{@code numberOfLeadingZeros} work on raw bits.</li>
+ * </ul>
  */
 public final class Exercise1QuoteAggregator {
     private Exercise1QuoteAggregator() {

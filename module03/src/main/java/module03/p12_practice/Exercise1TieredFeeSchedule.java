@@ -13,6 +13,12 @@ import java.util.TreeMap;
  * <p>Fee percentage depends on the amount band: [0, 1000) 1.0%, [1000, 10000) 0.5%, [10000, +inf) 0.25%. Lookup is
  * {@code floorEntry(amount)}: O(log n) and no if-else ladder. The schedule must start at zero (no gap below the first
  * tier) and must not contain duplicate thresholds. A minimum fee applies.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code floorEntry(amount)}: the tier whose lower bound is the greatest &lt;= amount.</li>
+ *   <li>{@code Collections.unmodifiableNavigableMap(map)}: read-only view that keeps the navigation methods.</li>
+ * </ul>
  */
 public final class Exercise1TieredFeeSchedule {
     private final NavigableMap<BigDecimal, BigDecimal> percentByLowerBound;

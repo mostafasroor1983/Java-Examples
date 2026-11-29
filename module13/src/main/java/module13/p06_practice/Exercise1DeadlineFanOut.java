@@ -20,6 +20,17 @@ import java.util.function.Function;
  * one virtual thread per account, with ONE deadline for the whole screen. Accounts answered in time are shown; late ones
  * are marked TIMED_OUT and their threads are interrupted (cancelled) so nothing keeps running after we answered;
  * failures are reported per account without failing the screen.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code newVirtualThreadPerTaskExecutor()} (Java 21): one virtual thread per task; {@code close()} waits for all tasks.</li>
+ *   <li>{@code shutdownNow()}: interrupts running tasks and returns the queued ones.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ * </ul>
  */
 public final class Exercise1DeadlineFanOut {
     private Exercise1DeadlineFanOut() {

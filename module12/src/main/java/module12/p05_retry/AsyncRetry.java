@@ -23,6 +23,17 @@ import java.util.function.Supplier;
  *   <li><b>Overall deadline</b>: the caller's SLA bounds the total time, not just the attempt count.</li>
  * </ul>
  * Safety: retrying a money-moving call requires the SAME idempotency key on every attempt; the supplier must capture it.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>{@code whenComplete}: side effect on completion; does not change the result.</li>
+ *   <li>{@code orTimeout(d)} (Java 9): fails with {@code TimeoutException} if not done in time.</li>
+ *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
+ *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ * </ul>
  */
 public final class AsyncRetry {
     private final int maxAttempts;

@@ -26,6 +26,16 @@ import java.math.BigDecimal;
  *   <li>{@link #applyJava17} uses only <b>Java 17</b> features: sealed types, records and {@code instanceof} patterns.</li>
  * </ul>
  * Tests assert that both produce identical results for every (state, command) combination.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Record pattern (Java 21): {@code case Type(var a, var b) ->} checks the type and unpacks the record in one step.</li>
+ *   <li>Pattern matching for switch (Java 21): {@code case Type t ->}; {@code when} adds a guard; no {@code default} needed for sealed types.</li>
+ *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public final class TransactionLifecycle {
     private TransactionLifecycle() {

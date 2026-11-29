@@ -7,6 +7,17 @@ import java.util.concurrent.CompletionException;
 /**
  * exceptionally (recover), handle (map both paths), whenComplete (observe), exceptionallyCompose (recover async).
  * Exceptions propagate down the chain wrapped in CompletionException; join() rethrows CompletionException, get() ExecutionException.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code thenApply}: transform the result when it arrives (map).</li>
+ *   <li>{@code exceptionally(fn)}: replace a failure with a fallback value.</li>
+ *   <li>{@code handle((result, error) -> ...)}: always runs; sees either the result or the exception.</li>
+ *   <li>{@code whenComplete}: side effect on completion; does not change the result.</li>
+ *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
+ *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ * </ul>
  */
 public final class ErrorHandling {
     private ErrorHandling() {

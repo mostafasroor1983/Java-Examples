@@ -9,6 +9,13 @@ import java.math.RoundingMode;
  * <p>Utility classes (static helpers only) should not be instantiable or subclassable. Making the class abstract does
  * not work (a subclass can be instantiated). A private constructor that throws {@link AssertionError} documents the
  * intent and also blocks reflective instantiation from inside the class.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.divide}: pass a scale and {@code RoundingMode}, otherwise {@code 1/3} throws {@code ArithmeticException}.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
+ * </ul>
  */
 public final class Item04Noninstantiable {
     private Item04Noninstantiable() {

@@ -7,6 +7,11 @@ import java.util.Objects;
 /**
  * Kata 1: "Implement a bank account". Invariants: balance never negative, every change recorded,
  * single currency, thread-safe. Lock is private so callers cannot interfere.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class Account {
     public enum Kind { DEPOSIT, WITHDRAWAL }

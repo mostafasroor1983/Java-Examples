@@ -14,6 +14,12 @@ import java.time.LocalDate;
  * a method, can change the computed UID and break compatibility), use {@link Serial} (Java 14) on serialization
  * members so the compiler checks them, and never make inner classes serializable. Records (Java 16) are the safer
  * option: they serialize by component and deserialize THROUGH the canonical constructor.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code @Serial} (Java 14): lets the compiler check serialization members like {@code serialVersionUID}.</li>
+ * </ul>
  */
 public final class Item86SerializableWithCaution {
     private Item86SerializableWithCaution() {

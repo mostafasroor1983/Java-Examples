@@ -3,7 +3,15 @@ package com.revolut.interview.p04_ratelimiter;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 
-/** Kata 4c: token bucket per key. Bursts up to capacity, steady rate afterwards, O(1) per key. */
+/**
+ * Kata 4c: token bucket per key. Bursts up to capacity, steady rate afterwards, O(1) per key.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ * </ul>
+ */
 public final class TokenBucketRateLimiter implements RateLimiter {
     private static final class Bucket {
         double tokens;

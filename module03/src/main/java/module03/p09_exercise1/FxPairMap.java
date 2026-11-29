@@ -10,6 +10,13 @@ import java.util.Optional;
 /**
  * Exercise 1: FX pair lookup. Key is a record (base, quote). Provides direct, inverse and
  * cross-rate-through-USD lookups. Shows why a composite record key beats string concatenation.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code record Pair(base, quote)}: a composite map key with equals/hashCode generated.</li>
+ *   <li>{@code Optional.ofNullable(map.get(k))}: missing rate becomes an empty Optional.</li>
+ *   <li>{@code setScale(SCALE, RoundingMode.HALF_EVEN)}: fixed decimal places with banker's rounding.</li>
+ * </ul>
  */
 public final class FxPairMap {
     public record Pair(String base, String quote) {

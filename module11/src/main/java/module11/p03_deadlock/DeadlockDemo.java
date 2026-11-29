@@ -10,6 +10,14 @@ import java.util.concurrent.TimeUnit;
  * Classic deadlock: two transfers lock accounts in opposite order.
  * The demo uses latches to force the interleaving deterministically, then detects the deadlock with ThreadMXBean
  * and interrupts nothing (intrinsic locks cannot be interrupted) - the threads are left as daemons.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>{@code ThreadMXBean}: JVM monitoring; {@code findDeadlockedThreads()} detects deadlocks.</li>
+ *   <li>{@code ManagementFactory}: JMX beans for memory, GC, threads and class loading statistics.</li>
+ * </ul>
  */
 public final class DeadlockDemo {
     private DeadlockDemo() {

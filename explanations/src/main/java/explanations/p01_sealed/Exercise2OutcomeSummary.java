@@ -13,6 +13,14 @@ import java.util.Map;
  * so the report order is stable), how many failures are retryable, and how many pending checks are overdue at
  * {@code now}. Written as one loop with a pattern switch, because it accumulates several results at once (a loop is
  * clearer than several streams here).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Record pattern (Java 21): {@code case Type(var a, var b) ->} checks the type and unpacks the record in one step.</li>
+ *   <li>Pattern matching for switch (Java 21): {@code case Type t ->}; {@code when} adds a guard; no {@code default} needed for sealed types.</li>
+ *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
+ *   <li>{@code EnumMap}/{@code EnumSet}: compact, fast collections for enum keys.</li>
+ * </ul>
  */
 public final class Exercise2OutcomeSummary {
     private Exercise2OutcomeSummary() {

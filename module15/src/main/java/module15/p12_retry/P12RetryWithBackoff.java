@@ -9,6 +9,12 @@ import java.util.function.Supplier;
 
 /**
  * P12 - Retry with exponential backoff, jitter and a retryable predicate. Sleeping is injected so tests run instantly.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>{@code getSuppressed()}: secondary exceptions (e.g. from {@code close()}) attached to the main one.</li>
+ * </ul>
  */
 public final class P12RetryWithBackoff {
     public interface Sleeper {

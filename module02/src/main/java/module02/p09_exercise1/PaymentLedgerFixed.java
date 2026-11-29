@@ -5,7 +5,16 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** Same ledger, correct key: idempotent record + reliable find. */
+/**
+ * Same ledger, correct key: idempotent record + reliable find.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ * </ul>
+ */
 public class PaymentLedgerFixed {
     private final Map<PaymentRefFixed, BigDecimal> entries = new HashMap<>();
 

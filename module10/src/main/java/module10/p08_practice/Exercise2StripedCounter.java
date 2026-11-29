@@ -11,6 +11,13 @@ import java.util.concurrent.atomic.AtomicLongArray;
  * {@link AtomicLongArray} so neighbouring cells do not share a 64-byte cache line (false sharing). The trade-off:
  * {@code sum()} is not an atomic snapshot while increments continue, which is fine for metrics and wrong for balances.
  * In production use {@link java.util.concurrent.atomic.LongAdder}; this exercise shows how it works.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code ThreadLocalRandom.current()}: per-thread random numbers without contention.</li>
+ *   <li>Bit tricks: {@code >>>} is an unsigned shift; {@code Integer.bitCount}/{@code numberOfLeadingZeros} work on raw bits.</li>
+ * </ul>
  */
 public final class Exercise2StripedCounter {
     private static final int PAD = 8; // 8 longs = 64 bytes

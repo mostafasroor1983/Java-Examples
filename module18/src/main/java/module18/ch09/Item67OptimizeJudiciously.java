@@ -11,6 +11,11 @@ import java.util.function.Supplier;
  * decisions that limit performance forever (mutable public types that force defensive copies everywhere, chatty
  * APIs). Measure before and after with a profiler or JMH; most "optimisations" do nothing or hurt. The helper below
  * measures; it is NOT a benchmark harness (no warm-up, no forks: see module14).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ * </ul>
  */
 public final class Item67OptimizeJudiciously {
     private Item67OptimizeJudiciously() {

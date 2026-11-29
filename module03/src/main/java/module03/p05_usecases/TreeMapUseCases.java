@@ -2,12 +2,9 @@ package module03.p05_usecases;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.NavigableMap;
-import java.util.TreeMap;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * {@link TreeMap}: keys kept sorted (red-black tree, O(log n)), with "nearest key" and range queries.
@@ -20,6 +17,15 @@ import java.util.TreeMap;
  *   <li><b>Advanced - interval overlap</b>: reject a maintenance window that overlaps a booked one by looking
  *   only at its two neighbours ({@code floorEntry}/{@code ceilingEntry}), O(log n).</li>
  * </ol>
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code floorEntry(k)} / {@code ceilingEntry(k)}: nearest entry with key &lt;= k / &gt;= k, or {@code null}.</li>
+ *   <li>{@code firstEntry()} / {@code pollFirstEntry()}: smallest entry; the poll version also removes it.</li>
+ *   <li>{@code new TreeMap<>(Comparator.reverseOrder())}: keys sorted descending, so first = highest.</li>
+ *   <li>{@code subMap(from, true, to, true)}: a live view of a key range.</li>
+ *   <li>{@code merge(k, q, Long::sum)}: add to an existing level or create it.</li>
+ * </ul>
  */
 public final class TreeMapUseCases {
     private TreeMapUseCases() {
@@ -28,11 +34,15 @@ public final class TreeMapUseCases {
     public record Fill(long priceCents, long quantity) {
     }
 
-    /** Use case 1: fee tiers keyed by the lower bound of each amount bracket. */
+    /**
+     * Use case 1: fee tiers keyed by the lower bound of each amount bracket.
+     */
     public static final class FeeSchedule {
         private final NavigableMap<BigDecimal, BigDecimal> feeByLowerBound = new TreeMap<>();
 
-        /** Amounts from {@code lowerBound} up to the next tier pay {@code fee}. */
+        /**
+         * Amounts from {@code lowerBound} up to the next tier pay {@code fee}.
+         */
         public FeeSchedule tier(BigDecimal lowerBound, BigDecimal fee) {
             feeByLowerBound.put(lowerBound, fee);
             return this;
@@ -47,9 +57,11 @@ public final class TreeMapUseCases {
         }
     }
 
-    /** Use case 2: daily totals keyed by date; sum an inclusive date range. */
-    public static BigDecimal totalBetween(NavigableMap<LocalDate, BigDecimal> dailyTotals,
-                                          LocalDate fromInclusive, LocalDate toInclusive) {
+    /**
+     * Use case 2: daily totals keyed by date; sum an inclusive date range.
+     */
+    public static BigDecimal totalBetweenOld(NavigableMap<LocalDate, BigDecimal> dailyTotals,
+                                             LocalDate fromInclusive, LocalDate toInclusive) {
         BigDecimal sum = BigDecimal.ZERO;
         for (BigDecimal v : dailyTotals.subMap(fromInclusive, true, toInclusive, true).values()) {
             sum = sum.add(v);                          // only the keys in range are visited
@@ -57,10 +69,26 @@ public final class TreeMapUseCases {
         return sum;
     }
 
-    /** Use case 3: a minimal order book (price in cents -> resting quantity). Not thread-safe. */
+
+    public static BigDecimal totalBetween(NavigableMap<LocalDate, BigDecimal> dailyTotals,
+                                          LocalDate fromInclusive, LocalDate toInclusive) {
+        Optional<BigDecimal> totalAmount = dailyTotals.subMap(fromInclusive, toInclusive)
+                .entrySet()
+                .stream()
+                .map(Map.Entry::getValue)
+                .reduce(BigDecimal::add);
+        return totalAmount.orElse(BigDecimal.ZERO);
+    }
+
+    /**
+     * Use case 3: a minimal order book (price in cents -> resting quantity). Not thread-safe.
+     */
     public static final class OrderBook {
-        private final NavigableMap<Long, Long> asks = new TreeMap<>();                           // cheapest first
-        private final NavigableMap<Long, Long> bids = new TreeMap<>(Comparator.reverseOrder()); // highest first
+        // cheapest first, we use it to maintain the lowest value
+        private final NavigableMap<Long, Long> asks = new TreeMap<>();
+
+        // highest first, we use it to maintain the highest value
+        private final NavigableMap<Long, Long> bids = new TreeMap<>(Comparator.reverseOrder());
 
         public void addAsk(long priceCents, long quantity) {
             asks.merge(priceCents, quantity, Long::sum);  // same price level aggregates
@@ -78,8 +106,10 @@ public final class TreeMapUseCases {
             return bids.isEmpty() ? null : bids.firstKey(); // firstKey of a reversed map = highest price
         }
 
-        /** Buys up to {@code quantity}, cheapest asks first; returns the fills (may be partial if the book runs dry). */
-        public List<Fill> marketBuy(long quantity) {
+        /**
+         * Buys up to {@code quantity}, cheapest asks first; returns the fills (may be partial if the book runs dry).
+         */
+        public List<Fill> marketBuyOld(long quantity) {
             List<Fill> fills = new ArrayList<>();
             long remaining = quantity;
             while (remaining > 0 && !asks.isEmpty()) {
@@ -95,13 +125,43 @@ public final class TreeMapUseCases {
             }
             return fills;
         }
+
+        public List<Fill> marketBuy(long quantity) {
+            List<Fill> fills = new ArrayList<>();
+
+            long requiredQunatity = quantity;
+
+            while (!asks.isEmpty() && requiredQunatity > 0) {
+                Map.Entry<Long, Long> entry = asks.pollFirstEntry();
+                long centsAmount = entry.getKey();
+                long quan = entry.getValue();
+                if (requiredQunatity >= quan) {
+                    fills.add(new Fill(centsAmount, quan));
+                    asks.remove(centsAmount);
+                    requiredQunatity -= quan;
+                } else {
+                    fills.add(new Fill(centsAmount, requiredQunatity));
+                    asks.put(centsAmount, quan - requiredQunatity);
+                    requiredQunatity = 0;
+                }
+
+            }
+
+            return fills;
+        }
+
     }
 
-    /** Use case 4: non-overlapping booked windows, keyed by start (end exclusive). */
+
+    /**
+     * Use case 4: non-overlapping booked windows, keyed by start (end exclusive).
+     */
     public static final class MaintenanceCalendar {
         private final NavigableMap<Long, Long> endByStart = new TreeMap<>();
 
-        /** Books [start, end) if it overlaps nothing. @return false if it overlaps an existing window. */
+        /**
+         * Books [start, end) if it overlaps nothing. @return false if it overlaps an existing window.
+         */
         public boolean book(long start, long end) {
             if (end <= start) {
                 throw new IllegalArgumentException("end must be after start");

@@ -16,6 +16,12 @@ import java.util.concurrent.TimeoutException;
  *   <li>Still unknown: return {@link Outcome.Unknown}. The payment is parked for reconciliation against the
  *   provider's settlement file, and is never retried as a new payment.</li>
  * </ol>
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
+ * </ul>
  */
 public final class AmbiguousOutcomeHandler {
 

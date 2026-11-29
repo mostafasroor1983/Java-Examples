@@ -9,6 +9,11 @@ import java.util.concurrent.atomic.AtomicInteger;
  * genuinely right (closing a read-only stream after the data has been read), name the variable {@code ignored} and
  * say WHY in a comment, and preferably still record it (a metric or debug log). Otherwise handle, translate or
  * propagate.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ * </ul>
  */
 public final class Item77DontIgnoreExceptions {
     public static final AtomicInteger SWALLOWED_CLOSE_FAILURES = new AtomicInteger();

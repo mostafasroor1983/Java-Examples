@@ -14,6 +14,13 @@ import java.util.stream.Collectors;
  * modify local variables, return early, throw checked exceptions, or access several stages' values at once. Overusing
  * streams produces unreadable pipelines. Pick whichever reads better, name lambda parameters well, extract helper
  * methods, and never use {@code char} streams for text processing. Both versions below produce identical results.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
+ *   <li>Downstream collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
+ * </ul>
  */
 public final class Item45StreamsJudiciously {
     private Item45StreamsJudiciously() {

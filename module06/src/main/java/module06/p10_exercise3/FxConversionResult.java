@@ -11,6 +11,20 @@ import java.util.stream.Collectors;
 /**
  * Exercise 3: convert a multi-currency list of balances to a reporting currency.
  * Missing rates are collected as failures instead of aborting the whole batch.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
+ *   <li>{@code Collectors.partitioningBy(pred)}: a {@code Map<Boolean, ...>} that always has both keys.</li>
+ *   <li>Downstream collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
+ * </ul>
  */
 public final class FxConversionResult {
     public record Balance(String accountId, String currency, BigDecimal amount) {

@@ -9,6 +9,11 @@ import java.util.Arrays;
  * constructors and does not work with final fields. If you must, deep-copy mutable state (here the limits array).
  * Prefer a copy constructor or a static copy factory: explicit, works with final fields, no checked exceptions.
  * Arrays are the one place where {@code array.clone()} is the idiomatic copy.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ * </ul>
  */
 public final class Item13Clone {
     private Item13Clone() {

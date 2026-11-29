@@ -12,6 +12,15 @@ import java.util.Map;
  * where most fields are unused depending on the type (item 23), a nullable boxed {@code Integer} (item 61), and an array
  * indexed by type for totals (item 37). The "after" is a sealed hierarchy of immutable records, an enum, an exhaustive
  * pattern switch (Java 21) and an {@link EnumMap}. Both compute the same net effect on the account, which the test proves.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>Record pattern (Java 21): {@code case Type(var a, var b) ->} checks the type and unpacks the record in one step.</li>
+ *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
+ *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
+ *   <li>{@code EnumMap}/{@code EnumSet}: compact, fast collections for enum keys.</li>
+ * </ul>
  */
 public final class Exercise2LegacyRefactor {
     private Exercise2LegacyRefactor() {

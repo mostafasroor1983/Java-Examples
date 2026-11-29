@@ -11,6 +11,11 @@ import java.util.stream.StreamSupport;
  * ({@code collection.stream()}), while a returned Stream cannot be used in a for-each loop without an adapter.
  * Return a List/Collection when the result fits in memory; return a Stream only for huge or lazily produced
  * sequences (and document that it must be closed if it holds resources). Adapters are shown for completeness.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ * </ul>
  */
 public final class Item47CollectionReturnType {
     private Item47CollectionReturnType() {

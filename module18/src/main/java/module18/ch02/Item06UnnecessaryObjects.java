@@ -9,6 +9,11 @@ import java.util.regex.Pattern;
  * way wastes CPU and allocation. Compile once into a static final constant. Similarly, {@code Long sum} in a loop boxes
  * on each iteration. But do not pool cheap objects "for speed": modern GCs make short-lived objects nearly free, and
  * pools add bugs. Defensive copies (Item 50) are NOT unnecessary objects.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Pattern.compile}: compile a regex once (as a constant) and reuse it.</li>
+ * </ul>
  */
 public final class Item06UnnecessaryObjects {
     private static final Pattern IBAN_SHAPE = Pattern.compile("[A-Z]{2}\\d{2}[A-Z0-9]{11,30}");

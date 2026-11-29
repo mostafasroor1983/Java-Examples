@@ -8,6 +8,12 @@ import java.util.List;
  * Stack: per-thread frames holding locals and references; freed on return; StackOverflowError on deep recursion.
  * Heap: objects shared by all threads, managed by GC; OutOfMemoryError when exhausted.
  * Escape analysis may scalar-replace short-lived objects (allocating "on the stack" conceptually).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
+ *   <li>{@code Runtime.getRuntime()}: memory and CPU information about the running JVM.</li>
+ * </ul>
  */
 public final class HeapVsStack {
     private HeapVsStack() {

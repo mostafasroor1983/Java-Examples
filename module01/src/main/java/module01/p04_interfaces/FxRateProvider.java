@@ -6,6 +6,13 @@ import java.util.Optional;
 /**
  * Interface = contract. Default methods give behaviour that is derived from the abstract ones,
  * static methods give factories; implementations stay tiny.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.divide}: pass a scale and {@code RoundingMode}, otherwise {@code 1/3} throws {@code ArithmeticException}.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
+ * </ul>
  */
 public interface FxRateProvider {
 

@@ -6,7 +6,15 @@ import java.util.Map;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
-/** TreeMap = red-black tree: sorted keys, O(log n), navigation methods (floor/ceiling/subMap). */
+/**
+ * TreeMap = red-black tree: sorted keys, O(log n), navigation methods (floor/ceiling/subMap).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code floorEntry(k)}: entry with the greatest key &lt;= k, or {@code null}.</li>
+ *   <li>{@code subMap(from, fromIncl, to, toIncl)}: a live view of the keys in a range.</li>
+ * </ul>
+ */
 public final class TreeMapDemos {
     private TreeMapDemos() {
     }

@@ -11,6 +11,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * Production thread pools: explicit ThreadPoolExecutor with a bounded queue, named threads, and a
  * rejection policy you chose on purpose. Executors.newFixedThreadPool hides an unbounded queue.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BlockingQueue}: {@code put()} blocks when full, {@code take()} blocks when empty, which gives natural backpressure.</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code ThreadPoolExecutor}: core/max threads, a bounded queue and a rejection policy for overload.</li>
+ *   <li>{@code shutdownNow()}: interrupts running tasks and returns the queued ones.</li>
+ *   <li>{@code awaitTermination(t)}: waits for tasks to finish after {@code shutdown()}.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
  */
 public final class PoolFactory {
     private PoolFactory() {

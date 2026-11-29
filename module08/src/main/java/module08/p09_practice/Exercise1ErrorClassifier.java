@@ -15,6 +15,12 @@ import java.util.concurrent.TimeoutException;
  * classifier walks the cause chain and uses the most specific KNOWN cause. Unknown exceptions map to 500 with a generic
  * message: internal messages (SQL, hostnames, stack details) are never returned to clients. The walk is protected
  * against cycles (a cause chain can be circular).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ * </ul>
  */
 public final class Exercise1ErrorClassifier {
     private Exercise1ErrorClassifier() {

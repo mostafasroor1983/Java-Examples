@@ -13,6 +13,12 @@ import java.util.Objects;
  *                 |   \-> Reversed (auth released, nothing captured)
  *                 \-> Failed (from Initiated or Authorised)
  * </pre>
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public sealed interface TxState {
     String txId();

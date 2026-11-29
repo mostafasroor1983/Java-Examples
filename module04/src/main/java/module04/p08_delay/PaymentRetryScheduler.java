@@ -22,6 +22,17 @@ import java.util.function.Predicate;
  *
  * <p>In-memory caveat: pending retries are lost on restart. Production systems persist the retry state
  * (DB row with {@code next_attempt_at}, or a broker with delayed delivery) so a crash does not lose payments.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code DelayQueue}: {@code take()} returns an element only after its delay has expired.</li>
+ *   <li>{@code CopyOnWriteArrayList}: every write copies the array; reads never lock and never throw ConcurrentModificationException.</li>
+ *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
+ *   <li>{@code Thread.ofPlatform()} (Java 21): builder for normal OS threads (name, daemon...).</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ * </ul>
  */
 public final class PaymentRetryScheduler implements AutoCloseable {
 

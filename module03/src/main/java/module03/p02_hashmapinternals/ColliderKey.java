@@ -7,6 +7,11 @@ import java.util.Objects;
  * Once the bucket has 8+ nodes and table >= 64 the bucket becomes a red-black tree.
  * Because ColliderKey implements Comparable, lookups in the treeified bucket are O(log n)
  * instead of O(n). Without Comparable, HashMap falls back to identity/class-name tiebreaks.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Comparable}: lets HashMap order keys inside a treeified bucket, so colliding keys are found in O(log n) instead of a scan.</li>
+ * </ul>
  */
 public record ColliderKey(String id) implements Comparable<ColliderKey> {
     public ColliderKey {

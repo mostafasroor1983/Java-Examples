@@ -7,6 +7,11 @@ import java.util.stream.Stream;
 /**
  * Streams are lazy: nothing runs until a terminal operation, and elements flow one at a time through
  * the whole pipeline (vertical processing). Short-circuiting ops (findFirst, limit, anyMatch) stop early.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ * </ul>
  */
 public final class LazyEvaluation {
     private LazyEvaluation() {

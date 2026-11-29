@@ -2,6 +2,12 @@ package module02.p12_practice;
 
 import java.util.Locale;
 import java.util.Objects;
+/**
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ * </ul>
+ */
 
 public record Exercise1BicV2(String bic) {
 

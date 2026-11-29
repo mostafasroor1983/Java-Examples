@@ -17,6 +17,15 @@ import java.util.function.Supplier;
  * Kata 3: "Design a payment processing service". Flow: create (PENDING) -> fraud checks -> authorise (hold funds)
  * -> capture (settle to merchant) or refund. Idempotent create by payment id, explicit state transitions,
  * a clock for deterministic tests, and a tiny in-memory store.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
+ *   <li>{@code computeIfPresent(k, f)}: updates only an existing key; returning {@code null} removes it.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ * </ul>
  */
 public final class PaymentService {
     private final Bank bank;

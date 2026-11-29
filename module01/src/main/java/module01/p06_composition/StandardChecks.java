@@ -3,7 +3,15 @@ package module01.p06_composition;
 import java.math.BigDecimal;
 import java.util.Set;
 
-/** Reusable rule factories; each is small, testable and combinable. */
+/**
+ * Reusable rule factories; each is small, testable and combinable.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
+ */
 public final class StandardChecks {
     private StandardChecks() {}
 

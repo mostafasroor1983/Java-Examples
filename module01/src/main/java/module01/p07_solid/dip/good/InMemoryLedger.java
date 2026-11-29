@@ -3,6 +3,12 @@ package module01.p07_solid.dip.good;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+/**
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
+ */
 
 public final class InMemoryLedger implements Ledger {
     public record Entry(String from, String to, BigDecimal amount) {

@@ -15,6 +15,12 @@ import java.util.Date;
  * (2) re-check every invariant, throwing {@link InvalidObjectException}. Never call overridable methods from it.
  * Note: fields cannot be final if readObject must assign copies, which is one more reason to prefer the
  * serialization proxy (Item 90) or a record.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code readObject}: acts like a public constructor; copy and validate everything.</li>
+ *   <li>{@code @Serial} (Java 14): lets the compiler check serialization members like {@code serialVersionUID}.</li>
+ * </ul>
  */
 public final class Item88DefensiveReadObject {
     private Item88DefensiveReadObject() {

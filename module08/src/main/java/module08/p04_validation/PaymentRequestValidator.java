@@ -14,6 +14,18 @@ import java.util.Set;
  *
  * <p>Error messages are stable codes plus a human hint and NEVER echo the submitted value: rejected input is
  * exactly the kind of data (PANs pasted into the reference field, injection payloads) you don't want in logs.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code stripTrailingZeros()}: {@code 2.50} to {@code 2.5}; can produce {@code 1E+3}, print with {@code toPlainString()}.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ * </ul>
  */
 public final class PaymentRequestValidator {
     public record Request(String debtorIban, String creditorIban, BigDecimal amount, String currency, String reference) {

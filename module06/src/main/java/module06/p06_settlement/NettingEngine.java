@@ -20,6 +20,20 @@ import java.util.stream.Stream;
  * <p>Stream techniques: {@code flatMap} (one payment becomes two signed legs), nested {@code groupingBy} with
  * {@code TreeMap} factories (deterministic ordering for audit), {@code reducing(ZERO, BigDecimal::add)} for exact sums
  * (never {@code mapToDouble().sum()}), and a zero-sum invariant check per currency.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Sequenced collections (Java 21): {@code getFirst()}, {@code getLast()}, {@code reversed()} on lists, deques and linked maps.</li>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code ArrayDeque}: the default stack ({@code push}/{@code pop}) and queue ({@code offer}/{@code poll}); no {@code null}s.</li>
+ *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
+ *   <li>{@code reversed()} flips the whole comparator chain so far; {@code reverseOrder()} gives descending natural order.</li>
+ *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
+ * </ul>
  */
 public final class NettingEngine {
     public record Payment(String payer, String payee, String currency, BigDecimal amount) {

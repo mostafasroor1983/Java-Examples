@@ -18,6 +18,14 @@ import java.util.List;
  *
  * <p>Limitations: no detection of deadlocks across JVMs or in the database (the DB reports those), livelocks, or
  * threads waiting forever on a Condition/latch that nobody will signal (that is not a lock cycle).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code ThreadMXBean}: JVM monitoring; {@code findDeadlockedThreads()} detects deadlocks.</li>
+ *   <li>{@code ManagementFactory}: JMX beans for memory, GC, threads and class loading statistics.</li>
+ * </ul>
  */
 public final class DeadlockDetector {
     private final ThreadMXBean mx = ManagementFactory.getThreadMXBean();

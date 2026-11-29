@@ -8,6 +8,16 @@ import java.util.List;
 /**
  * Every flavour of pattern matching over the sealed PaymentOutcome:
  * type patterns, record deconstruction, nested patterns, guards, `case null`, and the exhaustiveness guarantee.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Record pattern (Java 21): {@code case Type(var a, var b) ->} checks the type and unpacks the record in one step.</li>
+ *   <li>Pattern matching for switch (Java 21): {@code case Type t ->}; {@code when} adds a guard; no {@code default} needed for sealed types.</li>
+ *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code Duration.between(a, b)}: elapsed time between two instants.</li>
+ * </ul>
  */
 public final class PatternMatchingDemo {
     private PatternMatchingDemo() {

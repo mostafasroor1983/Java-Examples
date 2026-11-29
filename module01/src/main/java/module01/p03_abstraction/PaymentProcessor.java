@@ -5,6 +5,12 @@ import java.math.BigDecimal;
 /**
  * Abstraction: callers depend on "what" (process a payment) not "how" (card network, bank rails).
  * The abstract class owns the invariant workflow; subclasses supply the varying step.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public abstract class PaymentProcessor {
 

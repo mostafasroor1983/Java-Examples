@@ -14,6 +14,15 @@ import java.util.function.Supplier;
  * <p>Callers that cannot get a permit within the wait time are rejected (fail fast: map to 503 / retry later) instead of
  * piling up. The permit is ALWAYS released in {@code finally}, even if the call throws. In-flight and peak counters make
  * the guarantee observable (and testable).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code updateAndGet(fn)}: atomic update with a function; it may run more than once, so keep it side-effect free.</li>
+ *   <li>{@code Semaphore}: N permits to limit concurrency; release in {@code finally}; {@code tryAcquire} does not block.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
  */
 public final class Exercise1ConcurrencyLimitedClient {
     public static final class TooBusyException extends RuntimeException {

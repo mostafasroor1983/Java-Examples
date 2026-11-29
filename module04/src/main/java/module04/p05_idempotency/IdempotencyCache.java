@@ -13,6 +13,14 @@ import java.util.function.Supplier;
  *
  * computeIfAbsent runs the supplier at most once per key - this is the atomic "claim" step.
  * Entries carry a TTL and are evicted lazily on access and eagerly via purgeExpired().
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ *   <li>{@code compute(k, (key, old) -> new)}: read-modify-write of one entry (atomic on ConcurrentHashMap); {@code null} removes.</li>
+ *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ * </ul>
  */
 public final class IdempotencyCache<R> {
     private record Entry<R>(R response, Instant expiresAt) {

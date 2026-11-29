@@ -6,6 +6,12 @@ import java.util.regex.Pattern;
 
 /**
  * Value object with normalisation: "Bob@Example.COM" equals "bob@example.com".
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ *   <li>{@code Pattern.compile}: compile a regex once (as a constant) and reuse it.</li>
+ * </ul>
  */
 public final class Email {
     private static final Pattern SIMPLE = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");

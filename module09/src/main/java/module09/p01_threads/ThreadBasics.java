@@ -4,7 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Creating, naming, joining, daemon threads, interruption, uncaught exception handlers. */
+/**
+ * Creating, naming, joining, daemon threads, interruption, uncaught exception handlers.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
+ */
 public final class ThreadBasics {
     private ThreadBasics() {
     }

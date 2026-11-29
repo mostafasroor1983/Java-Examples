@@ -11,6 +11,17 @@ import java.util.stream.Collectors;
 /**
  * Exercise 1: risk report. For each account: number of debits, largest debit, total debit volume;
  * flag accounts whose debit volume exceeds a threshold, sorted by volume desc.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Sequenced collections (Java 21): {@code getFirst()}, {@code getLast()}, {@code reversed()} on lists, deques and linked maps.</li>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
+ *   <li>{@code reversed()} flips the whole comparator chain so far; {@code reverseOrder()} gives descending natural order.</li>
+ *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ * </ul>
  */
 public final class RiskReport {
     public record AccountRisk(String accountId, long debitCount, BigDecimal largestDebit, BigDecimal debitVolume, boolean flagged) {

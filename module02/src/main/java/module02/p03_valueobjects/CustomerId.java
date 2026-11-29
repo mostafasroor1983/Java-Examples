@@ -3,7 +3,14 @@ package module02.p03_valueobjects;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Typed ID: prevents passing a wallet id where a customer id is expected. */
+/**
+ * Typed ID: prevents passing a wallet id where a customer id is expected.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code UUID.randomUUID()}: random 128-bit id ({@code nameUUIDFromBytes}: deterministic from input).</li>
+ * </ul>
+ */
 public record CustomerId(UUID value) {
     public CustomerId {
         Objects.requireNonNull(value, "value");

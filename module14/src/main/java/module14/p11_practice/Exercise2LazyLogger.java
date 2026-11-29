@@ -12,6 +12,11 @@ import java.util.function.Supplier;
  * expensive or even sensitive) on EVERY authorisation, even when DEBUG is off in production. Passing a
  * {@link Supplier} defers the work until the level is actually enabled. This mirrors SLF4J's parameterised logging and
  * {@code System.Logger}'s {@code log(Level, Supplier<String>)}.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class Exercise2LazyLogger {
     public enum Level { DEBUG, INFO, WARN, ERROR }

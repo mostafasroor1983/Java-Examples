@@ -6,6 +6,12 @@ import java.util.function.Supplier;
  * Lazy initialisation patterns.
  * BAD: double-checked locking without volatile (a reader may see a non-null but not fully initialised object).
  * GOOD: volatile DCL, or the holder idiom, or just synchronized.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
+ * </ul>
  */
 public final class DoubleCheckedLocking {
     private DoubleCheckedLocking() {

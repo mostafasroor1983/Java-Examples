@@ -9,6 +9,17 @@ import java.util.concurrent.Executor;
 /**
  * Card order fulfilment: in parallel fetch customer, check KYC, reserve card stock; then (sequentially)
  * charge the fee and dispatch. Illustrates mixing parallel fan-out with a dependent sequential tail.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code thenCompose}: chain another async call (flatMap); avoids a future inside a future.</li>
+ *   <li>{@code thenApply}: transform the result when it arrives (map).</li>
+ *   <li>{@code allOf}: completes when all complete (result is {@code Void}; read each future with {@code join()}).</li>
+ *   <li>{@code handle((result, error) -> ...)}: always runs; sees either the result or the exception.</li>
+ *   <li>{@code join()}: like {@code get()} but throws the unchecked {@code CompletionException}.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ * </ul>
  */
 public final class OrderFulfilment {
     public record Customer(String id, String tier) {

@@ -7,6 +7,11 @@ import java.util.List;
 /**
  * BAD: one class validates, persists, formats emails and logs. Four reasons to change.
  * A change to the email template forces a redeploy of the payment logic.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public class PaymentService {
     private final List<String> database = new ArrayList<>();

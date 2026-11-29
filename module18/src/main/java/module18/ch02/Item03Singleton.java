@@ -11,6 +11,11 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * <p>Caveat for testability: singletons are global state. Prefer injecting the dependency (Item 5) and use a
  * singleton only for genuinely unique, stateless or process-wide things.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ * </ul>
  */
 public final class Item03Singleton {
     private Item03Singleton() {

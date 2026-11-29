@@ -3,6 +3,11 @@ package module02.p01_equalshashcode;
 /**
  * BAD: uses instanceof against a subclass-friendly type but compares a subclass field only on one side,
  * breaking symmetry: a.equals(b) != b.equals(a).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ * </ul>
  */
 public class AsymmetricCard {
     protected final String pan;

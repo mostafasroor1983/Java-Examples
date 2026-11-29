@@ -10,6 +10,12 @@ import java.util.function.Supplier;
 /**
  * Result<T, E>: a value or a typed error, no exceptions for expected failures
  * (insufficient funds, invalid IBAN, rate limited). Sealed so switches are exhaustive.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ * </ul>
  */
 public sealed interface Result<T, E> permits Result.Ok, Result.Err {
 

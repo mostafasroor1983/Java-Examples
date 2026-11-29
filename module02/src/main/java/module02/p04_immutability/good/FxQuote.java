@@ -8,6 +8,16 @@ import java.util.Objects;
 /**
  * GOOD: final class, final fields, immutable types (Instant, List.copyOf), no setters.
  * Changes produce new instances. Safe to publish across threads without synchronisation.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code stripTrailingZeros()}: {@code 2.50} to {@code 2.5}; can produce {@code 1E+3}, print with {@code toPlainString()}.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code Objects.hash(...)}: easy {@code hashCode}; allocates an array on every call.</li>
+ * </ul>
  */
 public final class FxQuote {
     private final String pair;

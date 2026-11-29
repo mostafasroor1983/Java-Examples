@@ -3,7 +3,15 @@ package module07.p04_switches;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 
-/** Arrow-form switch expressions: no fall-through, must be exhaustive, yield for blocks. */
+/**
+ * Arrow-form switch expressions: no fall-through, must be exhaustive, yield for blocks.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ * </ul>
+ */
 public final class SwitchExpressions {
     private SwitchExpressions() {
     }

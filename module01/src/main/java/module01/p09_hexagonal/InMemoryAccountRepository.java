@@ -10,6 +10,11 @@ import java.util.Set;
 /**
  * Adapter for tests and demos. A single monitor stands in for a DB transaction: correct inside ONE JVM only.
  * It gives no durability and no guarantee across processes; a real adapter relies on the database.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ * </ul>
  */
 public final class InMemoryAccountRepository implements AccountRepository {
     private final Map<String, Account> accounts = new HashMap<>();

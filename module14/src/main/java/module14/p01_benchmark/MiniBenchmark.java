@@ -16,6 +16,11 @@ import java.util.function.LongSupplier;
  * </ol>
  * What it does NOT handle (JMH does): forking fresh JVMs, constant folding of inputs, loop-unrolling artefacts, GC noise
  * isolation, CPU frequency scaling, and statistical error bounds. Never put timing assertions in unit tests: CI hardware varies.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ * </ul>
  */
 public final class MiniBenchmark {
     public record Result(String name, int iterations, long medianNanos, long p99Nanos, long sink) {

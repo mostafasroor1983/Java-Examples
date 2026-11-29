@@ -12,6 +12,12 @@ import java.util.List;
  * default calls {@code post} one by one, which breaks an implementation that guarantees ALL-OR-NOTHING batches.
  * Implementations with special guarantees must override such defaults, and interface designers should think hard
  * (and test against several implementations) before releasing.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class Item21InterfacesForPosterity {
     private Item21InterfacesForPosterity() {

@@ -10,6 +10,15 @@ import java.util.List;
  * GC pressure: allocation rate drives young-GC frequency; long-lived garbage promotes and drives old-GC.
  * Reduce allocation in hot paths (reuse buffers, primitives, avoid boxing/varargs/streams in tight loops),
  * keep objects short-lived (die in the nursery) or truly long-lived (cache), avoid the middle.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
+ *   <li>{@code toPlainString()}: the number without scientific notation ({@code 1000}, not {@code 1E+3}).</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ *   <li>{@code ThreadLocal}: one value per thread; call {@code remove()} in thread pools or it leaks to the next task.</li>
+ *   <li>{@code ManagementFactory}: JMX beans for memory, GC, threads and class loading statistics.</li>
+ * </ul>
  */
 public final class GcPressureDemo {
     private GcPressureDemo() {

@@ -11,6 +11,12 @@ import java.util.Optional;
  * boolean queries start with {@code is}/{@code has}; conversions {@code toX} (new object), views {@code asX},
  * primitive extraction {@code xValue}; static factories {@code of}, {@code from}, {@code valueOf}, {@code newInstance},
  * {@code getInstance}.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ * </ul>
  */
 public final class Item68NamingConventions {
     public static final int MAX_DAILY_TRANSFERS = 50;

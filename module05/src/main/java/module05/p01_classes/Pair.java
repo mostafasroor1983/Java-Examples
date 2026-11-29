@@ -2,7 +2,14 @@ package module05.p01_classes;
 
 import java.util.Objects;
 
-/** Generic class with two type parameters. Used for (accountId, balance), (currency, rate), ... */
+/**
+ * Generic class with two type parameters. Used for (accountId, balance), (currency, rate), ...
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Objects.hash(...)}: easy {@code hashCode}; allocates an array on every call.</li>
+ * </ul>
+ */
 public final class Pair<A, B> {
     private final A first;
     private final B second;

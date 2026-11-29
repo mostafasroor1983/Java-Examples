@@ -17,6 +17,19 @@ import java.util.Set;
  *   <li>Item 14: natural order by tier, then monthly fee, then code, built with Comparator combinators.</li>
  *   <li>Item 12: informative toString.</li>
  * </ul>
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code toPlainString()}: the number without scientific notation ({@code 1000}, not {@code 1E+3}).</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code EnumMap}/{@code EnumSet}: compact, fast collections for enum keys.</li>
+ *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
+ * </ul>
  */
 public final class Exercise1CardProduct implements Comparable<Exercise1CardProduct> {
     public enum Tier { STANDARD, PLUS, PREMIUM, METAL }

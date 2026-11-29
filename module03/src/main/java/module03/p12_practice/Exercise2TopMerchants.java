@@ -14,6 +14,13 @@ import java.util.PriorityQueue;
  * <p>Aggregate spend per merchant with {@code merge}, then keep a MIN-heap of size K: each merchant is offered, and the
  * smallest is evicted when the heap exceeds K. O(n log k) time and O(k) heap memory instead of sorting all n merchants.
  * Ties are broken by merchant name so the output is deterministic (auditors compare reports).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code merge(k, v, BigDecimal::add)}: total per merchant.</li>
+ *   <li>{@code Comparator.comparing(a).thenComparing(b, Comparator.reverseOrder())}: ascending, tie-break descending.</li>
+ *   <li>Min-heap of size K ({@code PriorityQueue}): keeps the K largest; {@code List.copyOf} returns an immutable result.</li>
+ * </ul>
  */
 public final class Exercise2TopMerchants {
     private Exercise2TopMerchants() {

@@ -16,6 +16,12 @@ import java.util.regex.Pattern;
  *
  * <p>Redaction is a safety net, not a strategy: the primary control is to never put sensitive values in messages
  * (see {@code validation.PaymentRequestValidator}) and to tokenise card data at the edge.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ *   <li>{@code Pattern.compile}: compile a regex once (as a constant) and reuse it.</li>
+ * </ul>
  */
 public final class LogSanitizer {
     private static final Pattern PAN = Pattern.compile("(?<!\\d)(?:\\d[ -]?){12,18}\\d(?!\\d)");

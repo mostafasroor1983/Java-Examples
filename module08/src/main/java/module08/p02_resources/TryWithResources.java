@@ -2,7 +2,15 @@ package module08.p02_resources;
 
 import java.util.List;
 
-/** try-with-resources: resources close in reverse order, close() exceptions are suppressed, not lost. */
+/**
+ * try-with-resources: resources close in reverse order, close() exceptions are suppressed, not lost.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ * </ul>
+ */
 public final class TryWithResources {
     private TryWithResources() {
     }

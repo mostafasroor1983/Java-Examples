@@ -14,6 +14,12 @@ import java.util.Optional;
  * </ol>
  * Fix: {@link ContextPropagatingExecutor} captures at submit time and restores+clears around each task.
  * Java 21 offers ScopedValue (module13), which is immutable and bounded to a scope, so neither bug can happen.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ *   <li>{@code ThreadLocal}: one value per thread; call {@code remove()} in thread pools or it leaks to the next task.</li>
+ * </ul>
  */
 public final class CorrelationContext {
     private static final ThreadLocal<String> CURRENT = new ThreadLocal<>();

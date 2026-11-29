@@ -27,6 +27,13 @@ import java.util.Set;
  * <p>Concurrency: an aggregate is NOT thread-safe by design. It is loaded, mutated and saved inside one
  * transaction; concurrent modification is detected by the repository (optimistic version column),
  * not by locks in the domain object. See {@code module01.p09_hexagonal}.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code Clock}: an injectable time source; pass a fixed clock in tests instead of calling {@code now()} directly.</li>
+ * </ul>
  */
 public final class PaymentInstruction {
     public enum Status { DRAFT, PENDING_APPROVAL, RELEASED, REJECTED }

@@ -15,6 +15,11 @@ import java.util.TreeSet;
  * deeply immutable (callers cannot change the schedule through the constructor argument or the accessor); every
  * "change" returns a new instance: {@code withAmount}, {@code skipNext} (the customer skips one payment) and
  * {@code nextExecutionOnOrAfter}.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public record Exercise2StandingOrder(String id, String creditorIban, Money amount, List<LocalDate> schedule) {
     public Exercise2StandingOrder {

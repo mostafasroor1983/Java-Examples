@@ -14,6 +14,20 @@ import java.util.function.Function;
 /**
  * Best-price aggregation: query N FX venues in parallel, tolerate individual failures/timeouts,
  * return the best (lowest) quote with the venues that answered.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.divide}: pass a scale and {@code RoundingMode}, otherwise {@code 1/3} throws {@code ArithmeticException}.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
+ *   <li>{@code thenApply}: transform the result when it arrives (map).</li>
+ *   <li>{@code allOf}: completes when all complete (result is {@code Void}; read each future with {@code join()}).</li>
+ * </ul>
  */
 public final class PriceService {
     public record Quote(String venue, BigDecimal rate) {

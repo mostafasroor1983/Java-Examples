@@ -13,6 +13,14 @@ import java.util.Objects;
  * <p>Invariants: the sum of refunds never exceeds the captured amount; each refund request (idempotency key) is applied
  * at most once and a retry returns the original outcome; the same key with a different amount is a conflict. All state for
  * one payment is guarded by that payment's monitor, so different payments never contend.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ * </ul>
  */
 public final class Exercise1IdempotentRefunds {
     public enum Status { REFUNDED, EXCEEDS_REFUNDABLE, UNKNOWN_PAYMENT }

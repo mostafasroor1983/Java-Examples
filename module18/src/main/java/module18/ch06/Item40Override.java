@@ -8,6 +8,11 @@ import java.util.Objects;
  * <p>{@code equals(PaymentId other)} looks like an override but is an OVERLOAD: HashSet calls {@code equals(Object)},
  * which is still identity-based, so duplicates slip through deduplication. Writing {@code @Override} on it would have
  * been a compile error. Put {@code @Override} on every method meant to override (including interface methods).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ * </ul>
  */
 public final class Item40Override {
     private Item40Override() {

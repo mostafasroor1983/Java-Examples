@@ -9,6 +9,13 @@ import java.util.Objects;
 /**
  * Records give you equals/hashCode/toString for free, but they are only shallowly immutable:
  * copy mutable components in the compact constructor.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ * </ul>
  */
 public record Payment(String id, BigDecimal amount, String currency, List<String> tags) {
     public Payment {

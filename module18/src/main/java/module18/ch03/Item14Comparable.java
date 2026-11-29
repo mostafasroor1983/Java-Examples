@@ -12,6 +12,12 @@ import java.util.Comparator;
  * hand, and never compare by subtraction ({@code a - b} overflows for large longs and gives wrong signs).
  * compareTo should be consistent with equals; BigDecimal is the famous exception (1.0 vs 1.00), so be careful when
  * putting BigDecimals in a TreeSet versus a HashSet.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
+ *   <li>{@code reversed()} flips the whole comparator chain so far; {@code reverseOrder()} gives descending natural order.</li>
+ * </ul>
  */
 public final class Item14Comparable {
     private Item14Comparable() {

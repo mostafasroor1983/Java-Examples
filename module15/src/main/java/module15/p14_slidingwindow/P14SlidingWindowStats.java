@@ -9,6 +9,11 @@ import java.util.function.Supplier;
 /**
  * P14 - Sliding-window counter/sum over the last `window`, using `buckets` fixed sub-windows (ring buffer).
  * O(1) memory, O(buckets) query. Used for "spend in the last 24h" limits and velocity checks.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Math.floorDiv}/{@code floorMod}: round towards negative infinity; {@code floorMod} is never negative for a positive divisor.</li>
+ * </ul>
  */
 public final class P14SlidingWindowStats {
     private final long bucketMillis;

@@ -10,6 +10,13 @@ import java.util.function.LongSupplier;
  * P13 - Deterministic delayed-task scheduler: tasks run in due-time order when `runDue()` is called with a
  * controllable clock (no real threads, no sleeps). Supports cancel and fixed-rate rescheduling.
  * The design mirrors ScheduledThreadPoolExecutor's DelayedWorkQueue.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code PriorityQueue}: a heap; {@code poll()} returns the smallest by comparator, but iteration order is not sorted.</li>
+ *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
+ *   <li>{@code scheduleAtFixedRate}: if a run throws, all future runs are silently cancelled; catch inside the task.</li>
+ * </ul>
  */
 public final class P13DelayedTaskScheduler {
     private static final class Task implements Comparable<Task> {

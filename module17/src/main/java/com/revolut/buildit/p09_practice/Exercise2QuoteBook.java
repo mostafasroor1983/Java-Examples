@@ -17,6 +17,15 @@ import java.util.function.Supplier;
  * stores each issued quote (terms + expiry) under an unguessable id and returns only the id and display values. Execution
  * takes the id: unknown ids, expired quotes and already-used quotes are rejected. "Use" is claimed atomically with
  * {@code ConcurrentHashMap.remove(id)}, so a double-tap or replay executes once. Expired quotes are purged.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code UUID.randomUUID()}: random 128-bit id ({@code nameUUIDFromBytes}: deterministic from input).</li>
+ * </ul>
  */
 public final class Exercise2QuoteBook {
     public record Quote(String id, String from, String to, BigDecimal sellAmount, BigDecimal buyAmount, Instant expiresAt) { }

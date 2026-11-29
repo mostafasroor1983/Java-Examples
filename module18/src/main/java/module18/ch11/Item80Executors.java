@@ -18,6 +18,16 @@ import java.util.function.Function;
  * a bounded pool for CPU work; for blocking I/O on <b>Java 21</b>, {@code newVirtualThreadPerTaskExecutor()}
  * (virtual threads: final in 21, preview in 19/20). ExecutorService is AutoCloseable since Java 19, so
  * try-with-resources waits for completion. The fork-join pool and parallel streams serve divide-and-conquer CPU work.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code newFixedThreadPool} has an unbounded queue; {@code newCachedThreadPool} has unbounded threads; both can exhaust memory under load.</li>
+ *   <li>{@code newVirtualThreadPerTaskExecutor()} (Java 21): one virtual thread per task; {@code close()} waits for all tasks.</li>
+ *   <li>{@code invokeAll}: run all tasks and wait for all; {@code invokeAny}: first successful result.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ * </ul>
  */
 public final class Item80Executors {
     private Item80Executors() {

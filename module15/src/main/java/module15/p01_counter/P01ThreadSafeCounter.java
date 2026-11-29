@@ -5,6 +5,12 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * P01 - Thread-safe counter with increment, decrement-not-below-zero and snapshot.
  * Interview angle: explain why `count++` fails, offer synchronized vs CAS, discuss LongAdder for write-heavy use.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ * </ul>
  */
 public final class P01ThreadSafeCounter {
     private final AtomicLong value = new AtomicLong();

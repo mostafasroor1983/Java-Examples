@@ -2,7 +2,15 @@ package module10.p05_cas;
 
 import java.util.concurrent.atomic.AtomicLong;
 
-/** Hand-written CAS loop: read, compute, compareAndSet, retry. This is what incrementAndGet does internally. */
+/**
+ * Hand-written CAS loop: read, compute, compareAndSet, retry. This is what incrementAndGet does internally.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ * </ul>
+ */
 public final class CasCounter {
     private final AtomicLong value = new AtomicLong();
     private final AtomicLong casFailures = new AtomicLong();

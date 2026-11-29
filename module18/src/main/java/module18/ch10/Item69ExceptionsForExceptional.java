@@ -11,6 +11,11 @@ import java.util.Optional;
  * whether to show a button) is slow, hides real bugs (a genuine AIOOBE from a bug is swallowed too) and is unclear.
  * Offer a state-testing method ({@code canDebit}) or a result type ({@code tryDebit} returning Optional) for expected
  * outcomes; reserve exceptions for situations a well-behaved caller cannot anticipate.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ * </ul>
  */
 public final class Item69ExceptionsForExceptional {
     private Item69ExceptionsForExceptional() {

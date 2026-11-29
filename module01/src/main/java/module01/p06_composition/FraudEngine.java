@@ -8,6 +8,11 @@ import java.util.Objects;
 /**
  * Composition over inheritance: the engine HAS-A list of checks.
  * Adding a rule means adding an object, not a subclass.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class FraudEngine {
     private final List<FraudCheck> checks;

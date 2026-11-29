@@ -4,6 +4,11 @@ package module02.p09_exercise1;
  * BUGGY key: equals() compares merchant+order, hashCode() is inherited from Object.
  * The ledger "loses" payments on lookup even though they were stored.
  * 2 equals objects will have different hashCode => inconsistency => loses payment on lookup
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ * </ul>
  */
 public final class PaymentRef {
     private final String merchantId;

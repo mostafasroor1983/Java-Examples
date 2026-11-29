@@ -22,6 +22,15 @@ import java.util.function.Consumer;
  * <p>{@link #scheduleGuarded} wraps the task so every exception is caught, counted and reported, and the schedule
  * keeps going. Use fixed DELAY for jobs that call external systems: fixed RATE tries to "catch up" after a slow run
  * and fires back-to-back executions (it never runs them concurrently, but it does burst).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code scheduleAtFixedRate}: if a run throws, all future runs are silently cancelled; catch inside the task.</li>
+ *   <li>{@code shutdownNow()}: interrupts running tasks and returns the queued ones.</li>
+ * </ul>
  */
 public final class ResilientScheduler implements AutoCloseable {
 

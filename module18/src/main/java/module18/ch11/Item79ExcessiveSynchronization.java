@@ -12,6 +12,11 @@ import java.util.function.Consumer;
  * Do as little as possible inside synchronized regions. Here the ledger notifies listeners OUTSIDE its lock, and keeps
  * listeners in a {@link CopyOnWriteArrayList} so a listener can unsubscribe itself during notification. Prefer
  * leaving synchronization to the caller (document "not thread-safe") over over-synchronising internally.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code CopyOnWriteArrayList}: every write copies the array; reads never lock and never throw ConcurrentModificationException.</li>
+ * </ul>
  */
 public final class Item79ExcessiveSynchronization {
     private Item79ExcessiveSynchronization() {

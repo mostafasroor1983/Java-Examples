@@ -1,14 +1,9 @@
 package module03.p05_usecases;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
+import java.io.SequenceInputStream;
+import java.util.*;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * {@link ArrayDeque}: the default stack and queue (faster than {@code LinkedList}; never use {@code Stack}).
@@ -26,12 +21,24 @@ import java.util.function.Predicate;
  *   أي كل حساب يمكن الوصول إليه من حساب مصدر ضمن N قفزة تحويل (transfer hops). يمثّل الطابور الثنائي (deque) جبهة البحث في BFS (BFS frontier).
  *   </li>
  * </ol>
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code offerLast}/{@code pollFirst}: queue (FIFO); return false/{@code null} instead of throwing.</li>
+ *   <li>{@code push}/{@code poll}: stack (LIFO) at the head; {@code poll} returns {@code null} when empty, {@code pop} would throw.</li>
+ *   <li>{@code peekFirst}/{@code peekLast}: look at either end without removing.</li>
+ *   <li>{@code computeIfAbsent(k, x -> new ArrayList<>()).add(v)}: the one-line multimap idiom.</li>
+ *   <li>{@code putIfAbsent(k, v)}: returns the previous value; {@code null} means it was absent (doubles as a visited check).</li>
+ *   <li>{@code getOrDefault(k, List.of())}: avoids null checks for missing keys.</li>
+ *   <li>{@code Collectors.groupingBy(key, Collectors.mapping(f, toList()))}: group and transform values in one step.</li>
+ * </ul>
  */
 public final class ArrayDequeUseCases {
     private ArrayDequeUseCases() {
     }
 
-    public record TransferEdge(String from, String to) { }
+    public record TransferEdge(String from, String to) {
+    }
 
     /**
      * Use case 1: process requests first-in first-out. A request rejected by {@code processor} is re-queued at the
@@ -58,7 +65,9 @@ public final class ArrayDequeUseCases {
         return done;
     }
 
-    /** Use case 2: an undo stack. The last action done is the first one undone. */
+    /**
+     * Use case 2: an undo stack. The last action done is the first one undone.
+     */
     public static final class CartHistory {
         private final Deque<String> actions = new ArrayDeque<>();
 
@@ -66,7 +75,9 @@ public final class ArrayDequeUseCases {
             actions.push(action);                      // push = addFirst
         }
 
-        /** @return the action that was undone, or {@code null} if there is nothing to undo */
+        /**
+         * @return the action that was undone, or {@code null} if there is nothing to undo
+         */
         public String undo() {
             return actions.poll();                     // poll = pollFirst, null when empty (pop would throw)
         }
@@ -79,9 +90,10 @@ public final class ArrayDequeUseCases {
     /**
      * Use case 3: maximum price of each window of {@code k} consecutive ticks.
      *
-     * <p>The deque holds <em>indexes</em> whose prices are strictly decreasing from head to tail. A new price removes
-     * every smaller price from the tail (they can never be a maximum again); the head leaves when it falls out of
-     * the window. Each index enters and leaves once, so the whole run is O(n).
+     * <p>The deque holds <em>indexes</em> whose prices are strictly decreasing from head to tail.
+     * A new price removes every smaller price from the tail (they can never be a maximum again);
+     * the head leaves when it falls out o the window.
+     * Each index enters and leaves once, so the whole run is O(n).
      */
     public static long[] slidingMax(long[] prices, int k) {
         if (k <= 0 || k > prices.length) {
@@ -105,6 +117,7 @@ public final class ArrayDequeUseCases {
     }
 
     /**
+     * AML Patterns
      * Use case 4: accounts that received money from {@code source} directly or indirectly within {@code maxHops}
      * transfers (the source itself excluded). Sorted for stable output.
      */
@@ -130,5 +143,66 @@ public final class ArrayDequeUseCases {
         Set<String> reached = new TreeSet<>(hops.keySet());
         reached.remove(source);
         return reached;
+    }
+
+    public static Set<String> reachableWithin3(List<TransferEdge> transfers, String source, int maxHops) {
+        Map<String, List<String>> outgoing = new HashMap<>();
+        for (TransferEdge t : transfers) {
+            outgoing.computeIfAbsent(t.from(), a -> new ArrayList<>()).add(t.to());
+        }
+
+        Map<String, Integer> hops = new HashMap<>(Map.of(source, 0));
+        //جبهة البحث أو حدود التتبع (المجموعة الحالية من العقد/الحالات التي يجري فحصها في خطوة معينة)
+        Deque<String> frontier = new ArrayDeque<>(List.of(source));
+        while (!frontier.isEmpty()) {
+            String account = frontier.pollFirst();
+            int depth = hops.get(account);
+            if (depth == maxHops) {
+                continue;                              // don't expand beyond the hop limit
+            }
+
+            for (String next : outgoing.getOrDefault(account, List.of())) {
+                if (hops.putIfAbsent(next, depth + 1) == null) {
+                    frontier.offerLast(next);          // FIFO = visit level by level
+                }
+            }
+        }
+        Set<String> reached = new TreeSet<>(hops.keySet());
+        reached.remove(source);
+        return reached;
+    }
+
+    public static Set<String> reachableWithin2(List<TransferEdge> transfers, String source, int maxHops) {
+        Map<String, List<String>> transactions = transfers.stream()
+                .collect(Collectors.groupingBy(TransferEdge::from,
+                        Collectors.mapping(transferEdge -> transferEdge.to(), Collectors.toList())));
+        Set<String> results = new HashSet<>();
+        Deque<String> stackLifo = new ArrayDeque<>();
+
+        while (maxHops >= 0) {
+            String start = stackLifo.isEmpty() ? source : stackLifo.peek();
+            List<String> elements = transactions.get(start);
+            transactions.remove(start);
+            if (Objects.isNull(elements)) return results;
+            for (String element : elements) {
+
+                if (maxHops == 0) {
+                    stackLifo.poll();
+                    maxHops++;
+                }
+
+                if (Objects.nonNull(element) && !results.contains(element) && !element.equals(source)) {
+                    stackLifo.push(element);
+                    results.add(element);
+                    maxHops--;
+                } else {
+                    stackLifo.poll();
+                    maxHops++;
+                }
+
+            }
+        }
+
+        return results;
     }
 }

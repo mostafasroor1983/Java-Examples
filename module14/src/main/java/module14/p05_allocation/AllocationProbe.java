@@ -10,6 +10,12 @@ import java.lang.management.ManagementFactory;
  * (boxing, BigDecimal temporaries, string building for logs that are filtered out anyway) often improves p99 latency
  * more than any CPU micro-optimisation. In production, use JFR ({@code jdk.ObjectAllocationSample}) or async-profiler
  * in allocation mode instead of instrumenting code.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code ThreadMXBean}: JVM monitoring; {@code findDeadlockedThreads()} detects deadlocks.</li>
+ *   <li>{@code ManagementFactory}: JMX beans for memory, GC, threads and class loading statistics.</li>
+ * </ul>
  */
 public final class AllocationProbe {
     private AllocationProbe() {

@@ -14,6 +14,15 @@ import java.util.Objects;
  *
  * <p>Production systems generate these messages with a schema-validated XML binder (JAXB, StAX) and validate against
  * the official XSD. This class shows the failure mode, not a replacement for proper marshalling.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Text block {@code """..."""} (Java 15): multi-line string, common indentation removed.</li>
+ *   <li>{@code "...".formatted(args)} (Java 15): {@code String.format} called on the string itself.</li>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code toPlainString()}: the number without scientific notation ({@code 1000}, not {@code 1E+3}).</li>
+ * </ul>
  */
 public final class CreditTransferMessage {
     private static final String TEMPLATE = """

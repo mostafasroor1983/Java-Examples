@@ -2,6 +2,12 @@ package module05.p03_bounds;
 
 import java.math.BigDecimal;
 import java.util.Objects;
+/**
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ * </ul>
+ */
 
 public record Money(BigDecimal amount, String currency) implements Comparable<Money> {
     public Money {

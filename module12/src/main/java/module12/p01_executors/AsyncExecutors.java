@@ -13,6 +13,15 @@ import java.util.concurrent.atomic.AtomicInteger;
  * - supplyAsync(s, executor)  -> your executor
  * - thenApply(f)              -> the thread that completed the previous stage (or the caller if already complete)
  * - thenApplyAsync(f)         -> common pool;  thenApplyAsync(f, executor) -> your executor
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code newFixedThreadPool} has an unbounded queue; {@code newCachedThreadPool} has unbounded threads; both can exhaust memory under load.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>{@code supplyAsync}: without an executor it runs on the shared ForkJoinPool, which is bad for blocking calls.</li>
+ *   <li>{@code thenApply}: transform the result when it arrives (map).</li>
+ * </ul>
  */
 public final class AsyncExecutors {
     private AsyncExecutors() {

@@ -6,6 +6,12 @@ import java.util.concurrent.locks.StampedLock;
 /**
  * StampedLock: optimistic reads cost no lock acquisition. Read, validate the stamp, fall back to a read lock
  * if a write happened in between. Not reentrant; no Conditions; never hold it across blocking calls.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code StampedLock}: optimistic reads ({@code tryOptimisticRead} + {@code validate}); not reentrant.</li>
+ * </ul>
  */
 public final class StampedBalance {
     private final StampedLock sl = new StampedLock();

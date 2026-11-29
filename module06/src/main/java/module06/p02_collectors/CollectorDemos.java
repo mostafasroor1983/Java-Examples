@@ -12,7 +12,21 @@ import java.util.function.Function;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
-/** groupingBy, partitioningBy, toMap (with merge!), joining, teeing, summarizing, custom Collector. */
+/**
+ * groupingBy, partitioningBy, toMap (with merge!), joining, teeing, summarizing, custom Collector.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.divide}: pass a scale and {@code RoundingMode}, otherwise {@code 1/3} throws {@code ArithmeticException}.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
+ *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
+ *   <li>{@code Collectors.partitioningBy(pred)}: a {@code Map<Boolean, ...>} that always has both keys.</li>
+ *   <li>{@code Collectors.toMap}: throws on duplicate keys unless you pass a merge function.</li>
+ *   <li>{@code Collectors.teeing} (Java 12): two collectors in one pass, then combine the results.</li>
+ *   <li>Downstream collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
+ * </ul>
+ */
 public final class CollectorDemos {
     private CollectorDemos() {
     }

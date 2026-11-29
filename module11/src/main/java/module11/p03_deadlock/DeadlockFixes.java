@@ -8,6 +8,14 @@ import java.util.concurrent.locks.ReentrantLock;
  * Fix 1: global lock ordering (by account id).
  * Fix 2: tryLock with timeout + back-off (no ordering needed, but may livelock without jitter - see module11.p04_livelock).
  * Fix 3: a single coarse lock (simplest, least concurrent).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts and Conditions.</li>
+ *   <li>{@code tryLock(timeout)}: gives up instead of waiting forever, one way to avoid deadlocks.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
  */
 public final class DeadlockFixes {
     private DeadlockFixes() {

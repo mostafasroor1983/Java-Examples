@@ -12,6 +12,11 @@ import java.util.List;
  * for which operations), not thread-safe, or thread-hostile. Prefer a PRIVATE lock object over {@code this}, so
  * clients cannot (accidentally or maliciously) hold your lock and stall you. Annotations from {@link ThreadSafety}
  * make the contract visible.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class Item82DocumentThreadSafety {
     private Item82DocumentThreadSafety() {

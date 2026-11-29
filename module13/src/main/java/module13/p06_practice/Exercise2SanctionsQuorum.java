@@ -23,6 +23,14 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * <p>Preview: {@code StructuredTaskScope} and {@code ScopedValue} are preview APIs in Java 21 (incubator in 19/20) and
  * their shape changed in later releases. This module compiles with {@code --enable-preview}.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code ScopedValue} (Java 21 preview): an immutable value visible only inside a scope; replaces ThreadLocal for context.</li>
+ *   <li>{@code StructuredTaskScope} (Java 21 preview): subtasks live inside a scope; failure or timeout cancels the rest.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ * </ul>
  */
 public final class Exercise2SanctionsQuorum {
     private Exercise2SanctionsQuorum() {

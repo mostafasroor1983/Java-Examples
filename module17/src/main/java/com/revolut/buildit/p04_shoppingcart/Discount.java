@@ -2,7 +2,16 @@ package com.revolut.buildit.p04_shoppingcart;
 
 import java.math.BigDecimal;
 
-/** Pricing rule applied to a cart snapshot; returns the discount amount (>= 0). */
+/**
+ * Pricing rule applied to a cart snapshot; returns the discount amount (>= 0).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code BigDecimal.divide}: pass a scale and {@code RoundingMode}, otherwise {@code 1/3} throws {@code ArithmeticException}.</li>
+ *   <li>{@code BigDecimal.valueOf(double)}: uses the double's shortest text; {@code new BigDecimal(0.1)} keeps the binary error.</li>
+ * </ul>
+ */
 @FunctionalInterface
 public interface Discount {
     BigDecimal apply(ShoppingCart.Snapshot cart);

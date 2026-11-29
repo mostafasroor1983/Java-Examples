@@ -8,6 +8,12 @@ import java.util.Arrays;
  * <p>Every unchecked warning is a potential ClassCastException. Eliminate as many as possible; when one is provably
  * safe, suppress it on the SMALLEST scope (a single local variable declaration, never the whole class) and write a
  * comment explaining why it is safe.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ *   <li>{@code Objects.checkIndex(i, n)}: throws {@code IndexOutOfBoundsException} unless {@code 0 <= i < n}.</li>
+ * </ul>
  */
 public final class Item27UncheckedWarnings {
     private Item27UncheckedWarnings() {

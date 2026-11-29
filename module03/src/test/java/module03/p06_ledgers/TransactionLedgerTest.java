@@ -12,16 +12,20 @@ class TransactionLedgerTest {
     @Test
     void indexesAgree() {
         TransactionLedger l = new TransactionLedger();
+
         l.append(new TransactionLedger.Entry("1", "A", new BigDecimal("100"), Instant.ofEpochSecond(10)));
         l.append(new TransactionLedger.Entry("2", "A", new BigDecimal("-30"), Instant.ofEpochSecond(20)));
         l.append(new TransactionLedger.Entry("3", "B", new BigDecimal("5"), Instant.ofEpochSecond(20)));
+
         assertEquals(new BigDecimal("70"), l.balance("A"));
         assertEquals(new BigDecimal("5"), l.balance("B"));
         assertEquals(BigDecimal.ZERO, l.balance("Z"));
+
         assertEquals(2, l.forAccount("A").size());
         assertEquals(2, l.between(Instant.ofEpochSecond(15), Instant.ofEpochSecond(21)).size());
         assertEquals(1, l.between(Instant.ofEpochSecond(0), Instant.ofEpochSecond(20)).size());
-        assertTrue(l.balancesReconcile());
+
+         assertTrue(l.balancesReconcile());
         assertEquals(3, l.size());
     }
 

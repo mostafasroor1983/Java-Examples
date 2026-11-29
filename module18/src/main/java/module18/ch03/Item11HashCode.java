@@ -9,6 +9,11 @@ import java.util.Objects;
  * appear (a deduplication set that lets the same payment through twice). Use the same fields as equals. For an
  * immutable class whose hash is expensive, the hash can be cached lazily (benign race: every thread computes the
  * same value), as String does.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ * </ul>
  */
 public final class Item11HashCode {
     private Item11HashCode() {

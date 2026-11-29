@@ -12,6 +12,12 @@ import java.util.Objects;
  * {@code IndexOutOfBoundsException} via {@link Objects#checkIndex} (Java 9)). A bad value detected late corrupts
  * state or fails with a misleading error far away. Records validate in the compact constructor. Document the
  * restrictions with {@code @throws}. Skip checks only if they are expensive and implicitly performed anyway.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code Objects.checkIndex(i, n)}: throws {@code IndexOutOfBoundsException} unless {@code 0 <= i < n}.</li>
+ * </ul>
  */
 public final class Item49ParameterValidity {
     private Item49ParameterValidity() {

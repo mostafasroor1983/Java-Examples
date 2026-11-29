@@ -9,6 +9,14 @@ import java.util.Objects;
 /**
  * Context of the Strategy pattern: holds a strategy and applies tier-based discounts.
  * PREMIUM customers get a 50% discount on the computed fee.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ * </ul>
  */
 public final class CardFeeContext {
     final Map<CustomerTier, BigDecimal> map = Map.of(CustomerTier.PLUS, new BigDecimal("1.00"),

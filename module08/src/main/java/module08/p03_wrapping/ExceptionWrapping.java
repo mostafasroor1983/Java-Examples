@@ -10,6 +10,13 @@ import java.util.concurrent.TimeoutException;
 /**
  * Wrapping: translate low-level exceptions into domain exceptions at layer boundaries,
  * always preserving the cause chain. Also: suppressed exceptions and the "swallow" anti-pattern.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>{@code getSuppressed()}: secondary exceptions (e.g. from {@code close()}) attached to the main one.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ * </ul>
  */
 public final class ExceptionWrapping {
     private ExceptionWrapping() {

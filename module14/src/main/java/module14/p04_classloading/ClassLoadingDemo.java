@@ -6,6 +6,12 @@ import java.util.List;
 /**
  * Class loading: bootstrap -> platform -> application loader, parent-first delegation.
  * Loading != initialisation: static initialisers run on first active use (new, static method/field access, Class.forName).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ *   <li>{@code Class.forName(name)}: loads and initialises a class by name (runs its static initialisers).</li>
+ * </ul>
  */
 public final class ClassLoadingDemo {
     private ClassLoadingDemo() {

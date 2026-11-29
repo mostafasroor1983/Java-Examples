@@ -15,6 +15,15 @@ import java.util.stream.Stream;
  * number in logs and breaks clients when renumbered. Enums are full classes: type-safe, printable, can carry data and
  * behaviour, and {@code switch} over them is checked. Constant-specific behaviour (here: rounding per card scheme) is
  * written as a field holding a lambda or as constant-specific method bodies.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ *   <li>{@code Collectors.toMap}: throws on duplicate keys unless you pass a merge function.</li>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ * </ul>
  */
 public final class Item34Enums {
     private Item34Enums() {

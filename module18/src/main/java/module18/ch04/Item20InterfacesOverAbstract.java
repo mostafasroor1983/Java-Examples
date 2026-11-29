@@ -10,6 +10,12 @@ import java.util.Objects;
  * ({@code Refundable}, {@code Auditable}) and for retrofitting existing classes. Default methods (Java 8) supply
  * convenience behaviour. When implementation help is substantial, pair the interface with a SKELETAL implementation
  * ({@code AbstractPaymentChannel}) that implementors may extend, but are not forced to.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public final class Item20InterfacesOverAbstract {
     private Item20InterfacesOverAbstract() {

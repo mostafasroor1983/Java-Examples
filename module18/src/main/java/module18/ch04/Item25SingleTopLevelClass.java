@@ -11,6 +11,11 @@ package module18.ch04;
  * {@code Success}, {@code Failure} and {@code Pending} as extra top-level records, and {@code javac -Xlint} reported
  * "auxiliary class ... should not be accessed from outside its own source file" 37 times. They now live in their own
  * files ({@code Success.java}, {@code Failure.java}, {@code Pending.java}) and the warning is gone.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ * </ul>
  */
 public final class Item25SingleTopLevelClass {
     private Item25SingleTopLevelClass() {

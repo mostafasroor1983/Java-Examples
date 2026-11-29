@@ -6,7 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Retry with bounded attempts; only retries exceptions the domain marks retryable. Pairs with the breaker. */
+/**
+ * Retry with bounded attempts; only retries exceptions the domain marks retryable. Pairs with the breaker.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code getSuppressed()}: secondary exceptions (e.g. from {@code close()}) attached to the main one.</li>
+ * </ul>
+ */
 public final class RetryPolicy {
     private final int maxAttempts;
 

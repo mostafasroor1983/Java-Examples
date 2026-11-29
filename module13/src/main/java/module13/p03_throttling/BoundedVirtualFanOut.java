@@ -30,6 +30,20 @@ import java.util.function.Function;
  *   <li>One account failing does not abort the batch: per-account outcomes are returned for a rerun of the failures only.</li>
  * </ul>
  * Do NOT use a fixed pool of virtual threads to limit concurrency: pooling virtual threads defeats their purpose.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code updateAndGet(fn)}: atomic update with a function; it may run more than once, so keep it side-effect free.</li>
+ *   <li>{@code Semaphore}: N permits to limit concurrency; release in {@code finally}; {@code tryAcquire} does not block.</li>
+ *   <li>{@code newVirtualThreadPerTaskExecutor()} (Java 21): one virtual thread per task; {@code close()} waits for all tasks.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ *   <li>Bit tricks: {@code >>>} is an unsigned shift; {@code Integer.bitCount}/{@code numberOfLeadingZeros} work on raw bits.</li>
+ * </ul>
  */
 public final class BoundedVirtualFanOut {
     public sealed interface Outcome<R> {

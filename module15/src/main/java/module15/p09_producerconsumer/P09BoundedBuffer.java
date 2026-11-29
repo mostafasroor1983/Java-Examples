@@ -7,6 +7,15 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * P09 - Bounded buffer with ReentrantLock and two Conditions (notFull / notEmpty), plus timed offer/poll.
  * The lock-based twin of module09's wait/notify version; separate conditions wake only the right side.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code ReentrantLock}: {@code lock()} then {@code try { } finally { unlock(); }}; adds {@code tryLock}, timeouts and Conditions.</li>
+ *   <li>{@code lockInterruptibly()}: waits for the lock but can be cancelled with {@code interrupt()}.</li>
+ *   <li>{@code Condition}: {@code await()} releases the lock while waiting; always wait in a {@code while} loop.</li>
+ *   <li>{@code awaitNanos(t)}: waits up to a timeout and returns the time left ({@code <= 0} means timed out).</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
  */
 public final class P09BoundedBuffer<T> {
     private final Object[] items;

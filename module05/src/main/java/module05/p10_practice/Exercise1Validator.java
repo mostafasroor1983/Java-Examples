@@ -13,6 +13,13 @@ import java.util.function.Predicate;
  * {@code and} accumulates errors from both; {@code on(getter, fieldValidator)} lifts a validator of a FIELD type to the
  * enclosing type. Wildcards make reuse possible: a {@code Validator<Object>} (e.g. notNull) or a
  * {@code Validator<CharSequence>} can validate a String field, because validators CONSUME values ({@code ? super}).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ * </ul>
  */
 @FunctionalInterface
 public interface Exercise1Validator<T> {

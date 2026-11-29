@@ -6,6 +6,11 @@ import java.math.BigDecimal;
  * JIT: bytecode is interpreted first; hot methods are compiled by C1 (fast, light) then C2 (slow, optimised).
  * Consequences: warm-up matters for latency-sensitive services, micro-benchmarks need JMH, dead code is eliminated,
  * monomorphic call sites get inlined, megamorphic ones do not.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code System.nanoTime()}: a monotonic clock for measuring durations, not the time of day.</li>
+ * </ul>
  */
 public final class JitDemo {
     private JitDemo() {

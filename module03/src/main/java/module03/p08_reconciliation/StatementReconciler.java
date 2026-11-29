@@ -19,6 +19,13 @@ import java.util.Objects;
  *
  * <p>Results keep ledger order ({@link LinkedHashMap}) so reports are stable for auditors; the per-status summary
  * uses an {@link EnumMap} (array-backed, ordered by enum declaration, faster than HashMap for enum keys).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code putIfAbsent(k, v) != null}: detects a duplicate key while indexing.</li>
+ *   <li>{@code merge(status, 1, Integer::sum)}: count per status.</li>
+ *   <li>{@code Collections.unmodifiableMap(map)}: read-only view handed to callers.</li>
+ * </ul>
  */
 public final class StatementReconciler {
 

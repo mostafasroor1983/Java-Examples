@@ -11,6 +11,11 @@ import java.util.Deque;
  * {@code Iterable<? extends E>}; {@code drainTo} WRITES into its argument (consumer) so it takes
  * {@code Collection<? super E>}. With plain {@code E} a {@code Buffer<Payment>} could not accept a
  * {@code List<CardPayment>} nor drain into a {@code List<Object>}. Never use wildcards in return types.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code ArrayDeque}: the default stack ({@code push}/{@code pop}) and queue ({@code offer}/{@code poll}); no {@code null}s.</li>
+ * </ul>
  */
 public final class Item31BoundedWildcards {
     private Item31BoundedWildcards() {

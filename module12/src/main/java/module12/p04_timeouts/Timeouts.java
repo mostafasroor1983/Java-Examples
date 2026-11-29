@@ -9,6 +9,15 @@ import java.util.concurrent.TimeoutException;
 /**
  * orTimeout (fail with TimeoutException), completeOnTimeout (default value), and manual cancellation.
  * Both use a shared single-threaded scheduler internally; do not run work on it.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code exceptionally(fn)}: replace a failure with a fallback value.</li>
+ *   <li>{@code orTimeout(d)} (Java 9): fails with {@code TimeoutException} if not done in time.</li>
+ *   <li>{@code completeOnTimeout(v, d)} (Java 9): completes with a default value if not done in time.</li>
+ *   <li>Async failures arrive wrapped in {@code CompletionException}/{@code ExecutionException}; use {@code getCause()}.</li>
+ *   <li>{@code getCause()}: the original exception; always pass it on when wrapping ({@code new X(msg, cause)}).</li>
+ * </ul>
  */
 public final class Timeouts {
     private Timeouts() {

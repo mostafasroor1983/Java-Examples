@@ -6,6 +6,11 @@ import java.math.RoundingMode;
 /**
  * BAD: every new payment type means editing this switch - the class is never "closed".
  * Default branch silently hides a missing case.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ * </ul>
  */
 public class FeeCalculator {
     public BigDecimal fee(String type, BigDecimal amount) {

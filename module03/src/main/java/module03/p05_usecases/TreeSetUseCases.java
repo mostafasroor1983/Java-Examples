@@ -25,6 +25,14 @@ import java.util.TreeSet;
  *   must break ties, otherwise two merchants with equal volume are "equal" and one silently disappears; and an
  *   element must be removed before its sort key changes.</li>
  * </ol>
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code ceiling(e)} / {@code floor(e)}: nearest element &gt;= e / &lt;= e, or {@code null}.</li>
+ *   <li>{@code higher(e)} / {@code lower(e)}: strict versions (&gt; e / &lt; e).</li>
+ *   <li>TreeSet treats {@code compare(a, b) == 0} as a duplicate, so a comparator needs a tie-breaker.</li>
+ *   <li>Changing an element's sort key while it is inside a TreeSet corrupts it: remove, change, re-add.</li>
+ * </ul>
  */
 public final class TreeSetUseCases {
     private TreeSetUseCases() {
@@ -33,15 +41,26 @@ public final class TreeSetUseCases {
     public record CardPayment(String id, String card, long amountCents, long epochMillis) {
     }
 
-    /** Use case 1: distinct values in sorted order. */
+    /**
+     * Use case 1: distinct values in sorted order.
+     */
     public static List<String> distinctSortedCurrencies(Collection<String> currenciesUsed) {
         return List.copyOf(new TreeSet<>(currenciesUsed)); // duplicates removed, natural order
     }
 
-    /** Use case 2: the first settlement date that is on or after {@code day}, if any. */
-    public static Optional<LocalDate> nextSettlementDate(Collection<LocalDate> settlementDates, LocalDate day) {
+    /**
+     * Use case 2: the first settlement date that is on or after {@code day}, if any.
+     */
+    public static Optional<LocalDate> nextSettlementDateOld(Collection<LocalDate> settlementDates, LocalDate day) {
         NavigableSet<LocalDate> dates = new TreeSet<>(settlementDates);
         return Optional.ofNullable(dates.ceiling(day)); // smallest element >= day
+    }
+
+    public static Optional<LocalDate> nextSettlementDate(Collection<LocalDate> settlementDates, LocalDate day) {
+        NavigableSet<LocalDate> settlementDatesSet = new TreeSet<>(settlementDates);
+
+        // Returns the least element in this set greater than or equal to the given element,
+        return Optional.ofNullable(settlementDatesSet.ceiling(day));
     }
 
     /**
@@ -76,7 +95,9 @@ public final class TreeSetUseCases {
         return flagged;
     }
 
-    /** Use case 4: merchants ranked by volume, highest first. Not thread-safe. */
+    /**
+     * Use case 4: merchants ranked by volume, highest first. Not thread-safe.
+     */
     public static final class MerchantLeaderboard {
         private record Entry(String merchant, long volumeCents) {
         }

@@ -7,6 +7,15 @@ import java.util.function.LongSupplier;
 /**
  * Kata 4a: fixed window. Simple, O(1), but allows up to 2x the limit across a window boundary.
  * Window counters are keyed by (key, windowIndex) so old windows are naturally abandoned; purge() removes them.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Math.floorDiv}/{@code floorMod}: round towards negative infinity; {@code floorMod} is never negative for a positive divisor.</li>
+ *   <li>{@code computeIfAbsent(k, f)}: creates and stores a value only if the key is missing (cache / multimap idiom).</li>
+ *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ * </ul>
  */
 public final class FixedWindowRateLimiter implements RateLimiter {
     private record WindowKey(String key, long window) {

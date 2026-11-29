@@ -9,6 +9,12 @@ import java.util.concurrent.atomic.AtomicInteger;
  * AbortPolicy (default): throw RejectedExecutionException -> caller sheds load.
  * CallerRunsPolicy: the submitting thread runs the task -> natural back-pressure, but blocks e.g. a request thread.
  * DiscardPolicy / DiscardOldestPolicy: silent loss -> almost never acceptable for payments.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code ThreadPoolExecutor}: core/max threads, a bounded queue and a rejection policy for overload.</li>
+ * </ul>
  */
 public final class RejectionPolicies {
     private RejectionPolicies() {

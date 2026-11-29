@@ -6,6 +6,12 @@ import java.util.concurrent.atomic.AtomicReference;
 /**
  * Four legal ways to publish an object to another thread:
  * 1. volatile field  2. AtomicReference  3. synchronized  4. final fields set in the constructor (for the object's own state).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
+ * </ul>
  */
 public final class SafePublication {
     public record FxRate(String pair, BigDecimal rate) {

@@ -7,6 +7,11 @@ import java.util.Map;
 /**
  * BAD: "immutable" config that leaks. The constructor keeps the caller's map, the getter returns
  * the internal map, and unmodifiableMap is only a view - the caller still holds the backing map.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Collections.unmodifiableX}: a read-only view; changes to the original still show through.</li>
+ * </ul>
  */
 public class ConfigHolder {
     private final Map<String, String> settings;

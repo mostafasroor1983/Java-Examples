@@ -13,6 +13,14 @@ import java.util.function.UnaryOperator;
  * compact (a lambda passed to the constructor). Keep lambdas to a few lines; if it needs a name or documentation,
  * make it a method. Anonymous classes are still needed for abstract classes, multiple methods, or when {@code this}
  * must refer to the function object itself.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
+ * </ul>
  */
 public final class Item42Lambdas {
     private Item42Lambdas() {

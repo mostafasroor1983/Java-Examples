@@ -13,6 +13,13 @@ import java.util.Arrays;
  * Rows are appended in date order, so a date range is found with binary search.
  *
  * <p>Not thread-safe (single writer during a batch load, then read-only); not a database (no durability).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Math.addExact} etc.: throws {@code ArithmeticException} on overflow instead of silently wrapping around.</li>
+ *   <li>{@code Arrays.copyOf}/{@code clone()}: shallow copies; the usual way to defensively copy arrays.</li>
+ *   <li>Bit tricks: {@code >>>} is an unsigned shift; {@code Integer.bitCount}/{@code numberOfLeadingZeros} work on raw bits.</li>
+ * </ul>
  */
 public final class Exercise1ColumnarTransactionStore {
     private int[] epochDays;

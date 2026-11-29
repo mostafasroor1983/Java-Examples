@@ -20,6 +20,15 @@ import java.lang.invoke.VarHandle;
  *
  * <p>Scope: one JVM. A card processor running N authorisation nodes needs the limit in one authoritative place
  * (a partition owner per card or a DB conditional update); N in-memory counters would each allow the full limit.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code VarHandle}: atomic and ordered (acquire/release) access to a field without Atomic* wrapper objects.</li>
+ *   <li>{@code setRelease}/{@code getAcquire}: cheaper memory-ordering modes than full {@code volatile}.</li>
+ *   <li>{@code Thread.onSpinWait()}: CPU hint inside a busy-wait loop.</li>
+ * </ul>
  */
 public final class CreditLimitReserver {
     private static final VarHandle RESERVED;

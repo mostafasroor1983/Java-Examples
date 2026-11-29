@@ -21,6 +21,16 @@ import java.util.function.Supplier;
  * in a {@link TreeMap} so a sweep touches only expired holds ({@code headMap(now, true)}), not every hold. Capturing exactly
  * at the expiry instant is too late (expiry is inclusive). One lock guards all state, which is simple and correct for this
  * scale; partition by card for more throughput.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code computeIfPresent(k, f)}: updates only an existing key; returning {@code null} removes it.</li>
+ *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
+ *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
+ *   <li>{@code subMap}/{@code headMap}/{@code tailMap}: live views of a key range in a sorted map.</li>
+ * </ul>
  */
 public final class Exercise2ExpiringHolds {
     public enum CaptureResult { CAPTURED, EXPIRED, UNKNOWN_HOLD }

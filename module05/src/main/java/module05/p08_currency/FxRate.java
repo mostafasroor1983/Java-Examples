@@ -8,6 +8,14 @@ import java.util.Objects;
  * A directed FX rate: 1 unit of F = rate units of T. {@code convert} only accepts {@code Amount<F>} and returns
  * {@code Amount<T>}, so applying a EUR->USD rate to a GBP amount, or the inverse direction, does not compile.
  * The result is rounded HALF_EVEN to the target currency's scale exactly once, at the end.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code BigDecimal.divide}: pass a scale and {@code RoundingMode}, otherwise {@code 1/3} throws {@code ArithmeticException}.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public record FxRate<F extends CurrencyUnit, T extends CurrencyUnit>(F from, T to, BigDecimal rate) {
     public FxRate {

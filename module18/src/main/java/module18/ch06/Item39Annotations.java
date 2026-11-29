@@ -14,6 +14,11 @@ import java.util.StringJoiner;
  * An annotation is checked by the compiler, can target exactly the right elements and carry values. Here
  * {@code @Sensitive} marks record components, and a generic redactor uses the Java 16+ record reflection API
  * ({@link RecordComponent}) to mask them. Unannotated components print normally.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code String.repeat(n)} (Java 11): the string repeated n times.</li>
+ * </ul>
  */
 public final class Item39Annotations {
     private Item39Annotations() {

@@ -14,6 +14,14 @@ import java.util.concurrent.TimeUnit;
  * - ArrayBlockingQueue: bounded, producers block when full -> natural back-pressure.
  * - ConcurrentLinkedQueue: unbounded, lock-free, never blocks -> fast but no back-pressure; can OOM.
  * The pipeline uses a poison pill to stop consumers deterministically.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BlockingQueue}: {@code put()} blocks when full, {@code take()} blocks when empty, which gives natural backpressure.</li>
+ *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
+ *   <li>{@code Thread.ofPlatform()} (Java 21): builder for normal OS threads (name, daemon...).</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
  */
 public final class PaymentEventPipeline {
     public static final String POISON = "__STOP__";

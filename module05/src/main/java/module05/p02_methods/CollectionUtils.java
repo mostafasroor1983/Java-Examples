@@ -10,7 +10,14 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-/** Generic methods: the type parameter is declared before the return type and inferred at the call site. */
+/**
+ * Generic methods: the type parameter is declared before the return type and inferred at the call site.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
+ * </ul>
+ */
 public final class CollectionUtils {
     private CollectionUtils() {
     }

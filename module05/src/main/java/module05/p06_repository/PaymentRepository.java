@@ -3,7 +3,14 @@ package module05.p06_repository;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Specialisation adds domain queries on top of the generic base; nothing is duplicated. */
+/**
+ * Specialisation adds domain queries on top of the generic base; nothing is duplicated.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ * </ul>
+ */
 public final class PaymentRepository extends InMemoryRepository<Payment, PaymentId> {
 
     public List<Payment> findByCustomer(String customerId) {

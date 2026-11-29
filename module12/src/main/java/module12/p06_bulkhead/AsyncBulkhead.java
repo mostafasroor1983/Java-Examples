@@ -16,6 +16,15 @@ import java.util.function.Supplier;
  *
  * <p>The permit is released in {@code whenComplete} on EVERY outcome: success, failure, cancellation, and a supplier
  * that throws before returning a future. A leaked permit slowly shrinks capacity to zero, an outage that builds up over days.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>{@code LongAdder}: striped counter, faster than AtomicLong under contention; {@code sum()} is not a snapshot.</li>
+ *   <li>{@code Semaphore}: N permits to limit concurrency; release in {@code finally}; {@code tryAcquire} does not block.</li>
+ *   <li>{@code whenComplete}: side effect on completion; does not change the result.</li>
+ *   <li>{@code completedFuture}/{@code failedFuture}: futures that are already done, handy for fallbacks and tests.</li>
+ * </ul>
  */
 public final class AsyncBulkhead {
     public static final class BulkheadFullException extends RuntimeException {

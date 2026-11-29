@@ -17,6 +17,14 @@ import java.util.concurrent.atomic.AtomicReference;
  *
  * <p>Fits read-heavy data that changes in batches: FX quote books, fee schedules, fraud rule sets, feature flags.
  * Does not fit large maps with high write rates, since each update copies the whole map.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ *   <li>{@code updateAndGet(fn)}: atomic update with a function; it may run more than once, so keep it side-effect free.</li>
+ * </ul>
  */
 public final class QuoteBook {
     public record Quote(long bidMicros, long askMicros) {

@@ -23,6 +23,11 @@ import java.util.Objects;
  *         .param(ConfigHolderBuilder.FX_SPREAD_BPS, "25")
  *         .build();
  * }</pre>
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class ConfigHolderBuilder {
 

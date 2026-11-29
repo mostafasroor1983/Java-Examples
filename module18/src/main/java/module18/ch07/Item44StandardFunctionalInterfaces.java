@@ -15,6 +15,13 @@ import java.util.function.Supplier;
  * interoperate with the JDK ({@code Predicate.and/negate}). Write a custom {@link FunctionalInterface} only when it
  * adds a meaningful name and contract (here {@code FraudRule} carries a rule id for audit) and annotate it.
  * Avoid boxed variants on hot paths (use {@code IntPredicate}, {@code ToLongFunction}).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ * </ul>
  */
 public final class Item44StandardFunctionalInterfaces {
     private Item44StandardFunctionalInterfaces() {

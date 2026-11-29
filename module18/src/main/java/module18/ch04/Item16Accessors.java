@@ -9,6 +9,11 @@ import java.util.Objects;
  * <p>Public mutable fields give up encapsulation: no validation, no invariants, no thread-safety, no way to change the
  * representation later. Accessors (or a record, whose accessors are generated) keep control. Exposing fields is
  * tolerable only in private or package-private helper classes.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public final class Item16Accessors {
     private Item16Accessors() {

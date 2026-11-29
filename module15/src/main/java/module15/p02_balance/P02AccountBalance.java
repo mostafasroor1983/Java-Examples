@@ -8,6 +8,13 @@ import java.util.Objects;
 /**
  * P02 - Account balance with deposits, withdrawals, overdraft limit and an immutable statement.
  * Interview angle: BigDecimal, invariants, defensive copies, lock scope.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class P02AccountBalance {
     public record Entry(String type, BigDecimal amount, BigDecimal balanceAfter) {

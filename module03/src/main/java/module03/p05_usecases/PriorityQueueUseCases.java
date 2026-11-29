@@ -1,11 +1,8 @@
 package module03.p05_usecases;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.PriorityQueue;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * {@link PriorityQueue}: a binary heap, O(log n) offer/poll, always hands out the "smallest" element first.
@@ -19,12 +16,21 @@ import java.util.PriorityQueue;
  *   (max-heap for the lower half, min-heap for the upper half), O(log n) per payment.</li>
  * </ol>
  * Note: iterating a PriorityQueue (or printing it) is NOT in priority order; only {@code poll()} is.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code new PriorityQueue<>(Collections.reverseOrder())}: a max-heap (the default is a min-heap).</li>
+ *   <li>{@code Comparator.comparing(a).thenComparingLong(b)}: multi-key ordering.</li>
+ *   <li>{@code poll()}/{@code peek()}: the only operations that respect priority; iteration order does not.</li>
+ *   <li>{@code Math.floorDiv(a, b)}: division that rounds down (towards negative infinity), unlike {@code /}.</li>
+ *   <li>Local {@code record} inside a method (Java 16+): a small helper type visible only there.</li>
+ * </ul>
  */
 public final class PriorityQueueUseCases {
     private PriorityQueueUseCases() {
     }
 
-    public enum Urgency { URGENT, NORMAL, LOW } // declaration order = priority order
+    public enum Urgency {URGENT, NORMAL, LOW} // declaration order = priority order
 
     public record PaymentJob(String id, Urgency urgency, long arrivedAtMillis) {
     }
@@ -35,8 +41,10 @@ public final class PriorityQueueUseCases {
     public record FeedEvent(String id, long epochMillis) {
     }
 
-    /** Use case 1: the order in which jobs should be processed (urgency, then oldest first). */
-    public static List<String> processingOrder(List<PaymentJob> jobs) {
+    /**
+     * Use case 1: the order in which jobs should be processed (urgency, then oldest first).
+     */
+    public static List<String> processingOrderOld(List<PaymentJob> jobs) {
         PriorityQueue<PaymentJob> queue = new PriorityQueue<>(
                 Comparator.comparing(PaymentJob::urgency).thenComparingLong(PaymentJob::arrivedAtMillis));
         queue.addAll(jobs);
@@ -47,8 +55,34 @@ public final class PriorityQueueUseCases {
         return order;
     }
 
-    /** Use case 2: the {@code k} largest transactions, largest first. */
-    public static List<Transaction> largest(List<Transaction> transactions, int k) {
+    public static List<String> processingOrderV2(List<PaymentJob> jobs) {
+        Comparator<PaymentJob> comparator = Comparator.comparing(PaymentJob::urgency)
+                .thenComparing(PaymentJob::arrivedAtMillis);
+        PriorityQueue<PaymentJob> queue = new PriorityQueue<>(comparator);
+        queue.addAll(jobs);
+        List<String> results = new ArrayList<>();
+
+        // you can't stream over queue and collect as list because iteration isn't ordered
+        while (!queue.isEmpty())
+            results.add(queue.poll().id);
+
+        return results;
+    }
+
+    public static List<String> processingOrder(List<PaymentJob> jobs) {
+        Comparator<PaymentJob> comparator = Comparator.comparing(PaymentJob::urgency)
+                .thenComparing(PaymentJob::arrivedAtMillis);
+
+        return jobs.stream()
+                .sorted(comparator)
+                .map(PaymentJob::id)
+                .toList();
+    }
+
+    /**
+     * Use case 2: the {@code k} largest transactions, largest first.
+     */
+    public static List<Transaction> largestOld(List<Transaction> transactions, int k) {
         if (k <= 0) {
             return List.of();
         }
@@ -65,11 +99,26 @@ public final class PriorityQueueUseCases {
         return result;
     }
 
+    public static List<Transaction> largest(List<Transaction> transactions, int k) {
+        Comparator<Transaction> reversedComparator = Comparator.comparing(Transaction::amount).reversed();
+        PriorityQueue<Transaction> pq = new PriorityQueue<>(reversedComparator);
+        pq.addAll(transactions);
+
+        List<Transaction> transactionList = new ArrayList<>();
+        int index = 0;
+        while (!pq.isEmpty() && index < k) {
+            transactionList.add(pq.poll());
+            index++;
+        }
+
+        return transactionList;
+    }
+
     /**
      * Use case 3: merge feeds that are each sorted by time into one sorted list. The heap holds one cursor per
      * feed (its current head), so it never has more than K entries.
      */
-    public static List<FeedEvent> mergeFeeds(List<List<FeedEvent>> feeds) {
+    public static List<FeedEvent> mergeFeedsOld(List<List<FeedEvent>> feeds) {
         record Cursor(int feed, int index, FeedEvent event) {
         }
         PriorityQueue<Cursor> heads = new PriorityQueue<>(
@@ -89,6 +138,14 @@ public final class PriorityQueueUseCases {
             }
         }
         return merged;
+    }
+
+
+    public static List<FeedEvent> mergeFeeds(List<List<FeedEvent>> feeds) {
+        return feeds.stream()
+                .flatMap(Collection::stream)
+                .sorted(Comparator.comparingLong(FeedEvent::epochMillis))
+                .toList();
     }
 
     /**

@@ -9,6 +9,11 @@ import java.util.List;
  * <p>Nested try-finally blocks are verbose and, worse, an exception from {@code close()} in {@code finally}
  * REPLACES the original exception, hiding the root cause of a failed settlement upload. try-with-resources closes in
  * reverse order and attaches close() failures as SUPPRESSED exceptions to the primary one.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>try-with-resources: closes resources in reverse order; a failure in {@code close()} is added as a suppressed exception.</li>
+ * </ul>
  */
 public final class Item09TryWithResources {
     private Item09TryWithResources() {

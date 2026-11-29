@@ -15,7 +15,17 @@ import java.util.concurrent.atomic.AtomicReference;
 *
 * الإصدار الأول (Version 1):
 *  يدمج الرصيد والسجل معا داخل كجل Record غير قابل للتعديل (Immutable) ويقوم بتحديثهما ككتلة واحدة عبر AtomicReference و CAS Loop لضمان التطابق التام.
-* */
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ * </ul>
+ */
 public final class LockFreeBankAccountVersion1 {
 
     /**

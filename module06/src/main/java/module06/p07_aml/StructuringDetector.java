@@ -19,6 +19,18 @@ import java.util.stream.Collectors;
  *
  * <p>Real AML engines run such rules over rolling windows across channels and feed a case-management queue.
  * An alert is a signal for a human analyst, not an automatic block, and alert data is sensitive (tipping-off rules).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Sequenced collections (Java 21): {@code getFirst()}, {@code getLast()}, {@code reversed()} on lists, deques and linked maps.</li>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
+ *   <li>{@code reversed()} flips the whole comparator chain so far; {@code reverseOrder()} gives descending natural order.</li>
+ *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ * </ul>
  */
 public final class StructuringDetector {
     public record Deposit(String accountId, LocalDate date, BigDecimal amount, boolean cash) {

@@ -11,6 +11,11 @@ import java.util.random.RandomGenerator;
  * with ArrayStoreException. Generics are invariant and erased: {@code List<Object> o = new ArrayList<String>()} does
  * not compile. Mixing the two produces unchecked warnings and generic array creation errors. Prefer {@code List<E>}.
  * {@link RandomGenerator} is the Java 17 random API (JEP 356).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class Item28ListsOverArrays {
     private Item28ListsOverArrays() {

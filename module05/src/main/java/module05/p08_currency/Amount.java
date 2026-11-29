@@ -19,6 +19,13 @@ import java.util.Objects;
  *
  * Limitation: it only helps where the currency is known statically. Amounts read from a database or API arrive as
  * {@code Amount<?>} and must be checked at runtime ({@link #as}) before you get a typed value.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code toPlainString()}: the number without scientific notation ({@code 1000}, not {@code 1E+3}).</li>
+ * </ul>
  */
 public record Amount<C extends CurrencyUnit>(BigDecimal value, C unit) implements Comparable<Amount<C>> {
     public Amount {

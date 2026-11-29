@@ -11,6 +11,11 @@ import java.util.concurrent.atomic.AtomicInteger;
  * {@link AutoCloseable} + try-with-resources (Item 9). A {@link Cleaner} is acceptable only as a SAFETY NET that also
  * reports the leak, as shown here. The cleaning action must not reference the outer object (it would never become
  * unreachable), so the state lives in a static nested class.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ * </ul>
  */
 public final class Item08Cleaners {
     private static final Cleaner CLEANER = Cleaner.create();

@@ -10,6 +10,12 @@ import java.util.concurrent.TimeUnit;
  * counter reaches zero") burns CPU and starves the thread that would make progress, and its behaviour differs between
  * machines. Keep runnable threads few (each should do useful work), and block properly using a synchronizer. Also
  * do not "fix" a concurrency bug with yield or sleep: it only hides it on your laptop.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code CountDownLatch}: one-shot gate; {@code await()} blocks until {@code countDown()} was called N times.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
  */
 public final class Item84ThreadScheduler {
     private Item84ThreadScheduler() {

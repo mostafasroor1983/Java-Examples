@@ -4,7 +4,14 @@ import module01.p02_immutability.Money;
 
 import java.util.Objects;
 
-/** Inbound command. The idempotency key is supplied by the client so retries over the network are safe. */
+/**
+ * Inbound command. The idempotency key is supplied by the client so retries over the network are safe.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ * </ul>
+ */
 public record TransferCommand(String idempotencyKey, String fromAccount, String toAccount, Money amount) {
     public TransferCommand {
         Objects.requireNonNull(idempotencyKey, "idempotencyKey");

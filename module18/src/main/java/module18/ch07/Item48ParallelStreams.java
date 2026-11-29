@@ -12,6 +12,15 @@ import java.util.stream.LongStream;
  * {@code IntStream.range}) with associative, side-effect-free reductions. It does NOT help for I/O (it uses the shared
  * common ForkJoinPool), for {@code Stream.iterate}/{@code limit}, or for small data. Side effects into a non-thread-safe
  * collection silently lose data. Always measure; correctness first.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code parallel()}: runs on the shared ForkJoinPool; only for CPU-heavy work without side effects.</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ *   <li>{@code IntStream.range(a, b)}: a to b-1 ({@code rangeClosed} includes b).</li>
+ *   <li>{@code boxed()}: converts a primitive stream to a stream of wrapper objects.</li>
+ * </ul>
  */
 public final class Item48ParallelStreams {
     private Item48ParallelStreams() {

@@ -8,6 +8,11 @@ import java.math.BigDecimal;
  * <p>Binary floating point cannot represent 0.10 exactly: {@code 1.03 - 0.42} is {@code 0.6100000000000001}. For money
  * use {@link BigDecimal} (constructed from Strings), or {@code long}/{@code int} minor units when performance matters
  * and the range fits. double is fine for statistics, risk models and ML features, never for balances.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ * </ul>
  */
 public final class Item60AvoidFloatDouble {
     private Item60AvoidFloatDouble() {

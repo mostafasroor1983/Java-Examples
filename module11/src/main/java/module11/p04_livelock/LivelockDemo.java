@@ -6,6 +6,14 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Livelock: threads are not blocked, they keep responding to each other and make no progress.
  * Two polite settlement workers each yield to the other whenever both want the same ledger page.
  * Fix: randomised back-off or a tie-break rule (lower id wins).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
+ *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
  */
 public final class LivelockDemo {
     private LivelockDemo() {

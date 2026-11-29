@@ -11,6 +11,15 @@ import java.util.concurrent.atomic.LongAdder;
 /**
  * Atomic toolbox: AtomicLong (CAS), LongAdder (striped), LongAccumulator (custom op),
  * AtomicReference (immutable value swap), AtomicIntegerArray, getAndUpdate/updateAndGet/accumulateAndGet.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code updateAndGet(fn)}: atomic update with a function; it may run more than once, so keep it side-effect free.</li>
+ *   <li>{@code LongAdder}: striped counter, faster than AtomicLong under contention; {@code sum()} is not a snapshot.</li>
+ * </ul>
  */
 public final class AtomicsDeepDive {
     private AtomicsDeepDive() {

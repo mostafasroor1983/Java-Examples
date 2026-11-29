@@ -10,6 +10,12 @@ import java.util.Objects;
  * ({@code ref.equals("abc")} is true but {@code "abc".equals(ref)} is false), so collections behave unpredictably.
  * {@link PaymentReference} is the fix: compare only with its own type and normalise once at construction.
  * Records (Java 16+) generate a correct equals for value types.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code instanceof Type t} (Java 16): tests and casts in one step; {@code t} is only in scope where the test is true.</li>
+ *   <li>{@code isBlank()} / {@code strip()} (Java 11): empty-or-whitespace check / Unicode-aware {@code trim()}.</li>
+ * </ul>
  */
 public final class Item10EqualsContract {
     private Item10EqualsContract() {

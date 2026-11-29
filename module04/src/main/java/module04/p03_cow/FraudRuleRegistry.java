@@ -9,6 +9,13 @@ import java.util.function.Predicate;
  * CopyOnWriteArrayList: every write copies the array; reads are lock-free and iterate a snapshot.
  * Perfect for read-mostly listener/rule lists (thousands of reads per second, a handful of updates per day).
  * Terrible for write-heavy workloads (O(n) per write).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code removeIf(predicate)}: removes all matches safely in one pass (no ConcurrentModificationException).</li>
+ *   <li>{@code CopyOnWriteArrayList}: every write copies the array; reads never lock and never throw ConcurrentModificationException.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ * </ul>
  */
 public final class FraudRuleRegistry {
     public record Rule(String name, Predicate<BigDecimal> rejects) {

@@ -13,6 +13,13 @@ import java.util.Objects;
  * <p>Every purchase earns base points (1 per whole currency unit). On top of that, the SINGLE best applicable bonus rule
  * is added (bonuses do not stack), and the total per purchase is capped. New rules are added by writing a new
  * {@link EarnRule} - the engine never changes (open/closed principle).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class Exercise1LoyaltyPoints {
     private Exercise1LoyaltyPoints() {

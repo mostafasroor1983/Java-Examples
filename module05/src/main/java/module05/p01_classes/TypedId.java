@@ -6,6 +6,11 @@ import java.util.UUID;
 /**
  * Phantom type parameter: T is never used in a field, it exists only so that
  * TypedId<Account> and TypedId<Wallet> are different compile-time types.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code UUID.randomUUID()}: random 128-bit id ({@code nameUUIDFromBytes}: deterministic from input).</li>
+ * </ul>
  */
 public final class TypedId<T> {
     private final UUID value;

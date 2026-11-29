@@ -2,7 +2,15 @@ package module07.p06_sealed;
 
 import java.math.BigDecimal;
 
-/** Consumers switch exhaustively over PaymentResult; no instanceof chains, no default branch. */
+/**
+ * Consumers switch exhaustively over PaymentResult; no instanceof chains, no default branch.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>Pattern matching for switch (Java 21): {@code case Type t ->}; {@code when} adds a guard; no {@code default} needed for sealed types.</li>
+ *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
+ * </ul>
+ */
 public final class ResultHandler {
     private ResultHandler() {
     }

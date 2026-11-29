@@ -16,6 +16,13 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * <p>Caveat: PriorityBlockingQueue is unbounded. A {@code maxPending} check provides simple back-pressure. The check
  * plus offer is not atomic, so the bound is approximate under heavy concurrency; a strict bound would need a Semaphore.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code PriorityBlockingQueue}: thread-safe heap; {@code take()} blocks while empty; unbounded.</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
  */
 public final class Exercise2PaymentWorkQueue {
     public enum Priority { URGENT, NORMAL, BULK } // declaration order = processing order

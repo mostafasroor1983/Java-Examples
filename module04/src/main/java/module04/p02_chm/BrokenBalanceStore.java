@@ -7,6 +7,11 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * BAD: a ConcurrentHashMap does not make compound actions atomic.
  * get + put is a check-then-act race; concurrent credits lose updates.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code ConcurrentHashMap}: thread-safe map; use {@code compute}/{@code merge}/{@code putIfAbsent} for atomic updates, never get-then-put.</li>
+ * </ul>
  */
 public final class BrokenBalanceStore {
     private final Map<String, BigDecimal> balances = new ConcurrentHashMap<>();

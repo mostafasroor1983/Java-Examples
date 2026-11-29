@@ -12,6 +12,11 @@ import java.util.Objects;
  * configured weight, the largest current weight wins, and the winner is reduced by the total weight. Over any cycle of
  * {@code totalWeight} picks the ratios are exact, and no backend is hit in long runs. Weight 0 disables a backend.
  * {@code next()} is synchronized: the state update is a compound action over all backends.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ * </ul>
  */
 public final class Exercise1WeightedRoundRobin {
     public record Backend(String name, int weight) {

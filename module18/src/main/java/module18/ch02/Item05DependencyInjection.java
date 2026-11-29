@@ -12,6 +12,11 @@ import java.util.Objects;
  * <p>A fee service that does {@code new ProdFeeSchedule()} and {@code LocalDate.now()} inside can only be tested
  * against production configuration and today's date. Passing the {@link FeeSchedule} and a {@link Clock} through the
  * constructor makes it testable, configurable per market, and honest about what it depends on. No framework needed.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Clock}: an injectable time source; pass a fixed clock in tests instead of calling {@code now()} directly.</li>
+ * </ul>
  */
 public final class Item05DependencyInjection {
     private Item05DependencyInjection() {

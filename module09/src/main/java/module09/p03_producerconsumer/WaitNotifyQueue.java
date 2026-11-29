@@ -6,6 +6,12 @@ import java.util.Deque;
 /**
  * Bounded buffer with wait/notifyAll: the classic interview implementation.
  * Rules: always wait() in a loop re-checking the condition; use notifyAll() to avoid lost wake-ups.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code ArrayDeque}: the default stack ({@code push}/{@code pop}) and queue ({@code offer}/{@code poll}); no {@code null}s.</li>
+ *   <li>Interruption is a polite cancel request; after catching {@code InterruptedException}, restore it with {@code Thread.currentThread().interrupt()}.</li>
+ * </ul>
  */
 public final class WaitNotifyQueue<T> {
     private final Deque<T> items = new ArrayDeque<>();

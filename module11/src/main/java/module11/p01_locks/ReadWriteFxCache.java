@@ -11,6 +11,12 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * ReentrantReadWriteLock: many concurrent readers, exclusive writers.
  * Good when reads vastly outnumber writes (FX rate cache read on every payment, refreshed every few seconds).
  * Caveat: write-starvation under constant reads unless fair; downgrade write->read is allowed, upgrade is not.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>
+ *   <li>{@code ReadWriteLock}: many readers or one writer; a read lock cannot be upgraded to a write lock.</li>
+ * </ul>
  */
 public final class ReadWriteFxCache {
     private final ReadWriteLock rw = new ReentrantReadWriteLock();

@@ -17,6 +17,14 @@ import java.util.Set;
  * </ol>
  * A guarded {@code case} per rule keeps each rule readable and the switch exhaustive (Java 21; Java 17 would need an
  * if/instanceof chain with no exhaustiveness check).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code sealed ... permits} (Java 17): only the listed types may extend/implement it, so a switch over it can be exhaustive.</li>
+ *   <li>Pattern matching for switch (Java 21): {@code case Type t ->}; {@code when} adds a guard; no {@code default} needed for sealed types.</li>
+ *   <li>Switch expression (Java 14): arrow cases, no fall-through, returns a value ({@code yield} inside a block).</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ * </ul>
  */
 public final class Exercise2KycDecision {
     private Exercise2KycDecision() {

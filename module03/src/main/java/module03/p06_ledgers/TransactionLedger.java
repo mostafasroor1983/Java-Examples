@@ -2,18 +2,20 @@ package module03.p06_ledgers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.NavigableMap;
-import java.util.Objects;
-import java.util.TreeMap;
+import java.util.*;
 
 /**
  * Practical ledger combining the collections: an append-only ArrayList of entries,
  * a HashMap index by account, and a TreeMap index by timestamp for range queries.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code computeIfAbsent(k, x -> new ArrayList<>()).add(e)}: multimap idiom.</li>
+ *   <li>{@code merge(k, amount, BigDecimal::add)}: running total per key.</li>
+ *   <li>{@code getOrDefault(k, BigDecimal.ZERO)}: default for unknown keys.</li>
+ *   <li>{@code subMap(from, true, to, false)}: time range view [from, to).</li>
+ *   <li>{@code Collections.unmodifiableList(list)}: a read-only view; it still shows later changes to the list.</li>
+ * </ul>
  */
 public final class TransactionLedger {
     public record Entry(String id, String accountId, BigDecimal amount, Instant at) {
@@ -26,29 +28,34 @@ public final class TransactionLedger {
         }
     }
 
+
+    // In the real system, each one of these collection will be like a table in the
+    // relational db to guraantee strong consistency.
     private final List<Entry> journal = new ArrayList<>();
-    private final Map<String, List<Entry>> byAccount = new HashMap<>();
-    private final NavigableMap<Instant, List<Entry>> byTime = new TreeMap<>();
-    private final Map<String, BigDecimal> balances = new HashMap<>();
+    private final Map<String, List<Entry>> entriesByAccount = new HashMap<>();
+    private final NavigableMap<Instant, List<Entry>> entriesByTime = new TreeMap<>();
+    private final Map<String, BigDecimal> balancesByAccount = new HashMap<>();
 
     public void append(Entry e) {
         journal.add(e);
-        byAccount.computeIfAbsent(e.accountId(), k -> new ArrayList<>()).add(e);
-        byTime.computeIfAbsent(e.at(), k -> new ArrayList<>()).add(e);
-        balances.merge(e.accountId(), e.amount(), BigDecimal::add);
+        entriesByAccount.computeIfAbsent(e.accountId(), k -> new ArrayList<>()).add(e);
+        entriesByTime.computeIfAbsent(e.at(), k -> new ArrayList<>()).add(e);
+        balancesByAccount.merge(e.accountId(), e.amount(), BigDecimal::add);
     }
 
     public BigDecimal balance(String accountId) {
-        return balances.getOrDefault(accountId, BigDecimal.ZERO);
+        return balancesByAccount.getOrDefault(accountId, BigDecimal.ZERO);
     }
 
     public List<Entry> forAccount(String accountId) {
-        return Collections.unmodifiableList(byAccount.getOrDefault(accountId, List.of()));
+        return Collections.unmodifiableList(entriesByAccount.getOrDefault(accountId, List.of()));
     }
 
     public List<Entry> between(Instant fromInclusive, Instant toExclusive) {
         List<Entry> out = new ArrayList<>();
-        byTime.subMap(fromInclusive, true, toExclusive, false).values().forEach(out::addAll);
+        entriesByTime.subMap(fromInclusive, true, toExclusive, false)
+                .values() // list of entries for each
+                .forEach(out::addAll);
         return out;
     }
 
@@ -56,10 +63,27 @@ public final class TransactionLedger {
         return journal.size();
     }
 
-    /** Invariant check used in tests: sum of journal == sum of balances. */
-    public boolean balancesReconcile() {
-        BigDecimal fromJournal = journal.stream().map(Entry::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal fromBalances = balances.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+    /**
+     * Invariant check used in tests: sum of journal == sum of balances.
+     */
+    public boolean balancesReconcileOld() {
+        BigDecimal fromJournal = journal.stream()
+                .map(Entry::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal fromBalances = balancesByAccount.values()
+                .stream()
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
         return fromJournal.compareTo(fromBalances) == 0;
+    }
+
+
+    public boolean balancesReconcile() {
+        Optional<BigDecimal> journalBlance = journal.stream()
+                .map(Entry::amount)
+                .reduce(BigDecimal::add);
+        Optional<BigDecimal> balances = balancesByAccount.values()
+                .stream()
+                .reduce(BigDecimal::add);
+        return journalBlance.equals(balances);
     }
 }

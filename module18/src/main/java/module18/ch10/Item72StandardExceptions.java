@@ -17,6 +17,12 @@ import java.util.Objects;
  *   <li>{@code ConcurrentModificationException} - detected illegal concurrent modification</li>
  * </ul>
  * Do not throw Exception, RuntimeException, Throwable or Error directly.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code Objects.checkIndex(i, n)}: throws {@code IndexOutOfBoundsException} unless {@code 0 <= i < n}.</li>
+ * </ul>
  */
 public final class Item72StandardExceptions {
     private Item72StandardExceptions() {

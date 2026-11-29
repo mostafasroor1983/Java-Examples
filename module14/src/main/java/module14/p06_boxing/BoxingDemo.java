@@ -9,6 +9,15 @@ import java.util.stream.IntStream;
 /**
  * Autoboxing hides allocation and identity surprises. Integer cache is -128..127; Long the same; Double/Float none.
  * In hot loops use primitives, primitive streams, and primitive-specialised collections if you have them.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code merge(k, v, fn)}: insert if absent, otherwise combine with the old value; ideal for counting and summing.</li>
+ *   <li>{@code getOrDefault(k, d)}: the value, or {@code d} for a missing key (does not store {@code d}).</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code IntStream.range(a, b)}: a to b-1 ({@code rangeClosed} includes b).</li>
+ *   <li>{@code boxed()}: converts a primitive stream to a stream of wrapper objects.</li>
+ * </ul>
  */
 public final class BoxingDemo {
     private BoxingDemo() {

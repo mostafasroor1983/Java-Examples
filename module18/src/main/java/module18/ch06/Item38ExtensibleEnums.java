@@ -11,6 +11,15 @@ import java.util.Collection;
  * a partner team adds {@code PromoFeeRule} in its own enum, and every API that accepts {@code FeeRule} (or
  * {@code Collection<? extends FeeRule>}) works with both. The bounded type token
  * {@code <T extends Enum<T> & FeeRule>} lets a method iterate all constants of any such enum.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code setScale(n, RoundingMode)}: fix the number of decimals; without a rounding mode it throws if digits would be lost.</li>
+ *   <li>{@code RoundingMode.HALF_EVEN}: banker's rounding, ties go to the even digit (no upward bias).</li>
+ *   <li>{@code movePointLeft(n)}: shifts the decimal point, e.g. 1234 minor units to 12.34.</li>
+ *   <li>{@code List.of}/{@code Set.of}/{@code Map.of}: immutable; no {@code null}s; {@code Set.of}/{@code Map.of} reject duplicates and have no fixed order.</li>
+ *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
+ * </ul>
  */
 public final class Item38ExtensibleEnums {
     private Item38ExtensibleEnums() {

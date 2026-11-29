@@ -10,6 +10,13 @@ import java.util.concurrent.atomic.AtomicLong;
  * {@code nextSerial++} loses updates. Fix the flag with {@code volatile} (visibility only), and the counter with
  * {@link AtomicLong} (atomic read-modify-write). Both readers and writers must synchronise. Best of all: do not share
  * mutable data; confine it to one thread or make it immutable.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>
+ *   <li>{@code incrementAndGet()} etc.: atomic {@code ++}/{@code --}/{@code +=} on Atomic* types.</li>
+ *   <li>{@code Thread.onSpinWait()}: CPU hint inside a busy-wait loop.</li>
+ * </ul>
  */
 public final class Item78SynchronizeSharedData {
     private Item78SynchronizeSharedData() {

@@ -4,7 +4,14 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /** GOOD: new fee types are new classes; this calculator never changes.
- * Unknown types fail loudly. */
+ * Unknown types fail loudly.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>
+ *   <li>{@code orElseThrow()}: the value, or {@code NoSuchElementException} (or your exception) if empty.</li>
+ * </ul>
+ */
 public final class FeeCalculator {
     private final List<FeePolicy> policies;
 

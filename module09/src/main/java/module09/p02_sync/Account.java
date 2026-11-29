@@ -5,6 +5,12 @@ import java.math.BigDecimal;
 /**
  * synchronized on a private lock object (not `this`) so external code cannot interfere,
  * and `transfer` locks both accounts in a global order to avoid deadlock (see module11).
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ * </ul>
  */
 public final class Account {
     private final String id;

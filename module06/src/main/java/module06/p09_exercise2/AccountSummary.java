@@ -14,6 +14,16 @@ import java.util.stream.Collectors;
 /**
  * Exercise 2: monthly statement summary for one account: opening, credits, debits, closing,
  * plus spend per category and the busiest day.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code Comparator.comparing(key).thenComparing(...)}: build a comparator from key extractors.</li>
+ *   <li>{@code reversed()} flips the whole comparator chain so far; {@code reverseOrder()} gives descending natural order.</li>
+ *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
+ *   <li>Downstream collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ *   <li>{@code reduce(identity, op)}: the identity must be neutral and {@code op} associative (required for parallel).</li>
+ * </ul>
  */
 public final class AccountSummary {
     public record Summary(String accountId, YearMonth month, BigDecimal opening, BigDecimal credits, BigDecimal debits,

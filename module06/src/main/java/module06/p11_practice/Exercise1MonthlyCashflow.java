@@ -14,6 +14,15 @@ import java.util.stream.Collectors;
  * <p>For each month: total inflow (positive amounts), total outflow (absolute value of negative amounts) and net.
  * One pass per month group with {@code Collectors.teeing} (Java 12) feeding two filtered summing collectors; months
  * ordered chronologically via a {@link TreeMap} factory. Money is summed with {@code BigDecimal::add}, never double.
+ *
+ * <p><b>APIs to know:</b>
+ * <ul>
+ *   <li>{@code signum()}: -1, 0 or 1; the clean test for negative / zero / positive amounts.</li>
+ *   <li>{@code Collectors.groupingBy(key, downstream)}: group into a map; pass a map factory if you need an order.</li>
+ *   <li>{@code Collectors.teeing} (Java 12): two collectors in one pass, then combine the results.</li>
+ *   <li>Downstream collectors ({@code counting}, {@code mapping}, {@code reducing}...): what to do with each group's values.</li>
+ *   <li>{@code stream.toList()} (Java 16): an unmodifiable list ({@code Collectors.toList()} gives a mutable one).</li>
+ * </ul>
  */
 public final class Exercise1MonthlyCashflow {
     private Exercise1MonthlyCashflow() {
