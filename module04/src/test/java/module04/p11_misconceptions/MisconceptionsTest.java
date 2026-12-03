@@ -31,7 +31,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class MisconceptionsTest {
 
-    /** Runs two tasks concurrently and waits for both (fails the test after 5 s instead of hanging). */
+    /**
+     * Runs two tasks concurrently and waits for both (fails the test after 5 s instead of hanging).
+     */
     private static void inParallel(Runnable a, Runnable b) throws Exception {
         try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
             var fa = CompletableFuture.runAsync(a, pool);
@@ -40,7 +42,9 @@ class MisconceptionsTest {
         }
     }
 
-    /** A hook that makes both threads meet at the same point. */
+    /**
+     * A hook that makes both threads meet at the same point.
+     */
     private static Runnable meet(CyclicBarrier barrier) {
         return () -> {
             try {
@@ -51,7 +55,8 @@ class MisconceptionsTest {
         };
     }
 
-    private static final Runnable NONE = () -> { };
+    private static final Runnable NONE = () -> {
+    };
 
     @Nested
     class M01 {
@@ -61,8 +66,14 @@ class MisconceptionsTest {
             var barrier = new CyclicBarrier(2);
             AtomicInteger accepted = new AtomicInteger();
             inParallel(
-                    () -> { if (registry.register(new Payment("P1", new BigDecimal("10")), meet(barrier))) accepted.incrementAndGet(); },
-                    () -> { if (registry.register(new Payment("P1", new BigDecimal("99")), meet(barrier))) accepted.incrementAndGet(); });
+                    () -> {
+                        if (registry.register(new Payment("P1", new BigDecimal("10")), meet(barrier)))
+                            accepted.incrementAndGet();
+                    },
+                    () -> {
+                        if (registry.register(new Payment("P1", new BigDecimal("99")), meet(barrier)))
+                            accepted.incrementAndGet();
+                    });
             assertEquals(2, accepted.get(), "the same payment id was accepted twice");
         }
 
@@ -72,8 +83,14 @@ class MisconceptionsTest {
             var barrier = new CyclicBarrier(2);
             AtomicInteger accepted = new AtomicInteger();
             inParallel(
-                    () -> { if (registry.register(new Payment("P1", new BigDecimal("10")), meet(barrier))) accepted.incrementAndGet(); },
-                    () -> { if (registry.register(new Payment("P1", new BigDecimal("99")), meet(barrier))) accepted.incrementAndGet(); });
+                    () -> {
+                        if (registry.register(new Payment("P1", new BigDecimal("10")), meet(barrier)))
+                            accepted.incrementAndGet();
+                    },
+                    () -> {
+                        if (registry.register(new Payment("P1", new BigDecimal("99")), meet(barrier)))
+                            accepted.incrementAndGet();
+                    });
             assertEquals(1, accepted.get());
             assertNotNull(registry.get("P1"));
         }
@@ -150,8 +167,12 @@ class MisconceptionsTest {
         void good_reservationEnforcesTheLimit() throws Exception {
             var orders = new M03SizeAsLimit.GoodOpenOrders(1);
             AtomicInteger accepted = new AtomicInteger();
-            inParallel(() -> { if (orders.place("O1", NONE)) accepted.incrementAndGet(); },
-                    () -> { if (orders.place("O2", NONE)) accepted.incrementAndGet(); });
+            inParallel(() -> {
+                        if (orders.place("O1", NONE)) accepted.incrementAndGet();
+                    },
+                    () -> {
+                        if (orders.place("O2", NONE)) accepted.incrementAndGet();
+                    });
             assertEquals(1, accepted.get());
             assertEquals(1, orders.open());
         }
@@ -163,7 +184,9 @@ class MisconceptionsTest {
             try (ExecutorService pool = Executors.newFixedThreadPool(16)) {
                 for (int i = 0; i < 1_000; i++) {
                     String id = "O" + i;
-                    pool.submit(() -> { if (orders.place(id, NONE)) accepted.incrementAndGet(); });
+                    pool.submit(() -> {
+                        if (orders.place(id, NONE)) accepted.incrementAndGet();
+                    });
                 }
             }
             assertEquals(5, accepted.get());
@@ -203,7 +226,8 @@ class MisconceptionsTest {
                 }
             });
             assertEquals(2_000L, total);
-            assertEquals(2_000L, sheet.total(k -> { }), "and the transfer is visible to the next reader");
+            assertEquals(2_000L, sheet.total(k -> {
+            }), "and the transfer is visible to the next reader");
         }
 
         @Test
@@ -224,7 +248,8 @@ class MisconceptionsTest {
                 for (int r = 0; r < 4; r++) {
                     pool.submit(() -> {
                         for (int i = 0; i < 2_000; i++) {
-                            if (sheet.total(k -> { }) != 4_000L) {
+                            if (sheet.total(k -> {
+                            }) != 4_000L) {
                                 wrongTotals.incrementAndGet();
                             }
                         }
@@ -354,7 +379,9 @@ class MisconceptionsTest {
             var worker = new M08TakeIsNotProcessed.BadWorker();
             worker.submit("P1");
             assertThrows(IllegalStateException.class,
-                    () -> worker.processOne(id -> { throw new IllegalStateException("downstream 500"); }));
+                    () -> worker.processOne(id -> {
+                        throw new IllegalStateException("downstream 500");
+                    }));
             assertEquals(0, worker.queued(), "not in the queue");
             assertTrue(worker.done().isEmpty(), "and not processed: lost");
         }
@@ -425,8 +452,12 @@ class MisconceptionsTest {
             var limit = new M10AdderLimits.GoodDailyLimit(1_000);
             var barrier = new CyclicBarrier(2);
             AtomicInteger approved = new AtomicInteger();
-            inParallel(() -> { if (limit.authorize(600, meet(barrier))) approved.incrementAndGet(); },
-                    () -> { if (limit.authorize(600, meet(barrier))) approved.incrementAndGet(); });
+            inParallel(() -> {
+                        if (limit.authorize(600, meet(barrier))) approved.incrementAndGet();
+                    },
+                    () -> {
+                        if (limit.authorize(600, meet(barrier))) approved.incrementAndGet();
+                    });
             assertEquals(1, approved.get());
             assertEquals(600, limit.spent());
         }

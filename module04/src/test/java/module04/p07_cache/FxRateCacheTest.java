@@ -22,6 +22,8 @@ class FxRateCacheTest {
         AtomicInteger calls = new AtomicInteger();
         CountDownLatch release = new CountDownLatch(1);
         var cache = new FxRateCache(pair -> {
+
+            // will be called aynchrounsly only one time if we use the same key within the load time of response from provider
             calls.incrementAndGet();
             try {
                 release.await(); // keep the load in flight while everyone else arrives
@@ -44,6 +46,7 @@ class FxRateCacheTest {
         release.countDown();
         assertTrue(done.await(10, TimeUnit.SECONDS));
         pool.shutdown();
+
         assertEquals(1, calls.get());
         assertEquals(200, correct.get());
     }
@@ -51,14 +54,24 @@ class FxRateCacheTest {
     @Test
     void ttlExpiryAndInvalidationReload() {
         AtomicInteger calls = new AtomicInteger();
-        var cache = new FxRateCache(p -> BigDecimal.valueOf(calls.incrementAndGet()), Duration.ofSeconds(30), now::get);
+        var cache = new FxRateCache(p -> BigDecimal.valueOf(calls.incrementAndGet()),
+                Duration.ofSeconds(30), now::get);
         assertEquals(BigDecimal.ONE, cache.rate("EURUSD"));
+        assertEquals(1, cache.size());
+
         now.set(now.get().plusSeconds(29));
         assertEquals(BigDecimal.ONE, cache.rate("EURUSD"));
+        assertEquals(1, cache.size());
+
         now.set(now.get().plusSeconds(1)); // exactly at TTL (مدة الصلاحية قبل الحذف التلقائي) => stale
         assertEquals(BigDecimal.valueOf(2), cache.rate("EURUSD"));
+        assertEquals(1, cache.size());
+
         cache.invalidate("EURUSD");
+        assertEquals(0, cache.size());
         assertEquals(BigDecimal.valueOf(3), cache.rate("EURUSD"));
+        assertEquals(1, cache.size());
+
     }
 
     @Test
@@ -68,8 +81,13 @@ class FxRateCacheTest {
             if (calls.incrementAndGet() == 1) throw new IllegalStateException("provider down");
             return BigDecimal.TEN;
         }, Duration.ofMinutes(1), now::get);
+
+        // The first call to provider will throws IllegalStateException because number of calls = 1
+        // and failures are not cached.
         assertThrows(IllegalStateException.class, () -> cache.rate("GBPUSD"));
         assertEquals(0, cache.size());
+
+        // The second call to provider will retur BigDecimal.TEN because number of calls = 2
         assertEquals(BigDecimal.TEN, cache.rate("GBPUSD"));
     }
 }

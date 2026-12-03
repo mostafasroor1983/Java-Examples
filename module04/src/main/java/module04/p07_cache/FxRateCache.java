@@ -61,21 +61,26 @@ public final class FxRateCache {
 
     public BigDecimal rate(String pair) {
         Instant now = clock.get();
-        CompletableFuture<BigDecimal> mine = new CompletableFuture<>();
-        Timed entry = cache.compute(pair, (k, existing) ->
-                existing != null && now.isBefore(existing.loadedAt().plus(ttl)) && !existing.rate().isCompletedExceptionally()
-                        ? existing
-                        : new Timed(mine, now));
-        if (entry.rate() == mine) { // we won: load outside the map's bin lock
+        CompletableFuture<BigDecimal> rateFunctionCF = new CompletableFuture<>();
+
+        Timed timedEntry = cache.compute(pair, (k, existing) -> {
+            boolean condition = existing != null &&
+                    now.isBefore(existing.loadedAt().plus(ttl)) &&
+                    !existing.rate().isCompletedExceptionally();
+
+            return condition ? existing : new Timed(rateFunctionCF, now);
+        });
+
+        if (timedEntry.rate() == rateFunctionCF) { // we won: load outside the map's bin lock
             try {
-                mine.complete(provider.apply(pair));
+                rateFunctionCF.complete(provider.apply(pair));
             } catch (RuntimeException e) {
-                mine.completeExceptionally(e);
-                cache.remove(pair, entry); // don't cache failures; only remove OUR entry
+                rateFunctionCF.completeExceptionally(e);
+                cache.remove(pair, timedEntry); // don't cache failures; only remove OUR timedEntry
             }
         }
         try {
-            return entry.rate().join();
+            return timedEntry.rate().join();
         } catch (CompletionException e) {
             throw e.getCause() instanceof RuntimeException re ? re : e;
         }

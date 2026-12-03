@@ -12,10 +12,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * accepted twice and the second write silently overwrites the first.
  *
  * <p><b>Fix:</b> express the whole decision as ONE map operation: {@code putIfAbsent}, {@code computeIfAbsent},
- * {@code compute} or {@code merge}. The return value tells you whether you won.
- *
+ * {@code compute} or {@code merge}.
+ * <p>The return value tells you whether you won.
  * <p>The {@code betweenCheckAndAct} hook exists only so tests can force the race deterministically (حتمي: النتيجة والترتيب نفسهما في كل تشغيل).
- *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code putIfAbsent(k, v)}: inserts only if absent; returns the existing value, or {@code null} if it inserted.</li>
@@ -34,7 +33,8 @@ public final class M01CheckThenAct {
         private final Map<String, Payment> payments = new ConcurrentHashMap<>();
 
         public boolean register(Payment p, Runnable betweenCheckAndAct) {
-            if (!payments.containsKey(p.id())) {    // check
+            if (!payments.containsKey(p.id())) {     // check
+                // barrier.await(5, TimeUnit.SECONDS); to make concurrent and parallel for multi-threads put at the same time
                 betweenCheckAndAct.run();            // another thread can pass the same check here
                 payments.put(p.id(), p);             // act: may overwrite the other thread's payment
                 return true;
@@ -52,7 +52,8 @@ public final class M01CheckThenAct {
         private final Map<String, Payment> payments = new ConcurrentHashMap<>();
 
         public boolean register(Payment p, Runnable beforeDecision) {
-            beforeDecision.run();                    // same hook position: cannot break atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) here
+            // barrier.await(5, TimeUnit.SECONDS); to make concurrent and parallel for multi-threads put at the same time
+            beforeDecision.run();     // same hook position: cannot break atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) here
             return payments.putIfAbsent(p.id(), p) == null;
         }
 

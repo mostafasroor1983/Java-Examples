@@ -29,6 +29,7 @@ class FxRateCacheThreadSafetyTest {
             sleep(100);                                   // a slow remote call
             return new BigDecimal("3.6725");
         }, Duration.ofMinutes(1), () -> frozen);
+
         Set<BigDecimal> seen = ConcurrentHashMap.newKeySet();
 
         runTogether(32, t -> seen.add(cache.rate("USDAED")));
