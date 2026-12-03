@@ -39,7 +39,7 @@ mvn -pl module04 test         # one module (from the root)
 | [module18](module18/docs/module18.md) | module18-effective-java | 21 (17 + labelled 21 features) | Effective Java 3rd ed. | all 90 items: one class + one test per item, chapter docs, Java 17/21 updates |
 | [explanations](explanations/docs/explanations.md) | explanations-sealed-pattern-matching | 21 | Sealed + patterns | Success/Failure/Pending, every pattern-matching form |
 
-Cross-cutting documents: [STUDY_ROADMAP.md](STUDY_ROADMAP.md), [OVERALL_CHEATSHEET.md](OVERALL_CHEATSHEET.md), [REVOLUT_BUILD_IT_PROBLEMS.md](REVOLUT_BUILD_IT_PROBLEMS.md).
+Cross-cutting documents: [STUDY_ROADMAP.md](STUDY_ROADMAP.md), [OVERALL_CHEATSHEET.md](OVERALL_CHEATSHEET.md), [REVOLUT_BUILD_IT_PROBLEMS.md](REVOLUT_BUILD_IT_PROBLEMS.md), [MISCONCEPTIONS.md](MISCONCEPTIONS.md), [THREAD_SAFETY.md](THREAD_SAFETY.md).
 
 ## Study order and package numbering
 Packages inside every module are numbered in **dependency order** (`pNN_<topic>`, e.g. `module09.p05_executors`), so the file
@@ -60,6 +60,9 @@ prose: Java comments and Markdown text, never in code, `{@code}`, code blocks or
 `tools/arabic_glossary.py`; after writing new docs, run `python3 tools/arabic_glossary.py apply` (re-running is safe),
 or `... check` to list files with missing glosses.
 
+## Misconceptions and pitfalls
+Every module ends with a **misconceptions package** (`pNN_misconceptions`; `module18.misconceptions`; module04 has `p11_misconceptions` before practice). One class per misconception, each with a `Bad…` and a `Good…` version, and a `MisconceptionsTest` that shows the BAD version failing (races forced deterministically (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) with barrier hooks). `docs/misconceptions.md` in each module covers the intuition, why it fails, a simple example, the fix and design rule, "hard topics made simple" and a module takeaway. [MISCONCEPTIONS.md](MISCONCEPTIONS.md) is the cross-module index and lists the patterns that repeat across modules.
+
 ## What every module doc contains
 Each module has a generated `docs/study_order.md` (numbered packages, prerequisites, checkpoints). Each `docs/moduleNN.md` starts with **Overview, Learning objectives, Prerequisites, Java version notes**, keeps the original
 BAD/GOOD, cheat sheet and Q&A sections, and ends with a **Production deep dive**. Every module also ends with **two practice exercises** (scenario, requirements, hints, acceptance tests, stretch goal) with reference solutions in the module's last package, `pNN_practice` (`explanations.p01_sealed` for the explanations module; `module18.practice`) and one `PracticeTest` per module. The deep dive covers why each example matters in a bank or fintech, expected behaviour,
@@ -70,7 +73,7 @@ edge cases (حالة حدّية نادرة) and failure scenarios, trade-offs (�
 | 01 | `p08_ddd` maker-checker (مُنشئ ومُراجع: موافقة شخصين مختلفين) approval aggregate (separation of duties (فصل المهام بين الأشخاص), domain events (حدث مجال: شيء مهم حدث في العمل)); `p09_hexagonal` transfer use case (ports, optimistic locking (قفل متفائل: التحقق من رقم الإصدار عند الحفظ), idempotency) |
 | 02 | `p07_sensitive.CardNumber` (Luhn (خوارزمية لون للتحقق من صحة رقم البطاقة), PCI-safe `toString`); `p06_defensive.SignedSettlementBatch` (arrays in records); `p08_allocation.MoneyAllocator` (no lost cents) |
 | 03 | `p08_reconciliation.StatementReconciler` (O(n+m) breaks report); `p07_history.BalanceHistory` (as-of balances, back-valuation (قيد بتاريخ قيمة سابق يغيّر الأرصدة اللاحقة)) |
-| 04 | `p08_delay.PaymentRetryScheduler` (`DelayQueue`); `p09_ledger.InMemoryDoubleEntryLedger` (ordered locks, consistent snapshots (لقطة متسقة للحالة في لحظة واحدة)); `p06_cache.FxRateCache` (stampede-proof memoizer (حفظ نتيجة الحساب لإعادة استخدامها)) |
+| 04 | `p09_delay.PaymentRetryScheduler` (`DelayQueue`); `p10_ledger.InMemoryDoubleEntryLedger` (ordered locks, consistent snapshots (لقطة متسقة للحالة في لحظة واحدة)); `p07_cache.FxRateCache` (stampede-proof memoizer (حفظ نتيجة الحساب لإعادة استخدامها)) |
 | 05 | `p08_currency.Amount<C>`/`FxRate<F,T>` (currency in the type); `p09_events.TypedEventBus` (type tokens (تمرير كائن Class لاسترجاع النوع وقت التشغيل), PECS, failure isolation) |
 | 06 | `p06_settlement.NettingEngine` (multilateral netting (المقاصّة: حساب صافي المبالغ بين الأطراف)); `p07_aml.StructuringDetector` (AML (مكافحة غسل الأموال) rule) |
 | 07 | `p08_lifecycle` sealed transaction state machine (Java 21 vs Java 17, proven equivalent); `p07_messages.CreditTransferMessage` (text blocks + XML injection) |

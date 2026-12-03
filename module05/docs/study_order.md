@@ -20,6 +20,7 @@ flowchart LR
     p08_currency["08 currency"]
     p09_events["09 events"]
     p10_practice["10 practice"]
+    p11_misconceptions["11 misconceptions"]
     p01_classes -.-> p02_methods
     p02_methods -.-> p03_bounds
     p03_bounds -.-> p04_wildcards
@@ -32,6 +33,8 @@ flowchart LR
     p05_erasure -.-> p09_events
     p04_wildcards -.-> p10_practice
     p07_result -.-> p10_practice
+    p04_wildcards -.-> p11_misconceptions
+    p05_erasure -.-> p11_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -43,8 +46,8 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 01 | `module05.p01_classes`<br>Generic classes | `Pair`, phantom-typed `TypedId<T>` | none (entry point) | `p02_methods`, `p07_result` |
 | 02 | `module05.p02_methods`<br>Generic methods | type inference in collection utilities | `p01_classes` | `p03_bounds` |
 | 03 | `module05.p03_bounds`<br>Bounded types | `<T extends Summable<T>>` sums over money and fees | `p02_methods` | `p04_wildcards`, `p06_repository`, `p08_currency` |
-| 04 | `module05.p04_wildcards`<br>Wildcards (حرف البدل ? في الأنواع العامة) and PECS (المنتج extends والمستهلك super) | `? extends` producers, `? super` consumers | `p03_bounds` | `p05_erasure`, `p09_events`, `p10_practice` |
-| 05 | `module05.p05_erasure`<br>Type erasure (محو الأنواع: معاملات النوع تختفي وقت التشغيل) | what survives at runtime; heap pollution (تلوث الكومة: متغير عام يشير إلى نوع خاطئ) | `p04_wildcards` | `p08_currency`, `p09_events` |
+| 04 | `module05.p04_wildcards`<br>Wildcards (حرف البدل ? في الأنواع العامة) and PECS (المنتج extends والمستهلك super) | `? extends` producers, `? super` consumers | `p03_bounds` | `p05_erasure`, `p09_events`, `p10_practice`, `p11_misconceptions` |
+| 05 | `module05.p05_erasure`<br>Type erasure (محو الأنواع: معاملات النوع تختفي وقت التشغيل) | what survives at runtime; heap pollution (تلوث الكومة: متغير عام يشير إلى نوع خاطئ) | `p04_wildcards` | `p08_currency`, `p09_events`, `p11_misconceptions` |
 
 **Checkpoint before moving on:** You can write generic classes and methods with bounds, apply PECS, and explain erasure.
 
@@ -66,4 +69,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 10 | `module05.p10_practice`<br>Practice exercises | composable validator and generic page | `p04_wildcards`, `p07_result` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 4 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 11 | `module05.p11_misconceptions`<br>Six generics misconceptions | raw types and heap (الكومة) pollution, covariant (تغاير: النوع يتبع اتجاه الوراثة) arrays, unchecked casts, generic varargs (معاملات متغيرة العدد), PECS, erased type arguments; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p04_wildcards`, `p05_erasure` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

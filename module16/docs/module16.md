@@ -107,6 +107,18 @@ flowchart LR
     K -->|ops| M[metrics, sanitised logs, traces, reconciliation alerts]
 ```
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `com.revolut.interview.p06_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | `BigDecimal.divide` just works | `ArithmeticException` for 100 / 3 | Scale + rounding + remainder plan |
+| 2 | A self-transfer is a normal transfer | Account gains the amount | Reject `from == to` |
+| 3 | Callers pass sensible amounts | `withdraw(-50)` adds money | Validate, or a `PositiveAmount` type |
+| 4 | `map.put` to open an account is fine | Re-opening wipes the balance | `putIfAbsent` + explicit duplicate rule |
+| 5 | `null` for "not found" is simple | NPE *after* the debit (قيد خصم من الحساب) | Validate everything, then mutate |
+
 ## Common pitfalls in live coding
 - Starting to type before stating invariants and asking about concurrency and money representation.
 - No test for the concurrent path, or a test that sleeps instead of using latches.

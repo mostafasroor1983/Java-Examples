@@ -189,6 +189,19 @@ filters by thread name, just as you would correlate with a named pool in product
 | Starvation | some requests always slow | fair locks (`new ReentrantLock(true)`, at a throughput (الإنتاجية: عدد العمليات في وحدة الزمن) cost), bounded pools, avoid long critical sections |
 | Thread-pool deadlock | tasks wait on tasks queued in the *same* bounded pool | never block on sub-tasks in the same pool; use separate pools or async composition (التركيب: بناء الكائن من كائنات أخرى) |
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module11.p08_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | `lock(); work(); unlock();` is fine | One exception locks the account forever | `unlock()` in `finally` |
+| 2 | A read lock can be upgraded | Self-deadlock | Release, take write lock, re-check |
+| 3 | Lock source, then target | A→B and B→A deadlock | Global lock order (by id) |
+| 4 | A task may wait on a sub-task in its own pool | Thread-starvation deadlock under load | Separate pools or async composition |
+| 5 | The pool grows to max before queueing | Unbounded queue ⇒ stuck at core size | Bounded queue or core = max |
+| 6 | `synchronized` on any object is private | Shared/interned monitors couple unrelated code | Lock on private final objects |
+
 ## Common pitfalls
 - `unlock()` outside `finally`; locking in one method and unlocking in another.
 - Holding a lock while calling a remote service, which converts network latency into contention (تنافس الخيوط على المورد نفسه).

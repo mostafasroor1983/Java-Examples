@@ -174,6 +174,19 @@ A CAS on a JVM field is atomic *within that JVM*. Card limits enforced by severa
 place: a partition owner per card (single writer), or a database conditional update
 (`UPDATE limits SET reserved = reserved + ? WHERE card = ? AND reserved + ? <= limit`). The DB's row lock replaces your CAS.
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module10.p09_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | CAS compares values | `AtomicReference<Long>` CAS with 1000L fails | CAS is `==`; use `AtomicLong` |
+| 2 | Atomic class ⇒ atomic update | `set(get() + x)` loses deposits | One call: `addAndGet`/`updateAndGet` |
+| 3 | Two atomics stay consistent | A reader sees 1,900 out of 2,000 | One immutable state, one CAS |
+| 4 | `updateAndGet`'s function runs once | Two SMS for one withdrawal | Pure functions; side effects after |
+| 5 | CAS success = nothing changed | ABA puts a popped node back | Version with `AtomicStampedReference` |
+| 6 | Without races in tests, the code is fine | JIT/CPU reordering breaks unsafe publication (نشر غير آمن: قد يُرى الكائن نصف مبني) | Happens-before, not "it worked" |
+
 ## Common pitfalls
 - Several `volatile` fields that must change together.
 - Double-checked locking without `volatile`, which can publish a half-constructed singleton.

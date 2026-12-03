@@ -12,6 +12,11 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * Good when reads vastly outnumber writes (FX rate (سعر صرف العملة) cache read on every payment, refreshed every few seconds).
  * Caveat: write-starvation under constant reads unless fair; downgrade write->read is allowed, upgrade is not.
  *
+ * <p><b>Thread safety:</b> YES. A read-write lock protects the map: many threads can read at the same time, but a
+ * writer must be alone. {@code refresh} clears and refills the map while holding the write lock, so readers never
+ * see it empty or half-filled. Watch out: a thread holding the read lock must not ask for the write lock; it would
+ * wait forever.
+ *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code Optional.ofNullable(x)}: empty if {@code x} is {@code null}.</li>

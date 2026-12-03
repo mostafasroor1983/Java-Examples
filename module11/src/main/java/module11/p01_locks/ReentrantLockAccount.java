@@ -9,6 +9,11 @@ import java.util.concurrent.locks.ReentrantLock;
  * ReentrantLock over synchronized when you need: tryLock with timeout (مهلة زمنية قصوى), interruptible lock, fairness,
  * multiple Conditions, or lock/unlock across method boundaries. Always unlock in finally.
  *
+ * <p><b>Thread safety:</b> YES. {@code balance} is only used while holding {@code lock}, and the lock is always
+ * released in {@code finally}, even on errors. {@code awaitWithdraw} can wait for money to arrive: {@code deposit}
+ * wakes it up. {@code tryWithdraw} gives up after a timeout instead of waiting forever. The same thread may take
+ * the lock twice, so {@code audit()} can call {@code balance()}.
+ *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>

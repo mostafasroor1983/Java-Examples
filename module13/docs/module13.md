@@ -153,6 +153,19 @@ input order. With a short acquire timeout, excess work is shed (`ADMISSION_TIMEO
 | Thread-local context | must be propagated | `ScopedValue` inherited by forked subtasks |
 | Availability | Java 8+, final | VT final in 21; scopes still preview |
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module13.p07_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | Pool size still throttles (إبطاء أو تقييد معدل الطلبات) the DB | 200 requests = 200 concurrent queries | Limit the resource with a `Semaphore` |
+| 2 | ThreadLocal caches save work | One "cached" object per task | Share immutable objects |
+| 3 | The JVM waits for virtual threads | They're always daemon; work is lost on exit | Join, or close the executor |
+| 4 | ScopedValue = faster ThreadLocal | No `set`; gone after the call | Do the work inside the scope |
+| 5 | Virtual threads make code faster | Only *waiting* gets cheaper | Use for I/O-bound concurrency |
+| 6 | Any blocking is fine in a virtual thread | Java 21: `synchronized` + blocking pins the carrier | `ReentrantLock` on 21; JDK 24+ fixes most cases |
+
 ## Common pitfalls
 - Pooling virtual threads, or using `newFixedThreadPool` of virtual threads to limit concurrency.
 - Forgetting that the DB/provider is still the bottleneck: no `Semaphore`, no timeout.

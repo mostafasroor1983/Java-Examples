@@ -173,6 +173,19 @@ bursts at the cost of latency. Pair the bulkhead with a circuit breaker (module0
 | Retry with jitter + idempotency key | absorb transient faults | 04 (`DelayQueue`), 12 |
 | Fallback / graceful degradation (تدهور تدريجي مقبول بدلاً من الانهيار) | cached FX rate (سعر صرف العملة), "payment processing" status | 04, 12 |
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module12.p11_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | `thenApply` runs asynchronously | Runs on the caller if already complete | `thenApplyAsync(fn, executor)` for slow work |
+| 2 | Handlers get the thrown exception | They get `CompletionException` | Unwrap before classifying |
+| 3 | `cancel(true)`/`orTimeout` stop the work | The task keeps running | Cancel the executor's `Future`; idempotency |
+| 4 | `allOf` fails fast | Waits for the slowest | Build fail-fast explicitly |
+| 5 | `supplyAsync()` is fine for I/O | Blocks the JVM-wide common pool | Always pass an executor |
+| 6 | `thenApply` ≈ `thenCompose` | Nested future completes too early | Returns a future → `thenCompose` |
+
 ## Common pitfalls
 - `supplyAsync` without an executor for blocking I/O, which starves the common `ForkJoinPool` for the whole JVM.
 - `join()`/`get()` inside a callback running on a bounded pool, which can deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر) the pool.

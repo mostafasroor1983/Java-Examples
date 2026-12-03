@@ -158,6 +158,19 @@ the customer, log them minimally, and restrict access by role.
 | Parallel only for CPU-bound, large, associative work, measured | the common pool is shared by the whole JVM |
 | Don't `.get()` an `Optional` | use `orElseThrow(() -> new DomainException(...))` |
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module06.p12_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | `peek` runs for every element | `count()` skips it, so the audit is empty | Side effects in `forEach`/loops |
+| 2 | `toMap` keeps the last value | `IllegalStateException: Duplicate key` | Always pass a merge function |
+| 3 | A stream can be traversed twice | `IllegalStateException` | Keep the source; `Supplier<Stream>` |
+| 4 | `toList()` = `collect(toList())` | Unmodifiable, so `sort`/`add` throw | `toCollection(ArrayList::new)` when mutating |
+| 5 | `orElse(f())` calls `f` only when empty | `f` runs every time | `orElseGet(() -> f())` |
+| 6 | `filter`/`map` run when written | Nothing runs without a terminal op | Finish the pipeline; return results |
+
 ## Common pitfalls
 - `Collectors.summingDouble` on amounts, or `BigDecimal.doubleValue()` inside a pipeline.
 - `groupingBy` producing a `HashMap`, then the report order flips between runs.

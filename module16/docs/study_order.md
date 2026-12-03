@@ -15,9 +15,12 @@ flowchart LR
     p03_payment["03 payment"]
     p04_ratelimiter["04 ratelimiter"]
     p05_practice["05 practice"]
+    p06_misconceptions["06 misconceptions"]
     p01_bank ==> p02_bankTransfer
     p01_bank ==> p03_payment
     p01_bank -.-> p05_practice
+    p01_bank -.-> p06_misconceptions
+    p02_bankTransfer -.-> p06_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -26,7 +29,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `com.revolut.interview.p01_bank`<br>Bank account kata | `Money`, `AccountId`, `Account`, `Bank` | none (entry point) | `p02_bankTransfer`, `p03_payment`, `p05_practice` |
+| 01 | `com.revolut.interview.p01_bank`<br>Bank account kata | `Money`, `AccountId`, `Account`, `Bank` | none (entry point) | `p02_bankTransfer`, `p03_payment`, `p05_practice`, `p06_misconceptions` |
 
 **Checkpoint before moving on:** You can write a thread-safe (آمن عند الاستخدام من عدة خيوط معاً) bank with value types and tests in 30 minutes.
 
@@ -34,7 +37,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 02 | `com.revolut.interview.p02_bankTransfer`<br>Bank transfer kata | ordered locking transfer service | `p01_bank` (code) | - |
+| 02 | `com.revolut.interview.p02_bankTransfer`<br>Bank transfer kata | ordered locking transfer service | `p01_bank` (code) | `p06_misconceptions` |
 | 03 | `com.revolut.interview.p03_payment`<br>Payment service kata | idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) payments with fraud (الاحتيال) check | `p01_bank` (code) | - |
 
 **Checkpoint before moving on:** You can add deadlock-free transfers and an idempotent payment service.
@@ -54,4 +57,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 05 | `com.revolut.interview.p05_practice`<br>Practice exercises | overdraft (سحب على المكشوف: رصيد سالب مسموح) account and statement pager | `p01_bank` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 5 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 06 | `com.revolut.interview.p06_misconceptions`<br>Five live-coding kata traps | BigDecimal divide, self-transfer, negative amounts, silent overwrite on open, null for not-found; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p01_bank`, `p02_bankTransfer` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

@@ -167,6 +167,22 @@ In production, use JFR allocation sampling or async-profiler `-e alloc` instead 
 4. **Change one thing**, re-measure the same percentile, and keep the JMH or load-test evidence with the change.
 5. Containers: set `-XX:MaxRAMPercentage`, check that `availableProcessors()` matches the CPU quota, and avoid swap.
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module14.p12_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | `==` on `Long` compares numbers | `1000L == 1000L` (boxed) is false | `equals` / unbox |
+| 2 | `double` is fine for money | `0.1 × 10 ≠ 1.0` | `BigDecimal` from String / long cents |
+| 3 | `map.get(42)` finds key `42L` | `null` | Same key type; typed ids |
+| 4 | `Math.abs` is never negative | `abs(MIN_VALUE) < 0`, so a negative shard index | `Math.floorMod` |
+| 5 | Overflow throws | Wraps silently to negative | `long`, `addExact` |
+| 6 | `+=` on strings in a loop is optimised | O(n²) copying | `StringBuilder` / `joining` |
+| 7 | A `System.nanoTime` loop measures speed | Dead-code elimination, no warm-up | JMH |
+| 8 | `System.gc()`/`finalize` free resources | Hints and deprecated hooks | try-with-resources, `Cleaner` |
+| 9 | More heap = fewer problems | Longer pauses, hidden leaks | Size from GC logs |
+
 ## Common pitfalls
 - Micro-optimising code that is 0.1% of the profile; trusting `System.currentTimeMillis()` loops as benchmarks.
 - Asserting timings in CI tests (flaky); asserting averages instead of percentiles.

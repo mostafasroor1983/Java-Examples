@@ -6,6 +6,11 @@ import java.math.BigDecimal;
  * synchronized on a private lock object (not `this`) so external code cannot interfere,
  * and `transfer` locks both accounts in a global order to avoid deadlock (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر) (see module11).
  *
+ * <p><b>Thread safety:</b> YES. Every read and change of {@code balance} happens inside {@code synchronized
+ * (lock)}, so only one thread at a time can touch it. {@code withdraw} checks and subtracts in the same block, so
+ * the balance can't go below zero. {@code transfer} always locks the two accounts in the same order (by id), so
+ * two opposite transfers can't block each other forever.
+ *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code BigDecimal.compareTo}: compares the value; {@code equals} also compares the scale ({@code 2.0} is not equal to {@code 2.00}).</li>

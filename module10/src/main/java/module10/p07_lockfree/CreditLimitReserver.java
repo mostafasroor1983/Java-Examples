@@ -21,6 +21,11 @@ import java.lang.invoke.VarHandle;
  * <p>Scope: one JVM. A card processor running N authorisation nodes needs the limit in one authoritative place
  * (a partition owner per card or a DB conditional update); N in-memory counters would each allow the full limit.
  *
+ * <p><b>Thread safety:</b> YES, without locks. A reservation reads the reserved total, checks the limit, then
+ * saves the new total with {@code compareAndSet}, which fails if another thread changed the total in the meantime.
+ * Then it simply tries again. So many threads reserving at once can never go over the limit, and {@code release}
+ * can never go below zero.
+ *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>

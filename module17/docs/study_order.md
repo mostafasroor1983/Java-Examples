@@ -19,12 +19,19 @@ flowchart LR
     p07_loadbalancer["07 loadbalancer"]
     p08_urlshortener["08 urlshortener"]
     p09_practice["09 practice"]
+    p10_misconceptions["10 misconceptions"]
     p01_ledger -.-> p02_moneytransfer
     p02_moneytransfer -.-> p03_currencyexchange
     p01_ledger -.-> p04_shoppingcart
     p04_shoppingcart -.-> p05_subscription
     p07_loadbalancer -.-> p09_practice
     p03_currencyexchange -.-> p09_practice
+    p08_urlshortener -.-> p10_misconceptions
+    p07_loadbalancer -.-> p10_misconceptions
+    p03_currencyexchange -.-> p10_misconceptions
+    p05_subscription -.-> p10_misconceptions
+    p01_ledger -.-> p10_misconceptions
+    p06_ratelimiter -.-> p10_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -33,9 +40,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `com.revolut.buildit.p01_ledger`<br>Ledger (دفتر الأستاذ: السجل المحاسبي للقيود) | double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه) postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) and reversals (عكس القيد بقيد مقابل بدلاً من حذفه) | none (entry point) | `p02_moneytransfer`, `p04_shoppingcart` |
+| 01 | `com.revolut.buildit.p01_ledger`<br>Ledger (دفتر الأستاذ: السجل المحاسبي للقيود) | double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه) postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) and reversals (عكس القيد بقيد مقابل بدلاً من حذفه) | none (entry point) | `p02_moneytransfer`, `p04_shoppingcart`, `p10_misconceptions` |
 | 02 | `com.revolut.buildit.p02_moneytransfer`<br>Money transfer system | accounts, daily limits, placeholders | `p01_ledger` | `p03_currencyexchange` |
-| 03 | `com.revolut.buildit.p03_currencyexchange`<br>Currency exchange | quotes, spreads, rounding | `p02_moneytransfer` | `p09_practice` |
+| 03 | `com.revolut.buildit.p03_currencyexchange`<br>Currency exchange | quotes, spreads, rounding | `p02_moneytransfer` | `p09_practice`, `p10_misconceptions` |
 
 **Checkpoint before moving on:** You can build a double-entry ledger and a money transfer system with exact amounts.
 
@@ -44,7 +51,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 04 | `com.revolut.buildit.p04_shoppingcart`<br>Shopping cart | money, discounts, totals | `p01_ledger` | `p05_subscription` |
-| 05 | `com.revolut.buildit.p05_subscription`<br>Subscription billing (الفوترة) | billing runs, cancellation (الإلغاء) races | `p04_shoppingcart` | - |
+| 05 | `com.revolut.buildit.p05_subscription`<br>Subscription billing (الفوترة) | billing runs, cancellation (الإلغاء) races | `p04_shoppingcart` | `p10_misconceptions` |
 
 **Checkpoint before moving on:** You can build a shopping cart with discounts and a subscription billing engine.
 
@@ -52,9 +59,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 06 | `com.revolut.buildit.p06_ratelimiter`<br>Tiered rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) | per-tier limits | none (entry point) | - |
-| 07 | `com.revolut.buildit.p07_loadbalancer`<br>Load balancer (موازنة الحمل بين عدة خوادم) | pluggable strategies | none (entry point) | `p09_practice` |
-| 08 | `com.revolut.buildit.p08_urlshortener`<br>URL shortener | id generation and collisions (تصادم: مفتاحان في الخانة نفسها) | none (entry point) | - |
+| 06 | `com.revolut.buildit.p06_ratelimiter`<br>Tiered rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) | per-tier limits | none (entry point) | `p10_misconceptions` |
+| 07 | `com.revolut.buildit.p07_loadbalancer`<br>Load balancer (موازنة الحمل بين عدة خوادم) | pluggable strategies | none (entry point) | `p09_practice`, `p10_misconceptions` |
+| 08 | `com.revolut.buildit.p08_urlshortener`<br>URL shortener | id generation and collisions (تصادم: مفتاحان في الخانة نفسها) | none (entry point) | `p10_misconceptions` |
 
 **Checkpoint before moving on:** You can build a rate limiter, load balancer and URL shortener and discuss scaling.
 
@@ -65,4 +72,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 09 | `com.revolut.buildit.p09_practice`<br>Practice exercises | weighted round robin (الدور الدائري: كل خادم بدوره) and quote book | `p07_loadbalancer`, `p03_currencyexchange` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 5 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 10 | `com.revolut.buildit.p10_misconceptions`<br>Six build-it design traps | hash codes as short codes, round-robin overflow (تجاوز السعة الرقمية), rounding each step, billing-date drift, unbalanced postings, token-bucket remainder; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p08_urlshortener`, `p07_loadbalancer`, `p03_currencyexchange`, `p05_subscription`, `p01_ledger`, `p06_ratelimiter` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

@@ -18,7 +18,7 @@ Every package inside every module is numbered in **dependency order**, so the fi
 
 ## Dependency and cycle analysis
 
-- 180 numbered packages across 19 modules.
+- 200 numbered packages across 19 modules.
 - 13 code-level dependencies between top-level packages; every one points to a lower number.
 - **No cycles** (Tarjan strongly-connected components over all package imports, including nested sub-packages). Nothing needed breaking: packages that share types already depend one way, from the dependent to the foundational package (e.g. `module08.p05_circuitbreaker` and `p06_response` depend on `p01_hierarchy`; `module16.p02_bankTransfer` and `p03_payment` depend on `p01_bank`).
 - If a future change introduces a cycle, break it by moving the shared contract (عقد: ما تضمنه الدالة للمستدعي) (interface/record) into the lower-numbered package, or by decoupling through a port or an event, then re-run `check`.
@@ -98,22 +98,22 @@ flowchart LR
 
 | Module | Packages in order |
 |---|---|
-| [module01](module01/docs/study_order.md) | `p01_encapsulation` → `p02_immutability` → `p03_abstraction` → `p04_interfaces` → `p05_polymorphism` → `p06_composition` → `p07_solid` → `p08_ddd` → `p09_hexagonal` → `p10_exercise1` → `p11_exercise2` → `p12_practice` |
-| [module02](module02/docs/study_order.md) | `p01_equalshashcode` → `p02_mutablekey` → `p03_valueobjects` → `p04_immutability` → `p05_records` → `p06_defensive` → `p07_sensitive` → `p08_allocation` → `p09_exercise1` → `p10_exercise2` → `p11_exercises` → `p12_practice` |
-| [module03](module03/docs/study_order.md) | `p01_lists` → `p02_hashmapinternals` → `p03_maps` → `p04_queues` → `p05_usecases` → `p06_ledgers` → `p07_history` → `p08_reconciliation` → `p09_exercise1` → `p10_exercise2` → `p11_exercise3` → `p12_practice` |
-| [module05](module05/docs/study_order.md) | `p01_classes` → `p02_methods` → `p03_bounds` → `p04_wildcards` → `p05_erasure` → `p06_repository` → `p07_result` → `p08_currency` → `p09_events` → `p10_practice` |
-| [module06](module06/docs/study_order.md) | `p01_basics` → `p02_collectors` → `p03_lazy` → `p04_pitfalls` → `p05_parallel` → `p06_settlement` → `p07_aml` → `p08_exercise1` → `p09_exercise2` → `p10_exercise3` → `p11_practice` |
-| [module07](module07/docs/study_order.md) | `p01_java8vs17` → `p02_records` → `p03_textblocks` → `p04_switches` → `p05_patterns` → `p06_sealed` → `p07_messages` → `p08_lifecycle` → `p09_practice` |
-| [module08](module08/docs/study_order.md) | `p01_hierarchy` → `p02_resources` → `p03_wrapping` → `p04_validation` → `p05_circuitbreaker` → `p06_response` → `p07_redaction` → `p08_ambiguity` → `p09_practice` |
-| [module09](module09/docs/study_order.md) | `p01_threads` → `p02_sync` → `p03_producerconsumer` → `p04_coordination` → `p05_executors` → `p06_scheduling` → `p07_context` → `p08_practice` |
-| [module04](module04/docs/study_order.md) | `p01_races` → `p02_chm` → `p03_cow` → `p04_queues` → `p05_idempotency` → `p06_cache` → `p07_ratelimiter` → `p08_delay` → `p09_ledger` → `p10_practice` |
-| [module10](module10/docs/study_order.md) | `p01_memory` → `p02_happensbefore` → `p03_jmm` → `p04_atomics` → `p05_cas` → `p06_snapshot` → `p07_lockfree` → `p08_practice` |
-| [module11](module11/docs/study_order.md) | `p01_locks` → `p02_conditions` → `p03_deadlock` → `p04_livelock` → `p05_diagnostics` → `p06_pools` → `p07_practice` |
-| [module12](module12/docs/study_order.md) | `p01_executors` → `p02_composition` → `p03_errors` → `p04_timeouts` → `p05_retry` → `p06_bulkhead` → `p07_priceservice` → `p08_paymentworkflow` → `p09_orderfulfilment` → `p10_practice` |
-| [module13](module13/docs/study_order.md) | `p01_virtualthreads` → `p02_pinning` → `p03_throttling` → `p04_structured` → `p05_scopedvalues` → `p06_practice` |
-| [module14](module14/docs/study_order.md) | `p01_benchmark` → `p02_jit` → `p03_gc` → `p04_classloading` → `p05_allocation` → `p06_boxing` → `p07_strings` → `p08_money` → `p09_contention` → `p10_falsesharing` → `p11_practice` |
+| [module01](module01/docs/study_order.md) | `p01_encapsulation` → `p02_immutability` → `p03_abstraction` → `p04_interfaces` → `p05_polymorphism` → `p06_composition` → `p07_solid` → `p08_ddd` → `p09_hexagonal` → `p10_exercise1` → `p11_exercise2` → `p12_practice` → `p13_misconceptions` |
+| [module02](module02/docs/study_order.md) | `p01_equalshashcode` → `p02_mutablekey` → `p03_valueobjects` → `p04_immutability` → `p05_records` → `p06_defensive` → `p07_sensitive` → `p08_allocation` → `p09_exercise1` → `p10_exercise2` → `p11_exercises` → `p12_practice` → `p13_misconceptions` |
+| [module03](module03/docs/study_order.md) | `p01_lists` → `p02_hashmapinternals` → `p03_maps` → `p04_queues` → `p05_usecases` → `p06_ledgers` → `p07_history` → `p08_reconciliation` → `p09_exercise1` → `p10_exercise2` → `p11_exercise3` → `p12_practice` → `p13_misconceptions` |
+| [module05](module05/docs/study_order.md) | `p01_classes` → `p02_methods` → `p03_bounds` → `p04_wildcards` → `p05_erasure` → `p06_repository` → `p07_result` → `p08_currency` → `p09_events` → `p10_practice` → `p11_misconceptions` |
+| [module06](module06/docs/study_order.md) | `p01_basics` → `p02_collectors` → `p03_lazy` → `p04_pitfalls` → `p05_parallel` → `p06_settlement` → `p07_aml` → `p08_exercise1` → `p09_exercise2` → `p10_exercise3` → `p11_practice` → `p12_misconceptions` |
+| [module07](module07/docs/study_order.md) | `p01_java8vs17` → `p02_records` → `p03_textblocks` → `p04_switches` → `p05_patterns` → `p06_sealed` → `p07_messages` → `p08_lifecycle` → `p09_practice` → `p10_misconceptions` |
+| [module08](module08/docs/study_order.md) | `p01_hierarchy` → `p02_resources` → `p03_wrapping` → `p04_validation` → `p05_circuitbreaker` → `p06_response` → `p07_redaction` → `p08_ambiguity` → `p09_practice` → `p10_misconceptions` |
+| [module09](module09/docs/study_order.md) | `p01_threads` → `p02_sync` → `p03_producerconsumer` → `p04_coordination` → `p05_executors` → `p06_scheduling` → `p07_context` → `p08_practice` → `p09_misconceptions` |
+| [module04](module04/docs/study_order.md) | `p01_basics` → `p02_races` → `p03_chm` → `p04_cow` → `p05_queues` → `p06_idempotency` → `p07_cache` → `p08_ratelimiter` → `p09_delay` → `p10_ledger` → `p11_misconceptions` → `p12_practice` → `p13_comparators` |
+| [module10](module10/docs/study_order.md) | `p01_memory` → `p02_happensbefore` → `p03_jmm` → `p04_atomics` → `p05_cas` → `p06_snapshot` → `p07_lockfree` → `p08_practice` → `p09_misconceptions` |
+| [module11](module11/docs/study_order.md) | `p01_locks` → `p02_conditions` → `p03_deadlock` → `p04_livelock` → `p05_diagnostics` → `p06_pools` → `p07_practice` → `p08_misconceptions` |
+| [module12](module12/docs/study_order.md) | `p01_executors` → `p02_composition` → `p03_errors` → `p04_timeouts` → `p05_retry` → `p06_bulkhead` → `p07_priceservice` → `p08_paymentworkflow` → `p09_orderfulfilment` → `p10_practice` → `p11_misconceptions` |
+| [module13](module13/docs/study_order.md) | `p01_virtualthreads` → `p02_pinning` → `p03_throttling` → `p04_structured` → `p05_scopedvalues` → `p06_practice` → `p07_misconceptions` |
+| [module14](module14/docs/study_order.md) | `p01_benchmark` → `p02_jit` → `p03_gc` → `p04_classloading` → `p05_allocation` → `p06_boxing` → `p07_strings` → `p08_money` → `p09_contention` → `p10_falsesharing` → `p11_practice` → `p12_misconceptions` |
 | [explanations](explanations/docs/study_order.md) | `p01_sealed` |
-| [module15](module15/docs/study_order.md) | `p01_counter` → `p02_balance` → `p03_transfer` → `p04_statemachine` → `p05_idempotency` → `p06_dedup` → `p07_ratelimiter` → `p08_lru` → `p09_producerconsumer` → `p10_aggregator` → `p11_batch` → `p12_retry` → `p13_scheduler` → `p14_slidingwindow` → `p15_history` → `p16_outbox` → `p17_ordering` → `p18_practice` |
-| [module16](module16/docs/study_order.md) | `p01_bank` → `p02_bankTransfer` → `p03_payment` → `p04_ratelimiter` → `p05_practice` |
-| [module17](module17/docs/study_order.md) | `p01_ledger` → `p02_moneytransfer` → `p03_currencyexchange` → `p04_shoppingcart` → `p05_subscription` → `p06_ratelimiter` → `p07_loadbalancer` → `p08_urlshortener` → `p09_practice` |
-| [module18](module18/docs/study_order.md) | `ch02` → `ch03` → `ch04` → `ch05` → `ch06` → `ch07` → `ch08` → `ch09` → `ch10` → `ch11` → `ch12` → `practice` |
+| [module15](module15/docs/study_order.md) | `p01_counter` → `p02_balance` → `p03_transfer` → `p04_statemachine` → `p05_idempotency` → `p06_dedup` → `p07_ratelimiter` → `p08_lru` → `p09_producerconsumer` → `p10_aggregator` → `p11_batch` → `p12_retry` → `p13_scheduler` → `p14_slidingwindow` → `p15_history` → `p16_outbox` → `p17_ordering` → `p18_practice` → `p19_misconceptions` |
+| [module16](module16/docs/study_order.md) | `p01_bank` → `p02_bankTransfer` → `p03_payment` → `p04_ratelimiter` → `p05_practice` → `p06_misconceptions` |
+| [module17](module17/docs/study_order.md) | `p01_ledger` → `p02_moneytransfer` → `p03_currencyexchange` → `p04_shoppingcart` → `p05_subscription` → `p06_ratelimiter` → `p07_loadbalancer` → `p08_urlshortener` → `p09_practice` → `p10_misconceptions` |
+| [module18](module18/docs/study_order.md) | `ch02` → `ch03` → `ch04` → `ch05` → `ch06` → `ch07` → `ch08` → `ch09` → `ch10` → `ch11` → `ch12` → `practice` → `misconceptions` |

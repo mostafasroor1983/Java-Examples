@@ -7,6 +7,11 @@ import java.util.Optional;
 /**
  * P08 - LRU cache with O(1) get/put: HashMap + doubly linked list. Thread-safe (آمن عند الاستخدام من عدة خيوط معاً) via a single lock
  * (fine for an interview; production would use Caffeine). Tracks hits/misses.
+ *
+ * <p><b>Thread safety:</b> YES. Every public method is {@code synchronized}, so only one thread at a time uses the
+ * cache. Even {@code get} needs the lock, because it changes things: it moves the entry to the front of the list
+ * and counts a hit. Without the lock, two threads moving entries could break the list. Simple and correct, but all
+ * callers wait in one line.
  */
 public final class P08LruCache<K, V> {
     private final class Node {

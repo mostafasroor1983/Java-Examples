@@ -20,6 +20,7 @@ flowchart LR
     p10_exercise1["10 exercise1"]
     p11_exercise2["11 exercise2"]
     p12_practice["12 practice"]
+    p13_misconceptions["13 misconceptions"]
     p01_encapsulation -.-> p03_abstraction
     p03_abstraction -.-> p04_interfaces
     p03_abstraction -.-> p05_polymorphism
@@ -42,6 +43,8 @@ flowchart LR
     p07_solid -.-> p11_exercise2
     p07_solid -.-> p12_practice
     p06_composition -.-> p12_practice
+    p07_solid -.-> p13_misconceptions
+    p06_composition -.-> p13_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -62,7 +65,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 05 | `module01.p05_polymorphism`<br>Polymorphism (تعدد الأشكال: الاستدعاء نفسه بسلوك مختلف حسب النوع) | fee calculation dispatched on `PaymentMethod` subtypes | `p03_abstraction`, `p04_interfaces` | `p06_composition`, `p07_solid`, `p11_exercise2` |
-| 06 | `module01.p06_composition`<br>Composition (التركيب: بناء الكائن من كائنات أخرى) over inheritance (الوراثة من صنف أب) | `FraudEngine` composed of pluggable `FraudCheck`s | `p04_interfaces`, `p05_polymorphism` | `p07_solid`, `p12_practice` |
+| 06 | `module01.p06_composition`<br>Composition (التركيب: بناء الكائن من كائنات أخرى) over inheritance (الوراثة من صنف أب) | `FraudEngine` composed of pluggable `FraudCheck`s | `p04_interfaces`, `p05_polymorphism` | `p07_solid`, `p12_practice`, `p13_misconceptions` |
 
 **Checkpoint before moving on:** You can replace a type switch with polymorphism and explain composition over inheritance using `FraudEngine`.
 
@@ -70,7 +73,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 07 | `module01.p07_solid`<br>SOLID principles (srp, ocp, lsp, isp, dip) | BAD/GOOD pairs for each principle in payments code | `p04_interfaces`, `p05_polymorphism`, `p06_composition` | `p08_ddd`, `p09_hexagonal`, `p11_exercise2`, `p12_practice` |
+| 07 | `module01.p07_solid`<br>SOLID principles (srp, ocp, lsp, isp, dip) | BAD/GOOD pairs for each principle in payments code | `p04_interfaces`, `p05_polymorphism`, `p06_composition` | `p08_ddd`, `p09_hexagonal`, `p11_exercise2`, `p12_practice`, `p13_misconceptions` |
 
 **Checkpoint before moving on:** For each SOLID letter you can show the BAD version, say what breaks, and show the GOOD fix.
 
@@ -92,4 +95,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 12 | `module01.p12_practice`<br>Practice exercises | loyalty points and notification routing (module doc, Practice exercises) | `p07_solid`, `p06_composition` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 6 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 13 | `module01.p13_misconceptions`<br>Six OOP/SOLID misconceptions | setters vs invariants, leaky getters, fragile base class, behavioural LSP, overridable calls in constructors, hidden dependencies (Clock); each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p07_solid`, `p06_composition` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

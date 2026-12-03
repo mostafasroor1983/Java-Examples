@@ -17,6 +17,7 @@ flowchart LR
     p05_diagnostics["05 diagnostics"]
     p06_pools["06 pools"]
     p07_practice["07 practice"]
+    p08_misconceptions["08 misconceptions"]
     p01_locks -.-> p02_conditions
     p01_locks -.-> p03_deadlock
     p03_deadlock -.-> p04_livelock
@@ -24,6 +25,9 @@ flowchart LR
     p01_locks -.-> p06_pools
     p01_locks -.-> p07_practice
     p06_pools -.-> p07_practice
+    p01_locks -.-> p08_misconceptions
+    p03_deadlock -.-> p08_misconceptions
+    p06_pools -.-> p08_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -32,7 +36,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module11.p01_locks`<br>Explicit locks | ReentrantLock, ReadWriteLock, StampedLock | none (entry point) | `p02_conditions`, `p03_deadlock`, `p06_pools`, `p07_practice` |
+| 01 | `module11.p01_locks`<br>Explicit locks | ReentrantLock, ReadWriteLock, StampedLock | none (entry point) | `p02_conditions`, `p03_deadlock`, `p06_pools`, `p07_practice`, `p08_misconceptions` |
 | 02 | `module11.p02_conditions`<br>Conditions | await/signal for funding waits | `p01_locks` | - |
 
 **Checkpoint before moving on:** You can choose between ReentrantLock, ReadWriteLock and StampedLock and use Conditions correctly.
@@ -41,7 +45,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 03 | `module11.p03_deadlock`<br>Deadlock | lock ordering, tryLock with timeout (مهلة زمنية قصوى) | `p01_locks` | `p04_livelock`, `p05_diagnostics` |
+| 03 | `module11.p03_deadlock`<br>Deadlock | lock ordering, tryLock with timeout (مهلة زمنية قصوى) | `p01_locks` | `p04_livelock`, `p05_diagnostics`, `p08_misconceptions` |
 | 04 | `module11.p04_livelock`<br>Livelock (انشغال بلا تقدّم: خيوط تتراجع لبعضها باستمرار) | polite threads that never progress; randomised backoff | `p03_deadlock` | - |
 | 05 | `module11.p05_diagnostics`<br>Deadlock detection | ThreadMXBean-based detector | `p03_deadlock` | - |
 
@@ -51,7 +55,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 06 | `module11.p06_pools`<br>Thread pool tuning | bounded queues, rejection policies | `p01_locks` | `p07_practice` |
+| 06 | `module11.p06_pools`<br>Thread pool tuning | bounded queues, rejection policies | `p01_locks` | `p07_practice`, `p08_misconceptions` |
 
 **Checkpoint before moving on:** You can configure ThreadPoolExecutor queues and rejection policies for a payment service.
 
@@ -62,4 +66,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 07 | `module11.p07_practice`<br>Practice exercises | rate table with RW lock and bounded payment executor | `p01_locks`, `p06_pools` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 5 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 08 | `module11.p08_misconceptions`<br>Five lock and pool misconceptions (+1 explained) | unlock without finally, read-to-write upgrade, lock ordering, nested-submit starvation (تجويع: خيط لا يحصل على المورد أبداً), pool growth with unbounded queues; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p01_locks`, `p03_deadlock`, `p06_pools` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

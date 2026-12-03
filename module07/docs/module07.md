@@ -157,6 +157,19 @@ both pass the `refundable` guard, so that check needs the DB row lock or optimis
 - `BigDecimal.toString()` may produce `1E+3`. Use `toPlainString()` in messages and files.
 - Production: use a schema-bound marshaller and validate against the official XSD. Templates are for tests and docs.
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module07.p10_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | A record is a safe value type | `new Money(-5, "eur")` and nulls accepted | Validate in the compact constructor |
+| 2 | `default` makes a sealed switch safer | A new subtype silently becomes "IGNORED" | No `default` on sealed switches |
+| 3 | `default` catches null | `NullPointerException` | `case null ->` |
+| 4 | `var` + `<>` infers what I meant | `ArrayList<Object>` | Give the type argument |
+| 5 | A text block is exactly what I see | Hidden trailing `\n` breaks signatures | Closing `"""` on the last line |
+| 6 | Each `case` runs alone | Premium charged both fees | Arrow-form switch |
+
 ## Common pitfalls
 - `default ->` in a switch over a sealed type: it silently swallows newly added states. Prefer exhaustive cases.
 - Records exposing mutable components (`List`, arrays). See module02.

@@ -18,6 +18,7 @@ flowchart LR
     p06_snapshot["06 snapshot"]
     p07_lockfree["07 lockfree"]
     p08_practice["08 practice"]
+    p09_misconceptions["09 misconceptions"]
     p01_memory -.-> p02_happensbefore
     p02_happensbefore -.-> p03_jmm
     p02_happensbefore -.-> p04_atomics
@@ -27,6 +28,10 @@ flowchart LR
     p05_cas -.-> p07_lockfree
     p06_snapshot -.-> p08_practice
     p05_cas -.-> p08_practice
+    p04_atomics -.-> p09_misconceptions
+    p05_cas -.-> p09_misconceptions
+    p06_snapshot -.-> p09_misconceptions
+    p07_lockfree -.-> p09_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -45,10 +50,10 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 04 | `module10.p04_atomics`<br>Atomics | AtomicLong, LongAdder, accumulateAndGet | `p02_happensbefore` | `p05_cas`, `p06_snapshot` |
-| 05 | `module10.p05_cas`<br>CAS loops and ABA | hand-written CAS counter, ABA with stamped references | `p04_atomics` | `p07_lockfree`, `p08_practice` |
-| 06 | `module10.p06_snapshot`<br>Consistent snapshots (لقطة متسقة للحالة في لحظة واحدة) | torn reads (قراءة ممزقة: قيمة نصف محدثة) vs immutable (غير قابل للتغيير بعد الإنشاء) snapshot swap | `p03_jmm`, `p04_atomics` | `p08_practice` |
-| 07 | `module10.p07_lockfree`<br>Lock-free credit limit (حد الائتمان الأقصى المسموح) | CAS-based reservation without overdraw | `p05_cas` | - |
+| 04 | `module10.p04_atomics`<br>Atomics | AtomicLong, LongAdder, accumulateAndGet | `p02_happensbefore` | `p05_cas`, `p06_snapshot`, `p09_misconceptions` |
+| 05 | `module10.p05_cas`<br>CAS loops and ABA | hand-written CAS counter, ABA with stamped references | `p04_atomics` | `p07_lockfree`, `p08_practice`, `p09_misconceptions` |
+| 06 | `module10.p06_snapshot`<br>Consistent snapshots (لقطة متسقة للحالة في لحظة واحدة) | torn reads (قراءة ممزقة: قيمة نصف محدثة) vs immutable (غير قابل للتغيير بعد الإنشاء) snapshot swap | `p03_jmm`, `p04_atomics` | `p08_practice`, `p09_misconceptions` |
+| 07 | `module10.p07_lockfree`<br>Lock-free credit limit (حد الائتمان الأقصى المسموح) | CAS-based reservation without overdraw | `p05_cas` | `p09_misconceptions` |
 
 **Checkpoint before moving on:** You can write a CAS loop, explain ABA, and build a lock-free reserver.
 
@@ -59,4 +64,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 08 | `module10.p08_practice`<br>Practice exercises | versioned config and striped counter (تقسيم القفل/العداد إلى شرائح لتقليل التنافس) | `p06_snapshot`, `p05_cas` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 4 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 09 | `module10.p09_misconceptions`<br>Five memory-model and lock-free misconceptions (+1 explained) | CAS compares references, get-then-set, two atomics, side effects (أثر جانبي: تغيير حالة خارج الدالة) in updateAndGet, ABA; unsafe publication (نشر غير آمن: قد يُرى الكائن نصف مبني) explained; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p04_atomics`, `p05_cas`, `p06_snapshot`, `p07_lockfree` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

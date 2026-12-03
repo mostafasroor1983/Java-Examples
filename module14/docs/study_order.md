@@ -21,6 +21,7 @@ flowchart LR
     p09_contention["09 contention"]
     p10_falsesharing["10 falsesharing"]
     p11_practice["11 practice"]
+    p12_misconceptions["12 misconceptions"]
     p01_benchmark -.-> p02_jit
     p01_benchmark -.-> p03_gc
     p03_gc -.-> p05_allocation
@@ -31,6 +32,10 @@ flowchart LR
     p09_contention -.-> p10_falsesharing
     p06_boxing -.-> p11_practice
     p05_allocation -.-> p11_practice
+    p06_boxing -.-> p12_misconceptions
+    p07_strings -.-> p12_misconceptions
+    p08_money -.-> p12_misconceptions
+    p01_benchmark -.-> p12_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -39,7 +44,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module14.p01_benchmark`<br>Benchmarking | warm-up (الإحماء: تشغيل أولي حتى يُحسِّن JIT الشيفرة), dead-code elimination (حذف الشيفرة التي لا تؤثر في النتيجة), JMH ideas | none (entry point) | `p02_jit`, `p03_gc`, `p09_contention` |
+| 01 | `module14.p01_benchmark`<br>Benchmarking | warm-up (الإحماء: تشغيل أولي حتى يُحسِّن JIT الشيفرة), dead-code elimination (حذف الشيفرة التي لا تؤثر في النتيجة), JMH ideas | none (entry point) | `p02_jit`, `p03_gc`, `p09_contention`, `p12_misconceptions` |
 | 02 | `module14.p02_jit`<br>JIT (المترجم الفوري أثناء التشغيل) compilation | tiered compilation (ترجمة متدرجة: مفسّر ثم C1 ثم C2 للشيفرة الساخنة), inlining (تضمين: نسخ جسم الدالة مكان استدعائها) | `p01_benchmark` | - |
 | 03 | `module14.p03_gc`<br>Garbage collection (جمع القمامة: تحرير الذاكرة تلقائياً) | allocation pressure and GC behaviour | `p01_benchmark` | `p05_allocation` |
 | 04 | `module14.p04_classloading`<br>Class loading | lazy loading and initialisation order | none (entry point) | - |
@@ -51,9 +56,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 05 | `module14.p05_allocation`<br>Allocation probing | measuring bytes allocated per operation | `p03_gc` | `p06_boxing`, `p07_strings`, `p11_practice` |
-| 06 | `module14.p06_boxing`<br>Boxing (تغليف القيم الأولية في كائنات وفكها) costs | Long vs long in hot loops and maps | `p05_allocation` | `p08_money`, `p11_practice` |
-| 07 | `module14.p07_strings`<br>Strings | pool, interning (توحيد النصوص المتطابقة في مخزن مشترك), concatenation | `p05_allocation` | - |
-| 08 | `module14.p08_money`<br>Minor-unit money | long cents vs BigDecimal trade-offs (مفاضلة بين مزايا وعيوب) | `p06_boxing` | - |
+| 06 | `module14.p06_boxing`<br>Boxing (تغليف القيم الأولية في كائنات وفكها) costs | Long vs long in hot loops and maps | `p05_allocation` | `p08_money`, `p11_practice`, `p12_misconceptions` |
+| 07 | `module14.p07_strings`<br>Strings | pool, interning (توحيد النصوص المتطابقة في مخزن مشترك), concatenation | `p05_allocation` | `p12_misconceptions` |
+| 08 | `module14.p08_money`<br>Minor-unit money | long cents vs BigDecimal trade-offs (مفاضلة بين مزايا وعيوب) | `p06_boxing` | `p12_misconceptions` |
 
 **Checkpoint before moving on:** You can reduce allocation (boxing, strings) and justify minor units (أصغر وحدة للعملة مثل السنت) over BigDecimal on hot paths.
 
@@ -73,4 +78,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 11 | `module14.p11_practice`<br>Practice exercises | columnar transaction store and lazy logger | `p06_boxing`, `p05_allocation` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 5 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 12 | `module14.p12_misconceptions`<br>Six numeric/JVM misconceptions (+3 explained) | boxed ==, double for money, mixed boxed keys, Math.abs(MIN_VALUE), silent overflow (تجاوز السعة الرقمية), string concat in loops; benchmarking, GC and heap (الكومة) myths explained; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p06_boxing`, `p07_strings`, `p08_money`, `p01_benchmark` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

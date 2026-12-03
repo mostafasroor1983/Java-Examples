@@ -18,6 +18,7 @@ flowchart LR
     p06_scheduling["06 scheduling"]
     p07_context["07 context"]
     p08_practice["08 practice"]
+    p09_misconceptions["09 misconceptions"]
     p01_threads -.-> p02_sync
     p02_sync -.-> p03_producerconsumer
     p02_sync -.-> p04_coordination
@@ -27,6 +28,10 @@ flowchart LR
     p05_executors -.-> p07_context
     p04_coordination -.-> p08_practice
     p05_executors -.-> p08_practice
+    p01_threads -.-> p09_misconceptions
+    p02_sync -.-> p09_misconceptions
+    p05_executors -.-> p09_misconceptions
+    p07_context -.-> p09_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -35,8 +40,8 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module09.p01_threads`<br>Threads | lifecycle, interruption, join | none (entry point) | `p02_sync`, `p05_executors` |
-| 02 | `module09.p02_sync`<br>Synchronisation | synchronized, volatile flags, atomic counters | `p01_threads` | `p03_producerconsumer`, `p04_coordination` |
+| 01 | `module09.p01_threads`<br>Threads | lifecycle, interruption, join | none (entry point) | `p02_sync`, `p05_executors`, `p09_misconceptions` |
+| 02 | `module09.p02_sync`<br>Synchronisation | synchronized, volatile flags, atomic counters | `p01_threads` | `p03_producerconsumer`, `p04_coordination`, `p09_misconceptions` |
 
 **Checkpoint before moving on:** You can explain visibility vs atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) and fix a racy counter three ways.
 
@@ -53,9 +58,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 05 | `module09.p05_executors`<br>Executors | pools, futures, shutdown | `p01_threads`, `p04_coordination` | `p06_scheduling`, `p07_context`, `p08_practice` |
+| 05 | `module09.p05_executors`<br>Executors | pools, futures, shutdown | `p01_threads`, `p04_coordination` | `p06_scheduling`, `p07_context`, `p08_practice`, `p09_misconceptions` |
 | 06 | `module09.p06_scheduling`<br>Resilient (المرونة والتعافي من الأعطال) scheduling | a failing periodic task must not kill the schedule | `p05_executors` | - |
-| 07 | `module09.p07_context`<br>Context propagation (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) | correlation ids (معرّف ترابط لتتبع الطلب عبر الخدمات) across executor threads | `p05_executors` | - |
+| 07 | `module09.p07_context`<br>Context propagation (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) | correlation ids (معرّف ترابط لتتبع الطلب عبر الخدمات) across executor threads | `p05_executors` | `p09_misconceptions` |
 
 **Checkpoint before moving on:** You can size and shut down a pool, schedule safely, and propagate context across threads.
 
@@ -66,4 +71,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 08 | `module09.p08_practice`<br>Practice exercises | concurrency-limited client and end-of-day (نهاية يوم العمل المصرفي حيث تُغلق الأرصدة وتُجرى التسويات) settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) | `p04_coordination`, `p05_executors` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 5 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 09 | `module09.p09_misconceptions`<br>Six concurrency-fundamentals misconceptions | volatile is not atomic, swallowed interrupts, run vs start, submit hides exceptions, shutdown does not wait, ThreadLocal leaks in pools; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p01_threads`, `p02_sync`, `p05_executors`, `p07_context` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

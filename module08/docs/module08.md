@@ -167,6 +167,19 @@ becomes `Unknown`. It is not shown as failed to the customer, and the end-of-day
 | Circuit open | No (fail fast) | "temporarily unavailable" | page if prolonged |
 | `Error` (OOM, `LedgerCorruptedError`) | No | 500 | crash, restart, investigate |
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module08.p10_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | Catch + log = handled | Failed payment reported as SETTLED | Handle, propagate, or return an explicit failure |
+| 2 | `return` in `finally` is harmless | The exception disappears | `finally` is for cleanup only |
+| 3 | Rethrow with the same message | Original type and stack trace lost | Always pass the cause |
+| 4 | try/finally close = try-with-resources | Close failure hides the real error | try-with-resources (suppressed exceptions) |
+| 5 | Retry everything | Permanent errors retried; double payments | Retry only transient + idempotent |
+| 6 | Messages are safe for clients | Card numbers in API errors | Error code + reference id; redacted logs |
+
 ## Common pitfalls
 - `catch (Exception e) { return null; }` or logging and continuing, so money moves with no record.
 - Wrapping without the cause (`new X(e.getMessage())`), which loses the stack trace and root-cause type.

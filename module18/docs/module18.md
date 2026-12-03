@@ -177,6 +177,19 @@ instead of `SequencedCollection`.
 | Item 80 executors | Virtual threads (21) for blocking I/O; `ExecutorService` is `AutoCloseable` (19) |
 | Items 85-90 serialization | Deserialization (إلغاء التسلسل: إعادة بناء الكائن من البايتات) filters (9, 17), records deserialize via the canonical constructor (16), `@Serial` (14) |
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module18.misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | Item | The intuition | What actually happens | Rule |
+|---|---|---|---|---|
+| 1 | 13 | `clone()` gives an independent copy | The copy shares arrays with the original | Copy constructors (منشئ يأخذ كائناً من النوع نفسه وينسخه) |
+| 2 | 50 | Validating arguments is enough | Caller mutates a `Date` after validation | Copy, then validate; immutable types |
+| 3 | 58 | Nested iterators make all pairs | 3 pairs instead of 9 | for-each |
+| 4 | 14, 61 | Hand-written comparators are simple | `1000 == 1000` is false; `MIN - 1` overflows | `Integer.compare`, `comparing*` |
+| 5 | 35 | `ordinal()` is a handy id | Inserting a constant changes stored meaning | Explicit codes |
+| 6 | 55 | Optional everywhere removes nulls | `Optional` itself is null; three empty states | Optional only as a return type |
+
 ## Common pitfalls when applying the book
 - Applying an item mechanically. Each item has a stated scope ("judiciously", "consider"), so know the exceptions.
 - Using records as a blanket fix: they are shallowly immutable and print every component.

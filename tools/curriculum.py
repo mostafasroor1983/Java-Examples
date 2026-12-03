@@ -41,6 +41,9 @@ MODULES = {
                 ("exercise2", "Exercise: fee strategies", "strategy pattern for tiered/flat/percentage fees", ["polymorphism", "solid"]),
                 ("practice", "Practice exercises", "loyalty points and notification routing (module doc, Practice exercises)", ["solid", "composition"]),
             ]),
+            ("Stage 6 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six OOP/SOLID misconceptions", "setters vs invariants, leaky getters, fragile base class, behavioural LSP, overridable calls in constructors, hidden dependencies (Clock); each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["solid", "composition"]),
+            ]),
         ],
     },
     "module02": {
@@ -66,6 +69,9 @@ MODULES = {
                 ("exercises", "Exercise: IBAN value object", "self-validating value type (your own work in `e1`)", ["valueobjects"]),
                 ("practice", "Practice exercises", "BIC value object and immutable standing order", ["valueobjects", "defensive"]),
             ]),
+            ("Stage 5 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six equality/immutability misconceptions", "equals without hashCode, subclass symmetry, BigDecimal scale, final is not immutable, shallow records, array components; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["equalshashcode", "records", "defensive"]),
+            ]),
         ],
     },
     "module03": {
@@ -89,13 +95,17 @@ MODULES = {
                 ("exercise3", "Exercise: account cache", "LRU / bounded cache variants", ["maps", "queues"]),
                 ("practice", "Practice exercises", "tiered fee schedule and top merchants", ["maps", "queues"]),
             ]),
+            ("Stage 4 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six collections misconceptions", "remove while iterating, fixed-size lists, remove(int) vs remove(Object), HashMap order, comparator defines equality, PriorityQueue iteration; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["lists", "maps", "queues"]),
+            ]),
         ],
     },
     "module04": {
         "root": "module04", "title": "Concurrent collections", "requires": ["module03", "module09"],
         "stages": [
-            ("Stage 1 - Why plain collections fail", "You can reproduce a lost update and explain why CHM compound operations must be atomic.", [
-                ("races", "Lost updates", "check-then-act races on a plain map", []),
+            ("Stage 1 - Simple examples, then why plain collections fail", "You can say which concurrent collection fits a need, reproduce a lost update, and explain why CHM compound operations must be atomic.", [
+                ("basics", "Simple examples (start here)", "one short example per collection: ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue, ConcurrentSkipListMap, concurrent Set, atomic counters, PriorityBlockingQueue, synchronized wrappers", []),
+                ("races", "Lost updates", "check-then-act races on a plain map", ["basics"]),
                 ("chm", "ConcurrentHashMap", "`compute`/`merge` vs broken get-then-put balance store", ["races"]),
                 ("cow", "CopyOnWriteArrayList", "read-mostly fraud rule registry", ["races"]),
                 ("queues", "Blocking queues", "payment event pipeline with backpressure", ["races"]),
@@ -107,8 +117,14 @@ MODULES = {
                 ("delay", "Delayed retries", "DelayQueue-based payment retry scheduler", ["queues"]),
                 ("ledger", "Double-entry ledger", "concurrent double-entry postings that always balance", ["chm"]),
             ]),
-            ("Stage 3 - Practice", "All exercise tests pass without looking at the solutions.", [
+            ("Stage 3 - Misconceptions and production pitfalls", "For each of the 10 misconceptions you can state the wrong assumption, the failure under load, and the fix, without notes.", [
+                ("misconceptions", "Ten concurrent-collection misconceptions", "check-then-act on CHM, re-entrant computeIfAbsent, size() as a limit, weakly consistent iteration, null semantics, COW misuse, unbounded queues, take() is not processed, mutable values, LongAdder limits; each with a deterministic BAD/GOOD proof", ["chm", "cow", "queues", "idempotency", "cache", "ledger"]),
+            ]),
+            ("Stage 4 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "daily spend tracker and payment work queue", ["chm", "queues"]),
+            ]),
+            ("Stage 5 - Comparators, beginner to advanced", "You can write any ordering with Comparator factories, explain the comparator contract and consistency with equals, and use comparators safely in sorted maps and priority queues (docs/comparators.md).", [
+                ("comparators", "Comparators: beginner to advanced", "Comparable vs Comparator, key extractors, thenComparing and reversed(), nulls, text and locale order, custom ranks, the contract, consistency with equals, sorted maps and priority queues (FIFO ties, mutable keys), stable sorts and top-N, a comparator built from a sort spec", ["basics"]),
             ]),
         ],
     },
@@ -130,6 +146,9 @@ MODULES = {
             ]),
             ("Stage 3 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "composable validator and generic page", ["wildcards", "result"]),
+            ]),
+            ("Stage 4 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six generics misconceptions", "raw types and heap pollution, covariant arrays, unchecked casts, generic varargs, PECS, erased type arguments; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["wildcards", "erasure"]),
             ]),
         ],
     },
@@ -153,6 +172,9 @@ MODULES = {
                 ("exercise3", "Exercise: FX conversion", "mapping with BigDecimal results", ["basics"]),
                 ("practice", "Practice exercises", "monthly cashflow and duplicate detector", ["collectors"]),
             ]),
+            ("Stage 4 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six stream misconceptions", "peek skipped by count, toMap duplicates, stream reuse, unmodifiable toList, eager orElse, laziness; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["collectors", "lazy", "pitfalls"]),
+            ]),
         ],
     },
     "module07": {
@@ -173,6 +195,9 @@ MODULES = {
             ("Stage 3 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "card event parser and KYC decision", ["sealed", "patterns"]),
             ]),
+            ("Stage 4 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six modern-Java misconceptions", "unvalidated records, default on sealed switches, switch on null, var with diamond, text-block newline, fall-through; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["records", "sealed", "switches", "textblocks"]),
+            ]),
         ],
     },
     "module08": {
@@ -192,6 +217,9 @@ MODULES = {
             ]),
             ("Stage 3 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "error classifier and compensating transfer", ["circuitbreaker", "response"]),
+            ]),
+            ("Stage 4 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six exception-handling misconceptions", "catch-and-log, return in finally, lost causes, close masking failures, retry everything, leaky messages; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["hierarchy", "resources", "wrapping", "redaction"]),
             ]),
         ],
     },
@@ -214,6 +242,9 @@ MODULES = {
             ("Stage 4 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "concurrency-limited client and end-of-day settlement", ["coordination", "executors"]),
             ]),
+            ("Stage 5 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six concurrency-fundamentals misconceptions", "volatile is not atomic, swallowed interrupts, run vs start, submit hides exceptions, shutdown does not wait, ThreadLocal leaks in pools; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["threads", "sync", "executors", "context"]),
+            ]),
         ],
     },
     "module10": {
@@ -232,6 +263,9 @@ MODULES = {
             ]),
             ("Stage 3 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "versioned config and striped counter", ["snapshot", "cas"]),
+            ]),
+            ("Stage 4 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Five memory-model and lock-free misconceptions (+1 explained)", "CAS compares references, get-then-set, two atomics, side effects in updateAndGet, ABA; unsafe publication explained; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["atomics", "cas", "snapshot", "lockfree"]),
             ]),
         ],
     },
@@ -252,6 +286,9 @@ MODULES = {
             ]),
             ("Stage 4 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "rate table with RW lock and bounded payment executor", ["locks", "pools"]),
+            ]),
+            ("Stage 5 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Five lock and pool misconceptions (+1 explained)", "unlock without finally, read-to-write upgrade, lock ordering, nested-submit starvation, pool growth with unbounded queues; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["locks", "deadlock", "pools"]),
             ]),
         ],
     },
@@ -276,6 +313,9 @@ MODULES = {
             ("Stage 4 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "quote aggregator and hedged request", ["timeouts", "priceservice"]),
             ]),
+            ("Stage 5 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six CompletableFuture misconceptions", "thenApply thread, wrapped exceptions, cancel does not interrupt, allOf waits for all, common pool, thenApply vs thenCompose; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["composition", "errors", "timeouts"]),
+            ]),
         ],
     },
     "module13": {
@@ -292,6 +332,9 @@ MODULES = {
             ]),
             ("Stage 3 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "deadline fan-out and sanctions quorum", ["structured", "throttling"]),
+            ]),
+            ("Stage 4 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Four virtual-thread misconceptions (+2 explained)", "no natural concurrency limit, ThreadLocal caches, daemon threads, ScopedValue lifetime; pinning and CPU-bound work explained; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["virtualthreads", "throttling", "scopedvalues"]),
             ]),
         ],
     },
@@ -316,6 +359,9 @@ MODULES = {
             ]),
             ("Stage 4 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "columnar transaction store and lazy logger", ["boxing", "allocation"]),
+            ]),
+            ("Stage 5 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six numeric/JVM misconceptions (+3 explained)", "boxed ==, double for money, mixed boxed keys, Math.abs(MIN_VALUE), silent overflow, string concat in loops; benchmarking, GC and heap myths explained; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["boxing", "strings", "money", "benchmark"]),
             ]),
         ],
     },
@@ -350,6 +396,9 @@ MODULES = {
             ("Stage 5 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "module doc, Practice exercises", ["transfer", "idempotency"]),
             ]),
+            ("Stage 6 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six interview-problem misconceptions", "idempotency payload mismatch, LRU access order, fixed-window bursts, dual write vs outbox, retry jitter, per-key ordering; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["idempotency", "lru", "ratelimiter", "outbox", "ordering", "retry"]),
+            ]),
         ],
     },
     "module16": {
@@ -367,6 +416,9 @@ MODULES = {
             ]),
             ("Stage 4 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "overdraft account and statement pager", ["bank"]),
+            ]),
+            ("Stage 5 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Five live-coding kata traps", "BigDecimal divide, self-transfer, negative amounts, silent overwrite on open, null for not-found; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["bank", "bankTransfer"]),
             ]),
         ],
     },
@@ -389,6 +441,9 @@ MODULES = {
             ]),
             ("Stage 4 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "weighted round robin and quote book", ["loadbalancer", "currencyexchange"]),
+            ]),
+            ("Stage 5 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six build-it design traps", "hash codes as short codes, round-robin overflow, rounding each step, billing-date drift, unbalanced postings, token-bucket remainder; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["urlshortener", "loadbalancer", "currencyexchange", "subscription", "ledger", "ratelimiter"]),
             ]),
         ],
     },
@@ -417,6 +472,9 @@ MODULES = {
             ]),
             ("Stage 5 - Practice", "All exercise tests pass without looking at the solutions.", [
                 ("practice", "Practice exercises", "module doc, Practice exercises", ["ch04", "ch11"]),
+            ]),
+            ("Stage 6 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
+                ("misconceptions", "Six Effective Java misconceptions", "shallow clone, copy before validate, nested iterators, broken comparators, ordinal persistence, Optional misuse; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["ch03", "ch06", "ch08", "ch09"]),
             ]),
         ],
     },

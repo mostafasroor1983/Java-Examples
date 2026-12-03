@@ -22,6 +22,7 @@ flowchart LR
     p10_exercise2["10 exercise2"]
     p11_exercises["11 exercises"]
     p12_practice["12 practice"]
+    p13_misconceptions["13 misconceptions"]
     p01_equalshashcode -.-> p02_mutablekey
     p01_equalshashcode -.-> p03_valueobjects
     p03_valueobjects -.-> p04_immutability
@@ -35,6 +36,9 @@ flowchart LR
     p03_valueobjects -.-> p11_exercises
     p03_valueobjects ==> p12_practice
     p06_defensive -.-> p12_practice
+    p01_equalshashcode -.-> p13_misconceptions
+    p05_records -.-> p13_misconceptions
+    p06_defensive -.-> p13_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -43,7 +47,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module02.p01_equalshashcode`<br>equals and hashCode | broken vs correct `Account`, asymmetric equals | none (entry point) | `p02_mutablekey`, `p03_valueobjects`, `p09_exercise1` |
+| 01 | `module02.p01_equalshashcode`<br>equals and hashCode | broken vs correct `Account`, asymmetric equals | none (entry point) | `p02_mutablekey`, `p03_valueobjects`, `p09_exercise1`, `p13_misconceptions` |
 | 02 | `module02.p02_mutablekey`<br>Mutable (قابل للتغيير بعد الإنشاء) map keys | a key mutated after insertion becomes unreachable | `p01_equalshashcode` | - |
 
 **Checkpoint before moving on:** You can state the equals/hashCode contract (عقد: ما تضمنه الدالة للمستدعي) and show what a mutable key does to a HashMap.
@@ -54,7 +58,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 |---|---|---|---|---|
 | 03 | `module02.p03_valueobjects`<br>Value objects (كائن قيمة: يُعرَّف بقيمته لا بهويته) | `Money`, `Email`, `CustomerId` validated at construction | `p01_equalshashcode` | `p04_immutability`, `p07_sensitive`, `p08_allocation`, `p11_exercises`, `p12_practice` |
 | 04 | `module02.p04_immutability`<br>Immutable vs mutable (bad/good) | `MutableFxQuote` vs `FxQuote` | `p03_valueobjects` | `p05_records`, `p10_exercise2` |
-| 05 | `module02.p05_records`<br>Records | records as values; a record that leaks a mutable list | `p04_immutability` | `p06_defensive` |
+| 05 | `module02.p05_records`<br>Records | records as values; a record that leaks a mutable list | `p04_immutability` | `p06_defensive`, `p13_misconceptions` |
 
 **Checkpoint before moving on:** You can write an immutable value class by hand and as a record, including defensive copies (نسخة دفاعية تمنع التعديل من الخارج).
 
@@ -62,7 +66,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 06 | `module02.p06_defensive`<br>Defensive copying in records | list and array components cloned in and out | `p05_records` | `p10_exercise2`, `p12_practice` |
+| 06 | `module02.p06_defensive`<br>Defensive copying in records | list and array components cloned in and out | `p05_records` | `p10_exercise2`, `p12_practice`, `p13_misconceptions` |
 | 07 | `module02.p07_sensitive`<br>Sensitive values | `CardNumber` with masked `toString` | `p03_valueobjects` | - |
 | 08 | `module02.p08_allocation`<br>Money allocation | splitting amounts without losing a minor unit (أصغر وحدة للعملة مثل السنت) | `p03_valueobjects` (code) | - |
 
@@ -78,4 +82,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 12 | `module02.p12_practice`<br>Practice exercises | BIC (رمز تعريف البنك، رمز SWIFT) value object and immutable standing order (أمر دفع دوري ثابت ينفذه البنك تلقائياً) | `p03_valueobjects` (code), `p06_defensive` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 5 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 13 | `module02.p13_misconceptions`<br>Six equality/immutability misconceptions | equals without hashCode, subclass symmetry, BigDecimal scale, final is not immutable, shallow records, array components; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p01_equalshashcode`, `p05_records`, `p06_defensive` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

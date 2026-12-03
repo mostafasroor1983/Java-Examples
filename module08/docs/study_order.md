@@ -19,6 +19,7 @@ flowchart LR
     p07_redaction["07 redaction"]
     p08_ambiguity["08 ambiguity"]
     p09_practice["09 practice"]
+    p10_misconceptions["10 misconceptions"]
     p01_hierarchy -.-> p02_resources
     p01_hierarchy ==> p03_wrapping
     p01_hierarchy -.-> p04_validation
@@ -30,6 +31,10 @@ flowchart LR
     p05_circuitbreaker -.-> p08_ambiguity
     p05_circuitbreaker -.-> p09_practice
     p06_response -.-> p09_practice
+    p01_hierarchy -.-> p10_misconceptions
+    p02_resources -.-> p10_misconceptions
+    p03_wrapping -.-> p10_misconceptions
+    p07_redaction -.-> p10_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -38,9 +43,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module08.p01_hierarchy`<br>Exception hierarchy | payment exceptions; checked vs unchecked vs Error | none (entry point) | `p02_resources`, `p03_wrapping`, `p04_validation`, `p05_circuitbreaker`, `p06_response` |
-| 02 | `module08.p02_resources`<br>try-with-resources | suppressed exceptions (استثناء مكبوت مرفق بالاستثناء الأساسي), close order | `p01_hierarchy` | - |
-| 03 | `module08.p03_wrapping`<br>Exception wrapping | translating across layers, keeping causes | `p01_hierarchy` (code) | `p05_circuitbreaker`, `p07_redaction` |
+| 01 | `module08.p01_hierarchy`<br>Exception hierarchy | payment exceptions; checked vs unchecked vs Error | none (entry point) | `p02_resources`, `p03_wrapping`, `p04_validation`, `p05_circuitbreaker`, `p06_response`, `p10_misconceptions` |
+| 02 | `module08.p02_resources`<br>try-with-resources | suppressed exceptions (استثناء مكبوت مرفق بالاستثناء الأساسي), close order | `p01_hierarchy` | `p10_misconceptions` |
+| 03 | `module08.p03_wrapping`<br>Exception wrapping | translating across layers, keeping causes | `p01_hierarchy` (code) | `p05_circuitbreaker`, `p07_redaction`, `p10_misconceptions` |
 | 04 | `module08.p04_validation`<br>Validation | collecting all validation errors | `p01_hierarchy` | - |
 
 **Checkpoint before moving on:** You can design a checked/unchecked hierarchy, use try-with-resources and wrap without losing the cause.
@@ -51,7 +56,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 |---|---|---|---|---|
 | 05 | `module08.p05_circuitbreaker`<br>Circuit breaker (قاطع الدائرة: يوقف الاستدعاءات مؤقتاً لخدمة متعطلة) and retry (إعادة المحاولة) policy | retry only retryable failures; open/half-open/closed | `p01_hierarchy` (code), `p03_wrapping` | `p06_response`, `p08_ambiguity`, `p09_practice` |
 | 06 | `module08.p06_response`<br>Error responses | mapping exceptions to client-safe responses | `p01_hierarchy` (code), `p05_circuitbreaker` (code) | `p09_practice` |
-| 07 | `module08.p07_redaction`<br>Log redaction (حجب البيانات الحساسة) | masking PANs (رقم البطاقة الأساسي) and secrets in messages | `p03_wrapping` | - |
+| 07 | `module08.p07_redaction`<br>Log redaction (حجب البيانات الحساسة) | masking PANs (رقم البطاقة الأساسي) and secrets in messages | `p03_wrapping` | `p10_misconceptions` |
 | 08 | `module08.p08_ambiguity`<br>Ambiguous outcomes (نتيجة غامضة: لا نعرف هل نُفذت العملية أم لا) | timeouts (مهلة زمنية قصوى) after send: query status, never blind retry | `p05_circuitbreaker` | - |
 
 **Checkpoint before moving on:** You can explain a circuit breaker, map errors to API responses, redact logs and handle ambiguous outcomes.
@@ -63,4 +68,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 09 | `module08.p09_practice`<br>Practice exercises | error classifier and compensating transfer | `p05_circuitbreaker`, `p06_response` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 4 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 10 | `module08.p10_misconceptions`<br>Six exception-handling misconceptions | catch-and-log, return in finally, lost causes, close masking failures, retry everything, leaky messages; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p01_hierarchy`, `p02_resources`, `p03_wrapping`, `p07_redaction` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

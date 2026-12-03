@@ -7,6 +7,11 @@ import java.util.Deque;
  * Bounded buffer with wait/notifyAll: the classic interview implementation.
  * Rules: always wait() in a loop re-checking the condition; use notifyAll() to avoid lost wake-ups.
  *
+ * <p><b>Thread safety:</b> YES. Every method is {@code synchronized}, so only one thread at a time changes the
+ * queue. A full {@code put} or an empty {@code take} waits ({@code wait()}) and re-checks in a {@code while} loop
+ * when woken, because the situation may have changed again. {@code notifyAll()} wakes every waiting thread so the
+ * right one can continue. In real code, use {@code ArrayBlockingQueue}.
+ *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code ArrayDeque}: the default stack ({@code push}/{@code pop}) and queue ({@code offer}/{@code poll}); no {@code null}s.</li>

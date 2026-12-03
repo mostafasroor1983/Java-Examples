@@ -18,6 +18,11 @@ import java.util.concurrent.atomic.AtomicReference;
  * <p>Fits read-heavy data that changes in batches: FX quote (عرض سعر صالح لفترة محددة) books, fee schedules, fraud (الاحتيال) rule sets, feature flags (مفتاح لتفعيل ميزة أو إيقافها دون نشر جديد).
  * Does not fit large maps with high write rates, since each update copies the whole map.
  *
+ * <p><b>Thread safety:</b> YES. Quotes are never changed in place. {@code publish} builds a brand-new, read-only
+ * snapshot and swaps it in with one atomic step; if another writer swapped first, it tries again, so no update is
+ * lost. A reader takes one snapshot and gets a matching set of prices from the same moment. Watch out: the update
+ * code may run twice, so it must not have side effects.
+ *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code List.copyOf}/{@code Set.copyOf}/{@code Map.copyOf}: immutable copies; reject {@code null}s.</li>

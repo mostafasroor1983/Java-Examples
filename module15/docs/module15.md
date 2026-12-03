@@ -167,6 +167,19 @@ dead-letter store rather than being silently skipped when ordering semantics req
 `10.00` after `10.0` got a false `ConflictException`. Payloads are now compared with `compareTo` on the amount. Also, duplicate
 callers waiting on a failed original now receive the original exception, not a `CompletionException` wrapper.
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module15.p19_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | Idempotency = same key, same response | A reused key confirms the wrong payment | Store and compare a request fingerprint |
+| 2 | `LinkedHashMap` + `removeEldestEntry` = LRU | The hottest entry is evicted (FIFO) | `accessOrder = true` |
+| 3 | A fixed window (نافذة زمنية ثابتة تبدأ من جديد كل فترة) enforces N/s | 2N requests within 2 ms at the boundary | Sliding log / token bucket |
+| 4 | Save, then publish, is consistent | Broker down ⇒ event lost forever | Transactional outbox + relay |
+| 5 | Retry after a fixed delay | Synchronised retry waves | Exponential backoff + cap + full jitter |
+| 6 | Pool order = processing order | Withdrawal overtakes a deposit | Per-key lanes (partitioning) |
+
 ## Common pitfalls
 - Calling the broker inside the DB transaction (holds locks during network I/O; the event can still be lost on rollback).
 - Relay without ordering, or several relays without coordination, so events go out of order or duplicated beyond what the consumer can handle.

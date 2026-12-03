@@ -203,6 +203,19 @@ In production the same contract is implemented by:
 - a `UNIQUE` constraint on the idempotency key, which is the real "exactly once" guard;
 - a transactional outbox for the domain events, so state changes and published events never diverge.
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module01.p13_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | Private fields + getters/setters = encapsulation | `setBalance(-500)` is accepted | Protect invariants with intent methods |
+| 2 | Returning my list from a getter is read-only | `getTransactions().clear()` wipes the statement | Return copies or unmodifiable views |
+| 3 | Inheritance is for reuse | `addAll` counts every item twice | Prefer composition |
+| 4 | It compiles, so LSP holds | A sweep over accounts dies half-way | Subtypes keep the parent's promises |
+| 5 | Constructors may call overridable methods | Label becomes `"card via null"` | Constructors call only private/final code |
+| 6 | DIP = "add an interface" | `LocalDate.now()` makes rules untestable | Inject what has side effects (أثر جانبي: تغيير حالة خارج الدالة) or time |
+
 ## Common pitfalls
 - **Anaemic domain:** `account.setBalance(account.getBalance().subtract(x))` in a service. Every caller must remember the invariant.
 - **Checking the four-eyes rule in the UI only.** An API call bypasses it.

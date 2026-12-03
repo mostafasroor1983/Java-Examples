@@ -28,6 +28,7 @@ flowchart LR
     p16_outbox["16 outbox"]
     p17_ordering["17 ordering"]
     p18_practice["18 practice"]
+    p19_misconceptions["19 misconceptions"]
     p01_counter -.-> p02_balance
     p02_balance -.-> p03_transfer
     p01_counter -.-> p04_statemachine
@@ -45,6 +46,12 @@ flowchart LR
     p09_producerconsumer -.-> p17_ordering
     p03_transfer -.-> p18_practice
     p05_idempotency -.-> p18_practice
+    p05_idempotency -.-> p19_misconceptions
+    p08_lru -.-> p19_misconceptions
+    p07_ratelimiter -.-> p19_misconceptions
+    p16_outbox -.-> p19_misconceptions
+    p17_ordering -.-> p19_misconceptions
+    p12_retry -.-> p19_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -64,10 +71,10 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 05 | `module15.p05_idempotency`<br>Idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) payments | same key, same payload (حمولة الطلب: البيانات المرسلة), same result | `p04_statemachine` | `p06_dedup`, `p12_retry`, `p16_outbox`, `p18_practice` |
+| 05 | `module15.p05_idempotency`<br>Idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) payments | same key, same payload (حمولة الطلب: البيانات المرسلة), same result | `p04_statemachine` | `p06_dedup`, `p12_retry`, `p16_outbox`, `p18_practice`, `p19_misconceptions` |
 | 06 | `module15.p06_dedup`<br>Event deduplication (إزالة التكرار) | bounded seen-set | `p05_idempotency` | - |
-| 07 | `module15.p07_ratelimiter`<br>Rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) | token bucket (دلو الرموز: رصيد يُعاد ملؤه بمعدل ثابت) under concurrency | `p01_counter` | `p14_slidingwindow` |
-| 08 | `module15.p08_lru`<br>Thread-safe LRU cache | LinkedHashMap + lock | none (entry point) | - |
+| 07 | `module15.p07_ratelimiter`<br>Rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) | token bucket (دلو الرموز: رصيد يُعاد ملؤه بمعدل ثابت) under concurrency | `p01_counter` | `p14_slidingwindow`, `p19_misconceptions` |
+| 08 | `module15.p08_lru`<br>Thread-safe LRU cache | LinkedHashMap + lock | none (entry point) | `p19_misconceptions` |
 
 **Checkpoint before moving on:** You can deduplicate, make payments idempotent and rate limit.
 
@@ -78,7 +85,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 09 | `module15.p09_producerconsumer`<br>Producer/consumer | bounded queue with poison pill (رسالة إيقاف خاصة تُنهي المستهلك) | none (entry point) | `p10_aggregator`, `p11_batch`, `p13_scheduler`, `p16_outbox`, `p17_ordering` |
 | 10 | `module15.p10_aggregator`<br>Parallel aggregator | fan-out/fan-in with CompletableFuture | `p09_producerconsumer` | - |
 | 11 | `module15.p11_batch`<br>Batch processor | size/time-triggered batching (التجميع في دفعات) | `p09_producerconsumer` | - |
-| 12 | `module15.p12_retry`<br>Retry (إعادة المحاولة) with backoff | bounded retries, jitter (عشوائية في التأخير لمنع تزامن المحاولات) | `p05_idempotency` | - |
+| 12 | `module15.p12_retry`<br>Retry (إعادة المحاولة) with backoff | bounded retries, jitter (عشوائية في التأخير لمنع تزامن المحاولات) | `p05_idempotency` | `p19_misconceptions` |
 | 13 | `module15.p13_scheduler`<br>Scheduler | delayed and periodic jobs | `p09_producerconsumer` | - |
 
 **Checkpoint before moving on:** You can build producer/consumer, aggregation, batching, retry and scheduling.
@@ -89,8 +96,8 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 |---|---|---|---|---|
 | 14 | `module15.p14_slidingwindow`<br>Sliding window (نافذة منزلقة تتحرك مع الزمن) | time-window aggregation | `p07_ratelimiter` | - |
 | 15 | `module15.p15_history`<br>Transaction history | concurrent append and range reads | `p02_balance` | - |
-| 16 | `module15.p16_outbox`<br>Transactional outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل) | write + event atomically, relay at-least-once (مرة واحدة على الأقل، وقد يتكرر) | `p05_idempotency`, `p09_producerconsumer` | - |
-| 17 | `module15.p17_ordering`<br>Per-key ordering | parallel across keys, serial per key | `p09_producerconsumer` | - |
+| 16 | `module15.p16_outbox`<br>Transactional outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل) | write + event atomically, relay at-least-once (مرة واحدة على الأقل، وقد يتكرر) | `p05_idempotency`, `p09_producerconsumer` | `p19_misconceptions` |
+| 17 | `module15.p17_ordering`<br>Per-key ordering | parallel across keys, serial per key | `p09_producerconsumer` | `p19_misconceptions` |
 
 **Checkpoint before moving on:** You can explain sliding windows, history, the outbox pattern and per-key ordering.
 
@@ -101,4 +108,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 18 | `module15.p18_practice`<br>Practice exercises | module doc, Practice exercises | `p03_transfer`, `p05_idempotency` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 6 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 19 | `module15.p19_misconceptions`<br>Six interview-problem misconceptions | idempotency payload mismatch, LRU access order, fixed-window (نافذة زمنية ثابتة تبدأ من جديد كل فترة) bursts, dual write vs outbox, retry jitter, per-key ordering; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p05_idempotency`, `p08_lru`, `p07_ratelimiter`, `p16_outbox`, `p17_ordering`, `p12_retry` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

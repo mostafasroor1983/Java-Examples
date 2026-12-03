@@ -10,59 +10,87 @@
 
 ```mermaid
 flowchart LR
-    p01_races["01 races"]
-    p02_chm["02 chm"]
-    p03_cow["03 cow"]
-    p04_queues["04 queues"]
-    p05_idempotency["05 idempotency"]
-    p06_cache["06 cache"]
-    p07_ratelimiter["07 ratelimiter"]
-    p08_delay["08 delay"]
-    p09_ledger["09 ledger"]
-    p10_practice["10 practice"]
-    p01_races -.-> p02_chm
-    p01_races -.-> p03_cow
-    p01_races -.-> p04_queues
-    p02_chm -.-> p05_idempotency
-    p02_chm -.-> p06_cache
-    p02_chm -.-> p07_ratelimiter
-    p04_queues -.-> p07_ratelimiter
-    p04_queues -.-> p08_delay
-    p02_chm -.-> p09_ledger
-    p02_chm -.-> p10_practice
-    p04_queues -.-> p10_practice
+    p01_basics["01 basics"]
+    p02_races["02 races"]
+    p03_chm["03 chm"]
+    p04_cow["04 cow"]
+    p05_queues["05 queues"]
+    p06_idempotency["06 idempotency"]
+    p07_cache["07 cache"]
+    p08_ratelimiter["08 ratelimiter"]
+    p09_delay["09 delay"]
+    p10_ledger["10 ledger"]
+    p11_misconceptions["11 misconceptions"]
+    p12_practice["12 practice"]
+    p13_comparators["13 comparators"]
+    p01_basics -.-> p02_races
+    p02_races -.-> p03_chm
+    p02_races -.-> p04_cow
+    p02_races -.-> p05_queues
+    p03_chm -.-> p06_idempotency
+    p03_chm -.-> p07_cache
+    p03_chm -.-> p08_ratelimiter
+    p05_queues -.-> p08_ratelimiter
+    p05_queues -.-> p09_delay
+    p03_chm -.-> p10_ledger
+    p03_chm -.-> p11_misconceptions
+    p04_cow -.-> p11_misconceptions
+    p05_queues -.-> p11_misconceptions
+    p06_idempotency -.-> p11_misconceptions
+    p07_cache -.-> p11_misconceptions
+    p10_ledger -.-> p11_misconceptions
+    p03_chm -.-> p12_practice
+    p05_queues -.-> p12_practice
+    p01_basics -.-> p13_comparators
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
-## Stage 1 - Why plain collections fail
+## Stage 1 - Simple examples, then why plain collections fail
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module04.p01_races`<br>Lost updates (تحديث مفقود: كتابة خيطٍ تمحو كتابة خيطٍ آخر) | check-then-act races on a plain map | none (entry point) | `p02_chm`, `p03_cow`, `p04_queues` |
-| 02 | `module04.p02_chm`<br>ConcurrentHashMap | `compute`/`merge` vs broken get-then-put balance store | `p01_races` | `p05_idempotency`, `p06_cache`, `p07_ratelimiter`, `p09_ledger`, `p10_practice` |
-| 03 | `module04.p03_cow`<br>CopyOnWriteArrayList | read-mostly fraud (الاحتيال) rule registry | `p01_races` | - |
-| 04 | `module04.p04_queues`<br>Blocking queues | payment event pipeline with backpressure (ضغط عكسي: إبطاء المنتج عندما يتأخر المستهلك) | `p01_races` | `p07_ratelimiter`, `p08_delay`, `p10_practice` |
+| 01 | `module04.p01_basics`<br>Simple examples (start here) | one short example per collection: ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue, ConcurrentLinkedQueue, ConcurrentSkipListMap, concurrent Set, atomic counters, PriorityBlockingQueue, synchronized wrappers | none (entry point) | `p02_races`, `p13_comparators` |
+| 02 | `module04.p02_races`<br>Lost updates (تحديث مفقود: كتابة خيطٍ تمحو كتابة خيطٍ آخر) | check-then-act races on a plain map | `p01_basics` | `p03_chm`, `p04_cow`, `p05_queues` |
+| 03 | `module04.p03_chm`<br>ConcurrentHashMap | `compute`/`merge` vs broken get-then-put balance store | `p02_races` | `p06_idempotency`, `p07_cache`, `p08_ratelimiter`, `p10_ledger`, `p11_misconceptions`, `p12_practice` |
+| 04 | `module04.p04_cow`<br>CopyOnWriteArrayList | read-mostly fraud (الاحتيال) rule registry | `p02_races` | `p11_misconceptions` |
+| 05 | `module04.p05_queues`<br>Blocking queues | payment event pipeline with backpressure (ضغط عكسي: إبطاء المنتج عندما يتأخر المستهلك) | `p02_races` | `p08_ratelimiter`, `p09_delay`, `p11_misconceptions`, `p12_practice` |
 
-**Checkpoint before moving on:** You can reproduce a lost update and explain why CHM compound operations must be atomic.
+**Checkpoint before moving on:** You can say which concurrent collection fits a need, reproduce a lost update, and explain why CHM compound operations must be atomic.
 
 ## Stage 2 - Fintech building blocks
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 05 | `module04.p05_idempotency`<br>Idempotency (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) cache | `putIfAbsent` deduplication (إزالة التكرار) of payment requests | `p02_chm` | - |
-| 06 | `module04.p06_cache`<br>Single-flight (طلب واحد مشترك لكل مفتاح بدلاً من طلبات مكررة) cache | `computeIfAbsent` FX rate (سعر صرف العملة) cache with expiry | `p02_chm` | - |
-| 07 | `module04.p07_ratelimiter`<br>Sliding-window (نافذة منزلقة تتحرك مع الزمن) rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) | per-key deque inside CHM | `p02_chm`, `p04_queues` | - |
-| 08 | `module04.p08_delay`<br>Delayed retries (إعادة المحاولة) | DelayQueue-based payment retry scheduler | `p04_queues` | - |
-| 09 | `module04.p09_ledger`<br>Double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه) ledger (دفتر الأستاذ: السجل المحاسبي للقيود) | concurrent double-entry postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) that always balance | `p02_chm` | - |
+| 06 | `module04.p06_idempotency`<br>Idempotency (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) cache | `putIfAbsent` deduplication (إزالة التكرار) of payment requests | `p03_chm` | `p11_misconceptions` |
+| 07 | `module04.p07_cache`<br>Single-flight (طلب واحد مشترك لكل مفتاح بدلاً من طلبات مكررة) cache | `computeIfAbsent` FX rate (سعر صرف العملة) cache with expiry | `p03_chm` | `p11_misconceptions` |
+| 08 | `module04.p08_ratelimiter`<br>Sliding-window (نافذة منزلقة تتحرك مع الزمن) rate limiter (تحديد المعدل: حد لعدد الطلبات في فترة) | per-key deque inside CHM | `p03_chm`, `p05_queues` | - |
+| 09 | `module04.p09_delay`<br>Delayed retries (إعادة المحاولة) | DelayQueue-based payment retry scheduler | `p05_queues` | - |
+| 10 | `module04.p10_ledger`<br>Double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه) ledger (دفتر الأستاذ: السجل المحاسبي للقيود) | concurrent double-entry postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) that always balance | `p03_chm` | `p11_misconceptions` |
 
 **Checkpoint before moving on:** You can build an idempotency cache, a single-flight FX cache, a rate limiter and a retry scheduler.
 
-## Stage 3 - Practice
+## Stage 3 - Misconceptions and production pitfalls
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 10 | `module04.p10_practice`<br>Practice exercises | daily spend tracker and payment work queue | `p02_chm`, `p04_queues` | - |
+| 11 | `module04.p11_misconceptions`<br>Ten concurrent-collection misconceptions | check-then-act on CHM, re-entrant computeIfAbsent, size() as a limit, weakly consistent iteration, null semantics, COW misuse, unbounded queues, take() is not processed, mutable (قابل للتغيير بعد الإنشاء) values, LongAdder limits; each with a deterministic (حتمي: النتيجة والترتيب نفسهما في كل تشغيل) BAD/GOOD proof | `p03_chm`, `p04_cow`, `p05_queues`, `p06_idempotency`, `p07_cache`, `p10_ledger` | - |
+
+**Checkpoint before moving on:** For each of the 10 misconceptions you can state the wrong assumption, the failure under load, and the fix, without notes.
+
+## Stage 4 - Practice
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 12 | `module04.p12_practice`<br>Practice exercises | daily spend tracker and payment work queue | `p03_chm`, `p05_queues` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 5 - Comparators, beginner to advanced
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 13 | `module04.p13_comparators`<br>Comparators: beginner to advanced | Comparable vs Comparator, key extractors, thenComparing and reversed(), nulls, text and locale order, custom ranks, the contract (عقد: ما تضمنه الدالة للمستدعي), consistency with equals, sorted maps and priority queues (FIFO ties, mutable keys), stable sorts and top-N, a comparator built from a sort spec | `p01_basics` | - |
+
+**Checkpoint before moving on:** You can write any ordering with Comparator factories, explain the comparator contract and consistency with equals, and use comparators safely in sorted maps and priority queues (docs/comparators.md).
 

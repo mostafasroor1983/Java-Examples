@@ -22,6 +22,7 @@ flowchart LR
     p10_exercise2["10 exercise2"]
     p11_exercise3["11 exercise3"]
     p12_practice["12 practice"]
+    p13_misconceptions["13 misconceptions"]
     p01_lists -.-> p02_hashmapinternals
     p02_hashmapinternals -.-> p03_maps
     p01_lists -.-> p04_queues
@@ -40,6 +41,9 @@ flowchart LR
     p04_queues -.-> p11_exercise3
     p03_maps -.-> p12_practice
     p04_queues -.-> p12_practice
+    p01_lists -.-> p13_misconceptions
+    p03_maps -.-> p13_misconceptions
+    p04_queues -.-> p13_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -48,10 +52,10 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module03.p01_lists`<br>Lists | ArrayList vs LinkedList, removal while iterating | none (entry point) | `p02_hashmapinternals`, `p04_queues`, `p05_usecases`, `p06_ledgers` |
+| 01 | `module03.p01_lists`<br>Lists | ArrayList vs LinkedList, removal while iterating | none (entry point) | `p02_hashmapinternals`, `p04_queues`, `p05_usecases`, `p06_ledgers`, `p13_misconceptions` |
 | 02 | `module03.p02_hashmapinternals`<br>HashMap internals | hashing (التجزئة: تحويل المفتاح إلى رقم), colliding keys, treeified (تحويل سلسلة الدلو إلى شجرة) bins | `p01_lists` | `p03_maps`, `p05_usecases`, `p09_exercise1` |
-| 03 | `module03.p03_maps`<br>Sorted maps | TreeMap / NavigableMap range queries | `p02_hashmapinternals` | `p05_usecases`, `p06_ledgers`, `p07_history`, `p08_reconciliation`, `p10_exercise2`, `p11_exercise3`, `p12_practice` |
-| 04 | `module03.p04_queues`<br>Queues and deques | ArrayDeque, PriorityQueue ordering | `p01_lists` | `p05_usecases`, `p11_exercise3`, `p12_practice` |
+| 03 | `module03.p03_maps`<br>Sorted maps | TreeMap / NavigableMap range queries | `p02_hashmapinternals` | `p05_usecases`, `p06_ledgers`, `p07_history`, `p08_reconciliation`, `p10_exercise2`, `p11_exercise3`, `p12_practice`, `p13_misconceptions` |
+| 04 | `module03.p04_queues`<br>Queues and deques | ArrayDeque, PriorityQueue ordering | `p01_lists` | `p05_usecases`, `p11_exercise3`, `p12_practice`, `p13_misconceptions` |
 | 05 | `module03.p05_usecases`<br>Collection use cases | two everyday and two advanced use cases (binary search, monotonic deque (طابور ثنائي رتيب), BFS, K-way merge (دمج K قوائم مرتبة), running median, two-sum, order book (دفتر الأوامر: أوامر البيع والشراء مرتبة بالسعر), interval overlap, expiry, set algebra, streaks, leaderboard) for each collection in 'Choosing a collection' | `p01_lists`, `p02_hashmapinternals`, `p03_maps`, `p04_queues` | - |
 
 **Checkpoint before moving on:** You can pick List/Map/Queue implementations by complexity and explain HashMap buckets (خانة في جدول التجزئة), treeification and resize.
@@ -76,4 +80,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 12 | `module03.p12_practice`<br>Practice exercises | tiered fee schedule and top merchants (التاجر) | `p03_maps`, `p04_queues` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 4 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 13 | `module03.p13_misconceptions`<br>Six collections misconceptions | remove while iterating, fixed-size lists, remove(int) vs remove(Object), HashMap order, comparator defines equality, PriorityQueue iteration; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p01_lists`, `p03_maps`, `p04_queues` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

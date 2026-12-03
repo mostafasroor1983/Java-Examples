@@ -21,6 +21,7 @@ flowchart LR
     p09_exercise2["09 exercise2"]
     p10_exercise3["10 exercise3"]
     p11_practice["11 practice"]
+    p12_misconceptions["12 misconceptions"]
     p01_basics ==> p02_collectors
     p01_basics -.-> p03_lazy
     p02_collectors -.-> p04_pitfalls
@@ -34,6 +35,9 @@ flowchart LR
     p02_collectors -.-> p09_exercise2
     p01_basics -.-> p10_exercise3
     p02_collectors -.-> p11_practice
+    p02_collectors -.-> p12_misconceptions
+    p03_lazy -.-> p12_misconceptions
+    p04_pitfalls -.-> p12_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -43,9 +47,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 01 | `module06.p01_basics`<br>Stream basics | filter/map/reduce over `Transaction`s | none (entry point) | `p02_collectors`, `p03_lazy`, `p08_exercise1`, `p09_exercise2`, `p10_exercise3` |
-| 02 | `module06.p02_collectors`<br>Collectors | groupingBy, partitioningBy, teeing, toMap merge | `p01_basics` (code) | `p04_pitfalls`, `p06_settlement`, `p07_aml`, `p08_exercise1`, `p09_exercise2`, `p11_practice` |
-| 03 | `module06.p03_lazy`<br>Lazy evaluation (تقييم كسول: الحساب عند الحاجة فقط) | short-circuiting (إيقاف مبكر عند معرفة النتيجة) and operation order | `p01_basics` | `p04_pitfalls` |
-| 04 | `module06.p04_pitfalls`<br>Stream pitfalls | side effects (أثر جانبي: تغيير حالة خارج الدالة), reuse, BigDecimal reductions | `p02_collectors`, `p03_lazy` | `p05_parallel` |
+| 02 | `module06.p02_collectors`<br>Collectors | groupingBy, partitioningBy, teeing, toMap merge | `p01_basics` (code) | `p04_pitfalls`, `p06_settlement`, `p07_aml`, `p08_exercise1`, `p09_exercise2`, `p11_practice`, `p12_misconceptions` |
+| 03 | `module06.p03_lazy`<br>Lazy evaluation (تقييم كسول: الحساب عند الحاجة فقط) | short-circuiting (إيقاف مبكر عند معرفة النتيجة) and operation order | `p01_basics` | `p04_pitfalls`, `p12_misconceptions` |
+| 04 | `module06.p04_pitfalls`<br>Stream pitfalls | side effects (أثر جانبي: تغيير حالة خارج الدالة), reuse, BigDecimal reductions | `p02_collectors`, `p03_lazy` | `p05_parallel`, `p12_misconceptions` |
 | 05 | `module06.p05_parallel`<br>Parallel streams | when they help and when they hurt | `p04_pitfalls` | - |
 
 **Checkpoint before moving on:** You can write grouping/partitioning collectors, explain laziness and name the stream pitfalls.
@@ -69,4 +73,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 11 | `module06.p11_practice`<br>Practice exercises | monthly cashflow and duplicate detector | `p02_collectors` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 4 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 12 | `module06.p12_misconceptions`<br>Six stream misconceptions | peek skipped by count, toMap duplicates, stream reuse, unmodifiable toList, eager (فوري: يُحسب مباشرة لا عند الحاجة) orElse, laziness; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p02_collectors`, `p03_lazy`, `p04_pitfalls` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

@@ -5,6 +5,11 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * Hand-written CAS loop: read, compute, compareAndSet, retry (إعادة المحاولة). This is what incrementAndGet does internally.
  *
+ * <p><b>Thread safety:</b> YES, without locks. Each update reads the value, works out the new one, then saves it
+ * with {@code compareAndSet}: "save only if the value is still what I read". If another thread changed it first,
+ * the save fails and the loop tries again. {@code addIfUnder} checks the cap in the same step, so the total can
+ * never go over it.
+ *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code compareAndSet(expected, new)}: updates only if the value is still {@code expected}; retry in a loop (CAS).</li>

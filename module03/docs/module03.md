@@ -191,6 +191,19 @@ Both classes are **read models (نموذج قراءة مشتق من البيان
 immutable (غير قابل للتغيير بعد الإنشاء), timestamped snapshots (لقطة متسقة للحالة في لحظة واحدة) so it can be re-run for audit (التدقيق), and `BalanceHistory` is rebuilt from ledger entries or kept as a
 materialised `daily_balance` table updated in the *same* transaction as the posting.
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module03.p13_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | I can remove inside a for-each loop | `ConcurrentModificationException`, or skipped elements with an index loop | `removeIf` / `Iterator.remove` |
+| 2 | `List.of`/`Arrays.asList` are normal lists | `add` throws; `asList` writes through to the array | Copy before modifying |
+| 3 | `list.remove(x)` removes the value x | On `List<Integer>` it removes by index | `remove(Integer.valueOf(x))` |
+| 4 | `HashMap` keeps insertion order | Order follows hashes and can change | `LinkedHashMap` / `TreeMap` |
+| 5 | `TreeSet` uses `equals` for duplicates | Same-amount payments are dropped | Comparator with a unique tie-breaker |
+| 6 | Iterating a `PriorityQueue` is sorted | Only the head is ordered | `poll()` in a loop |
+
 ## Common pitfalls
 - Nested-loop matching (O(n x m)): fine in tests, a 6-hour batch in production.
 - `BigDecimal.equals` for amount matching flags `10.0` vs `10.00` as a break.

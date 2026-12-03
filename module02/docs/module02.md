@@ -166,6 +166,19 @@ rounding" or "the bank absorbs the rounding". That is a business rule, so make i
 | Store in DB | `NUMERIC(19,4)` + currency column | `FLOAT`/`DOUBLE` |
 | Rounding for banking | `HALF_EVEN` (banker's), unless the regulation says otherwise | Rounding at every intermediate step |
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module02.p13_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | Overriding `equals` is enough | A `HashSet` keeps two "equal" payment ids | Override `equals` and `hashCode` together |
+| 2 | A subclass can add a field and stay equal | `a.equals(b)` but not `b.equals(a)` | Value classes are final; compose instead |
+| 3 | `BigDecimal.equals` compares numbers | `10.0` ≠ `10.00` | Fix the scale at the boundary, or use `compareTo` |
+| 4 | `final` field = immutable | The caller's list changes your object | Copy mutable inputs |
+| 5 | Records are deeply immutable | `batch.paymentIds().add(...)` works | Copy in the compact constructor |
+| 6 | Records compare all data by value | Same signature bytes, not equal | No array components, or override with `Arrays.equals` |
+
 ## Common pitfalls
 - A record with a secret component and the default `toString`.
 - Exception messages that include the invalid input (PANs, IBANs (رقم الحساب المصرفي الدولي), emails), which ends up in logs and APM tools.

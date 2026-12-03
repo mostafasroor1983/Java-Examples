@@ -20,6 +20,7 @@ flowchart LR
     p08_paymentworkflow["08 paymentworkflow"]
     p09_orderfulfilment["09 orderfulfilment"]
     p10_practice["10 practice"]
+    p11_misconceptions["11 misconceptions"]
     p01_executors -.-> p02_composition
     p02_composition -.-> p03_errors
     p02_composition -.-> p04_timeouts
@@ -34,6 +35,9 @@ flowchart LR
     p08_paymentworkflow -.-> p09_orderfulfilment
     p04_timeouts -.-> p10_practice
     p07_priceservice -.-> p10_practice
+    p02_composition -.-> p11_misconceptions
+    p03_errors -.-> p11_misconceptions
+    p04_timeouts -.-> p11_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -43,9 +47,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 01 | `module12.p01_executors`<br>Async executors | default pool vs dedicated executor | none (entry point) | `p02_composition` |
-| 02 | `module12.p02_composition`<br>Composition (التركيب: بناء الكائن من كائنات أخرى) | thenApply/thenCompose/thenCombine/allOf | `p01_executors` | `p03_errors`, `p04_timeouts`, `p06_bulkhead`, `p07_priceservice`, `p08_paymentworkflow` |
-| 03 | `module12.p03_errors`<br>Error handling | exceptionally, handle, whenComplete | `p02_composition` | `p04_timeouts`, `p05_retry`, `p08_paymentworkflow` |
-| 04 | `module12.p04_timeouts`<br>Timeouts (مهلة زمنية قصوى) | orTimeout, completeOnTimeout | `p02_composition`, `p03_errors` | `p05_retry`, `p07_priceservice`, `p10_practice` |
+| 02 | `module12.p02_composition`<br>Composition (التركيب: بناء الكائن من كائنات أخرى) | thenApply/thenCompose/thenCombine/allOf | `p01_executors` | `p03_errors`, `p04_timeouts`, `p06_bulkhead`, `p07_priceservice`, `p08_paymentworkflow`, `p11_misconceptions` |
+| 03 | `module12.p03_errors`<br>Error handling | exceptionally, handle, whenComplete | `p02_composition` | `p04_timeouts`, `p05_retry`, `p08_paymentworkflow`, `p11_misconceptions` |
+| 04 | `module12.p04_timeouts`<br>Timeouts (مهلة زمنية قصوى) | orTimeout, completeOnTimeout | `p02_composition`, `p03_errors` | `p05_retry`, `p07_priceservice`, `p10_practice`, `p11_misconceptions` |
 
 **Checkpoint before moving on:** You can compose, combine, handle errors and add timeouts without blocking.
 
@@ -75,4 +79,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 10 | `module12.p10_practice`<br>Practice exercises | quote aggregator and hedged request (طلب احتياطي موازٍ لتقليل زمن الاستجابة البطيء) | `p04_timeouts`, `p07_priceservice` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 5 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 11 | `module12.p11_misconceptions`<br>Six CompletableFuture misconceptions | thenApply thread, wrapped exceptions, cancel does not interrupt, allOf waits for all, common pool, thenApply vs thenCompose; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p02_composition`, `p03_errors`, `p04_timeouts` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

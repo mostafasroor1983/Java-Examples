@@ -22,6 +22,7 @@ flowchart LR
     ch11["10 ch11"]
     ch12["11 ch12"]
     practice["12 practice"]
+    misconceptions["13 misconceptions"]
     ch02 -.-> ch03
     ch03 -.-> ch04
     ch04 -.-> ch05
@@ -35,6 +36,10 @@ flowchart LR
     ch10 -.-> ch12
     ch04 -.-> practice
     ch11 -.-> practice
+    ch03 -.-> misconceptions
+    ch06 -.-> misconceptions
+    ch08 -.-> misconceptions
+    ch09 -.-> misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -44,7 +49,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 01 | `module18.ch02`<br>Creating and destroying objects (items 1-9) | factories, builders, singletons, try-with-resources | none (entry point) | `ch03` |
-| 02 | `module18.ch03`<br>Methods common to all objects (items 10-14) | equals, hashCode, toString, clone, Comparable | `ch02` | `ch04` |
+| 02 | `module18.ch03`<br>Methods common to all objects (items 10-14) | equals, hashCode, toString, clone, Comparable | `ch02` | `ch04`, `misconceptions` |
 | 03 | `module18.ch04`<br>Classes and interfaces (items 15-25) | immutability (غير قابل للتغيير بعد الإنشاء), composition (التركيب: بناء الكائن من كائنات أخرى), sealed types (تسلسل مختوم: الأنواع الفرعية محددة مسبقاً) | `ch03` | `ch05`, `ch08`, `ch12`, `practice` |
 
 **Checkpoint before moving on:** You can explain items 1-25 with an example each.
@@ -54,7 +59,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 04 | `module18.ch05`<br>Generics (الأنواع العامة) (items 26-33) | PECS (المنتج extends والمستهلك super), erasure (محو الأنواع: معاملات النوع تختفي وقت التشغيل), typesafe containers | `ch04` | `ch06`, `ch07` |
-| 05 | `module18.ch06`<br>Enums and annotations (items 34-41) | EnumMap, strategy enums | `ch05` | - |
+| 05 | `module18.ch06`<br>Enums and annotations (items 34-41) | EnumMap, strategy enums | `ch05` | `misconceptions` |
 | 06 | `module18.ch07`<br>Lambdas and streams (items 42-48) | functional interfaces (واجهة بدالة مجردة واحدة تُستخدم مع lambda), stream discipline | `ch05` | - |
 
 **Checkpoint before moving on:** You can explain items 26-48.
@@ -63,8 +68,8 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 07 | `module18.ch08`<br>Methods (items 49-56) | validation, defensive copies (نسخة دفاعية تمنع التعديل من الخارج), Optional | `ch04` | `ch09`, `ch10` |
-| 08 | `module18.ch09`<br>General programming (items 57-68) | BigDecimal for money, interfaces over classes | `ch08` | - |
+| 07 | `module18.ch08`<br>Methods (items 49-56) | validation, defensive copies (نسخة دفاعية تمنع التعديل من الخارج), Optional | `ch04` | `ch09`, `ch10`, `misconceptions` |
+| 08 | `module18.ch09`<br>General programming (items 57-68) | BigDecimal for money, interfaces over classes | `ch08` | `misconceptions` |
 | 09 | `module18.ch10`<br>Exceptions (items 69-77) | checked vs unchecked, failure atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) | `ch08` | `ch11`, `ch12` |
 
 **Checkpoint before moving on:** You can explain items 49-77.
@@ -85,4 +90,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 12 | `module18.practice`<br>Practice exercises | module doc, Practice exercises | `ch04`, `ch11` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 6 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 13 | `module18.misconceptions`<br>Six Effective Java misconceptions | shallow clone, copy before validate, nested iterators, broken comparators, ordinal persistence, Optional misuse; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `ch03`, `ch06`, `ch08`, `ch09` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 

@@ -6,6 +6,11 @@ import java.util.function.LongSupplier;
 /**
  * P07 - Token bucket (دلو الرموز: رصيد يُعاد ملؤه بمعدل ثابت): capacity tokens, refilled at `refillPerSecond`; a request consumes one token.
  * Allows bursts up to capacity, then smooths to the refill rate. O(1) memory per key, lazy refill on access.
+ *
+ * <p><b>Thread safety:</b> YES. The token count and the last refill time must change together, so every method
+ * that uses them is {@code synchronized}. Refilling, checking and taking a token happen as one step, so two
+ * threads can never spend the same last token. The private {@code refill()} is only called while the lock is
+ * already held.
  */
 public final class P07TokenBucketRateLimiter {
     private final long capacity;

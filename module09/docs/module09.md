@@ -169,6 +169,19 @@ OpenTelemetry context wrappers in production.
 | "Exactly-once (مرة واحدة بالضبط)" (effectively once) | each message's *effect* applied once | at-least-once delivery **plus** idempotent consumer (dedup (إزالة التكرار) by key in the same transaction as the effect) |
 | Per-key ordering | events for one account applied in order | single writer per key (partition by account id), see module15 `P17` |
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module09.p09_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | `volatile` makes `count++` safe | Two increments, count = 1 | Atomics or locks for read-modify-write |
+| 2 | Ignoring `InterruptedException` is fine | Stop requests are lost; shutdown hangs | Rethrow or restore the flag |
+| 3 | `thread.run()` runs in a new thread | Runs on the caller, blocking | `start()` / executors |
+| 4 | Failures in `submit()` show up | Silently stored in an unread `Future` | Always read futures |
+| 5 | `shutdown()` waits | Returns at once; tasks still running | `awaitTermination`, then `shutdownNow` |
+| 6 | ThreadLocal ends with the task | Next task sees the previous customer | `remove()` in `finally` |
+
 ## Common pitfalls
 - Swallowing `InterruptedException`, or not restoring the flag.
 - Starting threads in constructors (`this` escapes before construction completes).

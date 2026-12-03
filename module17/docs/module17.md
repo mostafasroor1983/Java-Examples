@@ -110,6 +110,19 @@ Every system here is correct **inside one JVM**. None survives a restart, and no
 balances and idempotency keys live in a database with constraints; events leave via an outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل); rate-limit state lives in a shared store
 with an explicit fail-open or fail-closed policy; FX quotes (عرض سعر صالح لفترة محددة) are persisted for audit (التدقيق). Say this out loud in the interview, then explain the mapping.
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `com.revolut.buildit.p10_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | Problem | The intuition | What actually happens | Rule |
+|---|---|---|---|---|
+| 1 | URL shortener | hash(url) is a unique code | `"Aa"` and `"BB"` collide; links overwritten | Counter/sequence + base62 |
+| 2 | Load balancer | `counter++ % n` | Overflow (تجاوز السعة الرقمية) ⇒ negative index after 2³¹ requests | `Math.floorMod` |
+| 3 | Currency exchange | Round after each step | 8.45 instead of 8.44 | Full precision (الدقة: عدد الأرقام المعنوية), round once |
+| 4 | Subscriptions | next = previous + 1 month | 31st becomes the 28th forever | `anchor.plusMonths(n)` |
+| 5 | Ledger | Entries update balances one by one | Debit (قيد خصم من الحساب) without credit | Balanced transactions only |
+| 6 | Rate limiter | `lastRefill = now` | A steady client is starved forever | Carry the remainder |
+
 ## Common pitfalls
 - Designing before stating invariants and policies (rounding, time zone, idempotency window).
 - Holding a global lock for everything: correct, but it fails the "how does this scale?" follow-up.

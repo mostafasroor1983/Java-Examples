@@ -149,6 +149,19 @@ and consumers must deduplicate because brokers deliver at least once.
 | Need the class at runtime | pass `Class<T>` (type token) |
 | Self-typed builder | `B extends Builder<B>` |
 
+## Misconceptions (BAD/GOOD, tested)
+
+The intuitive version of each idea below is wrong in a way that compiles and often passes simple tests. Each row has a BAD/GOOD pair in `module05.p11_misconceptions` and a test that shows the BAD version failing. Full explanations, simple examples, fixes and a module takeaway: [misconceptions.md](misconceptions.md).
+
+| # | The intuition | What actually happens | Rule |
+|---|---|---|---|
+| 1 | Raw types are generics without noise | A `String` ends up in `List<BigDecimal>`; CCE later | No raw types; `Collections.checkedList` at legacy borders |
+| 2 | Arrays and lists type-check the same way | `ArrayStoreException` at runtime | Prefer `List<T>` to `T[]` |
+| 3 | `(T) value` checks the type | Nothing is checked; caller fails (or never fails) | Class token + `type.cast` |
+| 4 | Generic varargs is just an array | `String[] s = pickTwo("a","b")` throws CCE | Don't expose varargs arrays |
+| 5 | `List<Integer>` is a `List<Number>` | Doesn't compile, so people reach for raw types | PECS wildcards |
+| 6 | A `List<String>` knows it holds Strings | `List<String>` and `List<Integer>` share one `Class` | Pass types explicitly (typed keys) |
+
 ## Common pitfalls
 - Raw types (`List`, `Repository`) silence the compiler and move the `ClassCastException` to an unrelated line.
 - `@SuppressWarnings("unchecked")` on a whole class instead of the one proven-safe line, with a comment saying why.

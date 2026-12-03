@@ -6,6 +6,11 @@ import java.util.concurrent.atomic.LongAdder;
 /**
  * Four counters: one broken, three correct in different ways. Tests hammer them with N threads.
  *
+ * <p><b>Thread safety:</b> Two NO, three YES. {@code UnsafeCounter}: NO, {@code count++} is three steps (read,
+ * add, write), and threads overwrite each other. {@code VolatileCounter}: NO, volatile only makes the value
+ * visible to other threads; {@code ++} is still three steps. {@code SynchronizedCounter} (a lock), {@code
+ * AtomicCounter} (an atomic instruction) and {@code AdderCounter}: YES.
+ *
  * <p><b>APIs to know:</b>
  * <ul>
  *   <li>{@code volatile}: writes become visible to other threads; it does not make {@code x++} atomic.</li>

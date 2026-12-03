@@ -16,12 +16,16 @@ flowchart LR
     p04_structured["04 structured"]
     p05_scopedvalues["05 scopedvalues"]
     p06_practice["06 practice"]
+    p07_misconceptions["07 misconceptions"]
     p01_virtualthreads -.-> p02_pinning
     p01_virtualthreads -.-> p03_throttling
     p01_virtualthreads -.-> p04_structured
     p04_structured -.-> p05_scopedvalues
     p04_structured -.-> p06_practice
     p03_throttling -.-> p06_practice
+    p01_virtualthreads -.-> p07_misconceptions
+    p03_throttling -.-> p07_misconceptions
+    p05_scopedvalues -.-> p07_misconceptions
 ```
 
 Thick arrows: code dependency. Dotted arrows: concept prerequisite.
@@ -30,9 +34,9 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 01 | `module13.p01_virtualthreads`<br>Virtual threads | thread-per-task executor, scale | none (entry point) | `p02_pinning`, `p03_throttling`, `p04_structured` |
+| 01 | `module13.p01_virtualthreads`<br>Virtual threads | thread-per-task executor, scale | none (entry point) | `p02_pinning`, `p03_throttling`, `p04_structured`, `p07_misconceptions` |
 | 02 | `module13.p02_pinning`<br>Pinning (تثبيت الخيط الافتراضي على خيطه الحامل فلا يُحرَّر) | synchronized + blocking pins the carrier (JDK 21-23) | `p01_virtualthreads` | - |
-| 03 | `module13.p03_throttling`<br>Bounded fan-out (توزيع العمل على عدة مهام بالتوازي) | Semaphore limits downstream (الخدمة التالية التي نستدعيها) concurrency | `p01_virtualthreads` | `p06_practice` |
+| 03 | `module13.p03_throttling`<br>Bounded fan-out (توزيع العمل على عدة مهام بالتوازي) | Semaphore limits downstream (الخدمة التالية التي نستدعيها) concurrency | `p01_virtualthreads` | `p06_practice`, `p07_misconceptions` |
 
 **Checkpoint before moving on:** You can explain mounting/unmounting, pinning, and why you throttle (إبطاء أو تقييد معدل الطلبات) with a Semaphore instead of a pool.
 
@@ -41,7 +45,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
 | 04 | `module13.p04_structured`<br>StructuredTaskScope | fail-fast (فشل سريع: الإبلاغ عن الخطأ فوراً) parallel payment checks | `p01_virtualthreads` | `p05_scopedvalues`, `p06_practice` |
-| 05 | `module13.p05_scopedvalues`<br>ScopedValue | request context without ThreadLocal | `p04_structured` | - |
+| 05 | `module13.p05_scopedvalues`<br>ScopedValue | request context without ThreadLocal | `p04_structured` | `p07_misconceptions` |
 
 **Checkpoint before moving on:** You can use StructuredTaskScope and ScopedValue and say what is preview in 21.
 
@@ -52,4 +56,12 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 | 06 | `module13.p06_practice`<br>Practice exercises | deadline (موعد نهائي مطلق لإنهاء العملية) fan-out and sanctions quorum (نصاب: الحد الأدنى من الموافقات المطلوبة) | `p04_structured`, `p03_throttling` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
+
+## Stage 4 - Misconceptions and pitfalls
+
+| # | Package | Introduces | Depends on | Used by |
+|---|---|---|---|---|
+| 07 | `module13.p07_misconceptions`<br>Four virtual-thread misconceptions (+2 explained) | no natural concurrency limit, ThreadLocal caches, daemon threads, ScopedValue lifetime; pinning and CPU-bound work explained; each a BAD/GOOD pair with a test (docs/misconceptions.md) | `p01_virtualthreads`, `p03_throttling`, `p05_scopedvalues` | - |
+
+**Checkpoint before moving on:** For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.
 
