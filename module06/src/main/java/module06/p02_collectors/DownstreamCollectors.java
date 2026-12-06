@@ -4,11 +4,7 @@ import module06.p01_basics.Transaction;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -67,6 +63,7 @@ public final class DownstreamCollectors {
                 .collect(Collectors.groupingBy(Transaction::accountId,
                         Collectors.filtering(Transaction::isDebit, Collectors.mapping(Transaction::id, Collectors.toList()))));
     }
+
     /**
      * The other version: filter first, then group. Accounts with no debits disappear (no key at all).
      */
@@ -103,20 +100,35 @@ public final class DownstreamCollectors {
     /**
      * merchant -> all payment ids across all its batches (one flat list per merchant, not a list of lists).
      */
-    public static Map<String, List<String>> paymentIdsByMerchant(List<PaymentBatch> batches) {
+    public static Map<String, List<String>> paymentIdsByMerchantOld(List<PaymentBatch> batches) {
         return batches.stream().collect(Collectors.groupingBy(
                 PaymentBatch::merchant, TreeMap::new,
                 Collectors.flatMapping(b -> b.payments().stream().map(Transaction::id), Collectors.toList())));
     }
 
+    public static Map<String, List<String>> paymentIdsByMerchant(List<PaymentBatch> batches) {
+        return batches.stream()
+                .collect(Collectors.groupingBy(PaymentBatch::merchant,
+                        Collectors.mapping(PaymentBatch::payments,
+                                Collectors.flatMapping(List::stream, Collectors.mapping(Transaction::id, Collectors.toList())))));
+    }
+
     /**
      * merchant -> distinct currencies across its batches. flatMapping works with any downstream (here a TreeSet).
      */
-    public static Map<String, Set<String>> currenciesByMerchant(List<PaymentBatch> batches) {
+    public static Map<String, Set<String>> currenciesByMerchantOld(List<PaymentBatch> batches) {
         return batches.stream().collect(Collectors.groupingBy(
                 PaymentBatch::merchant, TreeMap::new,
                 Collectors.flatMapping(b -> b.payments().stream().map(Transaction::currency),
                         Collectors.toCollection(TreeSet::new))));
+    }
+
+    public static Map<String, Set<String>> currenciesByMerchant(List<PaymentBatch> batches) {
+        return batches.stream()
+                .collect(Collectors.groupingBy(PaymentBatch::merchant,
+                        Collectors.mapping(PaymentBatch::payments,
+                                Collectors.flatMapping(List::stream,
+                                        Collectors.mapping(Transaction::currency, Collectors.toSet())))));
     }
 
     /**
@@ -134,21 +146,39 @@ public final class DownstreamCollectors {
      * Average ticket size per account in minor units (cents), as a double, for a dashboard chart.
      * averagingLong always returns a double, and an empty group cannot happen inside groupingBy.
      */
-    public static Map<String, Double> averageTicketCents(List<Transaction> txs) {
+    public static Map<String, Double> averageTicketCentsOld(List<Transaction> txs) {
         return txs.stream().collect(Collectors.groupingBy(
                 Transaction::accountId, TreeMap::new,
                 Collectors.averagingLong(t -> t.amount().abs().movePointRight(2).longValueExact())));
     }
 
+    public static Map<String, Double> averageTicketCents(List<Transaction> txs) {
+        return txs.stream()
+                .collect(Collectors.groupingBy(Transaction::accountId,
+                        Collectors.averagingDouble(transaction ->
+                                transaction.amount().abs().movePointRight(2).doubleValue())));
+    }
+
     /**
      * The money-safe version of the same number: exact BigDecimal sum / count with an explicit rounding mode.
      */
-    public static Map<String, BigDecimal> averageTicketExact(List<Transaction> txs) {
+    public static Map<String, BigDecimal> averageTicketExactOld(List<Transaction> txs) {
         return txs.stream().collect(Collectors.groupingBy(
                 Transaction::accountId, TreeMap::new,
                 Collectors.teeing(
                         Collectors.reducing(BigDecimal.ZERO, t -> t.amount().abs(), BigDecimal::add),
                         Collectors.counting(),
                         (sum, count) -> sum.divide(BigDecimal.valueOf(count), 2, RoundingMode.HALF_EVEN))));
+    }
+
+    public static Map<String, BigDecimal> averageTicketExact(List<Transaction> txs) {
+
+        return txs.stream()
+                .collect(Collectors.groupingBy(Transaction::accountId, TreeMap::new,
+                        Collectors.teeing(Collectors.reducing(BigDecimal.ZERO,
+                                        transaction -> transaction.amount().abs(), BigDecimal::add),
+                                Collectors.counting(), (sum, c) ->
+                                        c == 0 ? BigDecimal.ZERO : sum.divide(new BigDecimal(c), 2, RoundingMode.HALF_EVEN)
+                        )));
     }
 }
