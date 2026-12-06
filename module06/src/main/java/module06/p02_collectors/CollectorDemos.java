@@ -3,6 +3,7 @@ package module06.p02_collectors;
 import module06.p01_basics.Transaction;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,48 +40,92 @@ public final class CollectorDemos {
     }
 
     public static Map<Boolean, List<Transaction>> debitsVsCredits(List<Transaction> txs) {
-        return txs.stream().collect(Collectors.partitioningBy(Transaction::isDebit));
+        return txs.stream()
+                .collect(Collectors.partitioningBy(Transaction::isDebit));
     }
 
-    /** BAD: toMap without a merge function throws IllegalStateException on duplicate keys. */
+    /**
+     * BAD: toMap without a merge function throws IllegalStateException on duplicate keys.
+     */
     public static Map<String, BigDecimal> amountByAccountBad(List<Transaction> txs) {
-        return txs.stream().collect(Collectors.toMap(Transaction::accountId, Transaction::amount));
+        return txs.stream()
+                .collect(Collectors.toMap(Transaction::accountId, Transaction::amount));
     }
 
-    /** GOOD: merge duplicates. */
+    /**
+     * GOOD: merge duplicates.
+     */
     public static Map<String, BigDecimal> amountByAccount(List<Transaction> txs) {
-        return txs.stream().collect(Collectors.toMap(Transaction::accountId, Transaction::amount, BigDecimal::add));
+        return txs.stream()
+                .collect(Collectors.toMap(Transaction::accountId, Transaction::amount, BigDecimal::add));
     }
 
     public static String csvIds(List<Transaction> txs) {
         return txs.stream().map(Transaction::id).collect(Collectors.joining(",", "[", "]"));
     }
 
-    /** teeing (Java 12+): two collectors, one pass. */
-    public static Optional<BigDecimal> averageAbsAmount(List<Transaction> txs) {
+    /**
+     * teeing (Java 12+): two collectors, one pass.
+     */
+    public static Optional<BigDecimal> averageAbsAmountOld(List<Transaction> txs) {
         return txs.stream().collect(Collectors.teeing(
                 Collectors.reducing(BigDecimal.ZERO, t -> t.amount().abs(), BigDecimal::add),
                 Collectors.counting(),
                 (sum, count) -> count == 0 ? Optional.empty()
-                        : Optional.of(sum.divide(BigDecimal.valueOf(count), 2, java.math.RoundingMode.HALF_EVEN))));
+                        : Optional.of(sum.divide(BigDecimal.valueOf(count), 2, RoundingMode.HALF_EVEN))));
+    }
+
+    public static Optional<BigDecimal> averageAbsAmount2(List<Transaction> txs) {
+
+        Double averageAsDouble = txs.stream()
+                .map(transaction -> transaction.amount().abs().doubleValue())
+                .collect(Collectors.averagingDouble(amount -> amount));
+
+        BigDecimal average = new BigDecimal(averageAsDouble).setScale(2, RoundingMode.HALF_EVEN);
+        if (average.compareTo(BigDecimal.ZERO) == 0) return Optional.empty();
+        return Optional.of(average);
+    }
+
+    public static Optional<BigDecimal> averageAbsAmount(List<Transaction> txs) {
+        BigDecimal sum = txs.stream()
+                .map(transaction -> transaction.amount().abs())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (sum.compareTo(BigDecimal.ZERO) == 0) return Optional.empty();
+        BigDecimal average = sum.divide(new BigDecimal(txs.size()), 2, RoundingMode.HALF_EVEN);
+        return Optional.of(average);
     }
 
     public static Map<String, Long> countByAccount(List<Transaction> txs) {
-        return txs.stream().collect(Collectors.groupingBy(Transaction::accountId, Collectors.counting()));
+        return txs.stream()
+                .collect(Collectors.groupingBy(Transaction::accountId, Collectors.counting()));
     }
 
-    /** Nested grouping: account -> category -> count. */
-    public static Map<String, Map<Transaction.Category, Long>> countByAccountAndCategory(List<Transaction> txs) {
+    /**
+     * Nested grouping: account -> category -> count.
+     */
+    public static Map<String, Map<Transaction.Category, Long>> countByAccountAndCategoryOld(List<Transaction> txs) {
         return txs.stream().collect(Collectors.groupingBy(Transaction::accountId,
                 Collectors.groupingBy(Transaction::category, Collectors.counting())));
     }
 
-    /** Custom collector: BigDecimal sum (there is no Collectors.summingBigDecimal). */
+    public static Map<String, Map<Transaction.Category, Long>> countByAccountAndCategory(List<Transaction> txs) {
+       return txs.stream()
+                .collect(Collectors.groupingBy(Transaction::accountId,
+                        Collectors.groupingBy(Transaction::category, Collectors.counting())));
+    }
+
+
+        /**
+         * Custom collector: BigDecimal sum (there is no Collectors.summingBigDecimal).
+         */
     public static <T> Collector<T, ?, BigDecimal> summingBigDecimal(Function<? super T, BigDecimal> mapper) {
         return Collector.of(
                 () -> new BigDecimal[]{BigDecimal.ZERO},
                 (acc, t) -> acc[0] = acc[0].add(mapper.apply(t)),
-                (a, b) -> { a[0] = a[0].add(b[0]); return a; },
+                (a, b) -> {
+                    a[0] = a[0].add(b[0]);
+                    return a;
+                },
                 acc -> acc[0]);
     }
 

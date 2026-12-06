@@ -75,7 +75,7 @@ Thick arrows: code dependency. Dotted arrows: concept prerequisite.
 
 | # | Package | Introduces | Depends on | Used by |
 |---|---|---|---|---|
-| 11 | `module14.p11_practice`<br>Practice exercises | columnar transaction store and lazy logger | `p06_boxing`, `p05_allocation` | - |
+| 11 | `module14.p11_practice`<br>Practice exercises | columnar entry store and lazy logger | `p06_boxing`, `p05_allocation` | - |
 
 **Checkpoint before moving on:** All exercise tests pass without looking at the solutions.
 

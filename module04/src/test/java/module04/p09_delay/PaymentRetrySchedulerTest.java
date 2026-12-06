@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,17 +30,20 @@ class PaymentRetrySchedulerTest {
     void succeedsOnThirdAttemptWithSameIdempotencyKey() throws Exception {
         Map<String, Integer> attempts = new ConcurrentHashMap<>();
         CountDownLatch accepted = new CountDownLatch(1);
-        try (var s = new PaymentRetryScheduler(t -> {
+
+        Predicate<PaymentRetryScheduler.RetryTask> retryTaskPredicate = t -> {
             assertEquals("idem-1", t.idempotencyKey());
             attempts.put(t.paymentId(), t.attempt());
             if (t.attempt() < 3) return false;
             accepted.countDown();
             return true;
-        }, Duration.ofMillis(10), Duration.ofMillis(40), 5)) {
-            s.scheduleRetry("PAY-1", "idem-1");
+        };
+
+        try (var retryScheduler = new PaymentRetryScheduler(retryTaskPredicate, Duration.ofMillis(10), Duration.ofMillis(40), 5)) {
+            retryScheduler.scheduleRetry("PAY-1", "idem-1");
             assertTrue(accepted.await(5, TimeUnit.SECONDS));
             assertEquals(3, attempts.get("PAY-1"));
-            assertTrue(s.deadLetters().isEmpty());
+            assertTrue(retryScheduler.deadLetters().isEmpty());
         }
     }
 

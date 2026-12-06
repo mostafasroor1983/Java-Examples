@@ -74,7 +74,8 @@ public final class PaymentRetryScheduler implements AutoCloseable {
         queue.put(new RetryTask(paymentId, idempotencyKey, 1, System.nanoTime() + backoff(1).toNanos()));
     }
 
-    /** Exponential backoff capped at maxDelay: base, 2*base, 4*base, ... (add jitter (عشوائية في التأخير لمنع تزامن المحاولات) in production, see module12). */
+    /** Exponential backoff capped at maxDelay: base, 2*base, 4*base, ...
+     * (add jitter (عشوائية في التأخير لمنع تزامن المحاولات) in production, see module12). */
     Duration backoff(int attempt) {
         long factor = 1L << Math.min(attempt - 1, 30);
         Duration d = baseDelay.multipliedBy(factor);

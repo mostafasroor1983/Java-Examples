@@ -216,7 +216,7 @@ The response must reflect the real cause, and must never leak internals.
 **Stretch.** Add a correlation id (معرّف ترابط لتتبع الطلب عبر الخدمات) to every error response and log the full chain (sanitised with `LogSanitizer`) under that id.
 
 ### Exercise 2 - Compensating transfer (`p09_practice.Exercise2CompensatingTransfer`)
-**Scenario.** Debit (قيد خصم من الحساب) and credit live in two systems without a shared transaction. If the credit fails, the debit must be reversed.
+**Scenario.** Debit (قيد خصم من الحساب) and credit live in two systems without a shared entry. If the credit fails, the debit must be reversed.
 If the reversal (عكس القيد بقيد مقابل بدلاً من حذفه) also fails, operations must be told, with full details.
 **Requirements.**
 1. A debit failure propagates unchanged (nothing to undo).

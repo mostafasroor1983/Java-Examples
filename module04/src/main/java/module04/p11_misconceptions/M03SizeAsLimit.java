@@ -40,7 +40,8 @@ public final class M03SizeAsLimit {
             if (orders.size() >= limit) {
                 return false;
             }
-            betweenCheckAndAct.run();
+
+            betweenCheckAndAct.run();    // 2 threads might come to here with limit and both increase size
             return orders.putIfAbsent(orderId, "OPEN") == null;
         }
 
@@ -61,13 +62,16 @@ public final class M03SizeAsLimit {
 
         public boolean place(String orderId, Runnable afterReservation) {
             int current;
+            // reserved.incrementAndGet(); will not work because will accept both orders
             do {
                 current = reserved.get();
                 if (current >= limit) {
                     return false;                     // no slot: reject without touching the map
                 }
             } while (!reserved.compareAndSet(current, current + 1));
+
             afterReservation.run();
+
             if (orders.putIfAbsent(orderId, "OPEN") != null) {
                 reserved.decrementAndGet();           // duplicate id: give the slot back
                 return false;

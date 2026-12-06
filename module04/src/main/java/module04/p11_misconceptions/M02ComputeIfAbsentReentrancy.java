@@ -8,7 +8,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
- * Misconception 2: "{@code computeIfAbsent} is a free, lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً) cache loader; I can do anything inside it."
+ * Misconception 2: "{@code computeIfAbsent} is a free, lock-free (خالٍ من الأقفال: يتقدم خيط واحد على الأقل دائماً) cache loader;
+ * I can do anything inside it."
  *
  * <p><b>Reality:</b> the mapping function runs while CHM holds the lock of the key's <em>bin</em> (bucket (خانة في جدول التجزئة)). So:
  * <ul>
@@ -21,7 +22,7 @@ import java.util.function.Function;
  *
  * <p><b>Fix:</b> keep the mapping function short, pure and non-reentrant. Resolve dependencies first, outside
  * the map operation, then publish with {@code putIfAbsent}. For expensive loads, memoize (حفظ نتيجة الحساب لإعادة استخدامها) a
- * {@code CompletableFuture} so the lock is held only to install the future (see {@code p07_cache.FxRateCache}).
+ * {@code CompletableFuture} so the lock is held only to install the future (بحيث يُمسَك القفل فقط لتثبيت الـ Future (وليس أثناء تنفيذ المهمة نفسها)) (see {@code p07_cache.FxRateCache}).
  *
  * <p><b>APIs to know:</b>
  * <ul>
@@ -35,8 +36,7 @@ import java.util.function.Function;
  * </ul>
  */
 public final class M02ComputeIfAbsentReentrancy {
-    private M02ComputeIfAbsentReentrancy() {
-    }
+    private M02ComputeIfAbsentReentrancy() {}
 
     private static final int SCALE = 10;
 
@@ -52,9 +52,9 @@ public final class M02ComputeIfAbsentReentrancy {
         }
 
         public BigDecimal rate(String pair) {
-            return cache.computeIfAbsent(pair, p -> legs.containsKey(p)
-                    ? multiply(legs.get(p).stream().map(this::rate).toList()) // re-entrant: same map, same lock path
-                    : source.apply(p));
+            return cache.computeIfAbsent(pair, keyPair -> legs.containsKey(keyPair)
+                    ? multiply(legs.get(keyPair).stream().map(this::rate).toList()) // re-entrant: same map, same lock path
+                    : source.apply(keyPair));
         }
     }
 

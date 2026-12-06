@@ -169,7 +169,7 @@ End-of-day (نهاية يوم العمل المصرفي حيث تُغلق الأ
 - small, read-heavy state: an immutable (غير قابل للتغيير بعد الإنشاء) map in an `AtomicReference`; a transfer swaps in a new version, readers use
   one version (`GoodBalanceSheet`). The update function may run more than once, so it must be pure;
 - large or write-heavy state: one lock over the group of keys, or a ledger (دفتر الأستاذ: السجل المحاسبي للقيود) with versioned snapshots (`p10_ledger`);
-- in a database: run the report in one transaction at `REPEATABLE READ` / snapshot isolation (عزل اللقطة: كل معاملة ترى نسخة ثابتة من البيانات).
+- in a database: run the report in one entry at `REPEATABLE READ` / snapshot isolation (عزل اللقطة: كل معاملة ترى نسخة ثابتة من البيانات).
 
 **Edge cases and failure modes.** `mappingCount()`, `reduceValues`, `search` and `forEach(parallelismThreshold, ...)`
 have the same weak consistency. Copying `new HashMap<>(chm)` is **not** a snapshot either: it is just another walk.
@@ -340,7 +340,7 @@ flowchart TD
     W -->|yes| BQ["bounded ArrayBlockingQueue / LinkedBlockingQueue(capacity)"]
     W -->|no| CLQ["ConcurrentLinkedQueue"]
     CHM --> X{"invariant across several keys?"}
-    X -->|yes| LOCK["lock / immutable snapshot / DB transaction"]
+    X -->|yes| LOCK["lock / immutable snapshot / DB entry"]
 ```
 
 ### Mental model shift
@@ -350,7 +350,7 @@ flowchart TD
 | "Use a concurrent collection and it is thread-safe." | Each **call** is atomic. My **decision** must be one call (`putIfAbsent`, `compute`, `merge`, CAS). |
 | "`computeIfAbsent` is a cache loader." | It is a lock. The function must be short, pure, non-blocking and must not touch the same map. |
 | "`size()`, `sum()`, iteration tell me the state." | They are estimates of a moving target. Limits need reservations; reports need snapshots. |
-| "Per-key atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) keeps my books balanced." | Invariants across keys need one atomic unit: a lock, an immutable version or a DB transaction. |
+| "Per-key atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) keeps my books balanced." | Invariants across keys need one atomic unit: a lock, an immutable version or a DB entry. |
 | "CHM equals HashMap with locks." | No nulls; `null` from a remapping function deletes. |
 | "COW is the thread-safe list." | COW is for small read-mostly data. Logs and queues use queues. |
 | "Queues absorb bursts." | Unbounded queues turn overload into OOM. Bound every queue and make "full" an explicit signal. |
@@ -363,7 +363,7 @@ flowchart TD
 - [ ] Every check-then-act is one atomic call, or guarded by a lock that covers both steps.
 - [ ] No `compute*`/`merge` function blocks, does I/O, or touches the same map.
 - [ ] No limit is enforced with `size()`, `sum()` or iteration.
-- [ ] Multi-key invariants (totals, transfers) use a lock, an immutable snapshot or a transaction.
+- [ ] Multi-key invariants (totals, transfers) use a lock, an immutable snapshot or a entry.
 - [ ] No `null` values; no remapping function returns `null` by accident.
 - [ ] COW collections are small and read-mostly.
 - [ ] Every queue and executor queue is bounded; `offer` results are handled; rejections are visible.

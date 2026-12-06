@@ -27,7 +27,9 @@ import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** One nested class per lesson, in study order: C01 (beginner) to C12 (advanced). */
+/**
+ * One nested class per lesson, in study order: C01 (beginner) to C12 (advanced).
+ */
 class ComparatorsTest {
 
     private static List<Long> ids(List<Payment> payments) {
@@ -42,7 +44,9 @@ class ComparatorsTest {
     class C01_ComparableNaturalOrder {
         @Test
         void naturalOrderSortsAccountIds() {
-            var sorted = C01ComparableNaturalOrder.sortedCopy(List.of(new AccountId(30), new AccountId(10), new AccountId(20)));
+            var sorted = C01ComparableNaturalOrder.sortedCopy(List.of(new AccountId(30),
+                    new AccountId(10),
+                    new AccountId(20)));
             assertEquals(List.of(new AccountId(10), new AccountId(20), new AccountId(30)), sorted);
         }
 
@@ -75,15 +79,20 @@ class ComparatorsTest {
     @Nested
     class C02_ComparatorBasics {
         private final List<Payment> payments = List.of(
-                Payment.of(1, "Acme", "30.00"), Payment.of(2, "Acme", "10.00"), Payment.of(3, "Acme", "20.00"));
+                Payment.of(1, "Acme", "30.00"),
+                Payment.of(2, "Acme", "10.00"),
+                Payment.of(3, "Acme", "20.00"));
 
         @Test
         void threeSpellingsSameOrder() {
             var anonymous = new ArrayList<>(payments);
             anonymous.sort(C02ComparatorBasics.BY_AMOUNT_ANONYMOUS);
+
             var lambda = new ArrayList<>(payments);
             lambda.sort(C02ComparatorBasics.BY_AMOUNT_LAMBDA);
+
             var factory = C02ComparatorBasics.byAmount(payments);
+
             assertEquals(List.of(2L, 3L, 1L), ids(factory));
             assertEquals(factory, anonymous);
             assertEquals(factory, lambda);
@@ -97,7 +106,8 @@ class ComparatorsTest {
 
         @Test
         void listSortIsInPlaceSoImmutableListsThrow() {
-            List<Payment> immutable = List.of(Payment.of(1, "Acme", "1"), Payment.of(2, "Acme", "2"));
+            List<Payment> immutable = List.of(Payment.of(1, "Acme", "1"),
+                    Payment.of(2, "Acme", "2"));
             assertThrows(UnsupportedOperationException.class, () -> immutable.sort(C02ComparatorBasics.BY_AMOUNT));
         }
 
@@ -117,12 +127,15 @@ class ComparatorsTest {
     class C03_KeyExtractors {
         @Test
         void bigDecimalKeysCompareByValueNotScale() {
-            assertEquals(0, C03KeyExtractors.BY_AMOUNT.compare(Payment.of(1, "A", "10.0"), Payment.of(2, "A", "10.00")));
+            assertEquals(0, C03KeyExtractors.BY_AMOUNT.compare(Payment.of(1, "A", "10.0"),
+                    Payment.of(2, "A", "10.00")));
         }
 
         @Test
         void primitiveAndTimeKeys() {
-            var list = new ArrayList<>(List.of(Payment.of(3, "A", "1"), Payment.of(1, "A", "1"), Payment.of(2, "A", "1")));
+            var list = new ArrayList<>(List.of(Payment.of(3, "A", "1"),
+                    Payment.of(1, "A", "1"),
+                    Payment.of(2, "A", "1")));
             list.sort(C03KeyExtractors.BY_ID);
             assertEquals(List.of(1L, 2L, 3L), ids(list));
             list.sort(C03KeyExtractors.OLDEST_FIRST.reversed());
@@ -454,7 +467,7 @@ class ComparatorsTest {
             var many = IntStream.range(0, 500)
                     .mapToObj(i -> Payment.of(i, "M", String.valueOf((i * 7919) % 1000)))
                     .toList();
-            for (int n : new int[] {1, 3, 10}) {
+            for (int n : new int[]{1, 3, 10}) {
                 assertEquals(C11StreamsStabilityTopN.topNBySorting(many, n), C11StreamsStabilityTopN.topNWithHeap(many, n));
             }
             assertEquals(List.of(4L, 5L), ids(C11StreamsStabilityTopN.topNWithHeap(payments, 2)));

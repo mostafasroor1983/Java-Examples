@@ -76,7 +76,7 @@ edge cases (حالة حدّية نادرة) and failure scenarios, trade-offs (�
 | 04 | `p09_delay.PaymentRetryScheduler` (`DelayQueue`); `p10_ledger.InMemoryDoubleEntryLedger` (ordered locks, consistent snapshots (لقطة متسقة للحالة في لحظة واحدة)); `p07_cache.FxRateCache` (stampede-proof memoizer (حفظ نتيجة الحساب لإعادة استخدامها)) |
 | 05 | `p08_currency.Amount<C>`/`FxRate<F,T>` (currency in the type); `p09_events.TypedEventBus` (type tokens (تمرير كائن Class لاسترجاع النوع وقت التشغيل), PECS, failure isolation) |
 | 06 | `p06_settlement.NettingEngine` (multilateral netting (المقاصّة: حساب صافي المبالغ بين الأطراف)); `p07_aml.StructuringDetector` (AML (مكافحة غسل الأموال) rule) |
-| 07 | `p08_lifecycle` sealed transaction state machine (Java 21 vs Java 17, proven equivalent); `p07_messages.CreditTransferMessage` (text blocks + XML injection) |
+| 07 | `p08_lifecycle` sealed entry state machine (Java 21 vs Java 17, proven equivalent); `p07_messages.CreditTransferMessage` (text blocks + XML injection) |
 | 08 | `p04_validation` accumulating validator; `p07_redaction.LogSanitizer`; `p08_ambiguity.AmbiguousOutcomeHandler` (timeout is not failure) |
 | 09 | `p06_scheduling.ResilientScheduler` (silent death of periodic tasks); `p07_context` propagation (تمرير الشيء أو انتشاره عبر الطبقات أو الخيوط) and leak prevention |
 | 10 | `p06_snapshot.QuoteBook` vs `TornQuote` (multi-field consistency); `p07_lockfree.CreditLimitReserver` (`VarHandle` CAS) |

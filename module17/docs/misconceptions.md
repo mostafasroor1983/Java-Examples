@@ -56,11 +56,11 @@ unique key). Code: `M04BillingDateDrift`.
 
 ## 5. Ledger: "a ledger is a list of entries"
 
-**Why the intuition fails.** Double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه)'s invariant (ثابت يجب أن يبقى صحيحاً دائماً) is *per transaction*: postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) sum to zero. If you
+**Why the intuition fails.** Double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه)'s invariant (ثابت يجب أن يبقى صحيحاً دائماً) is *per entry*: postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) sum to zero. If you
 accept postings one at a time, a crash between debit and credit unbalances the books.
 
 **Fix.** `record(List<Posting>)` validates `sum == 0` and appends all postings atomically (one DB
-transaction). Never update or delete postings; correct mistakes with *reversal (عكس القيد بقيد مقابل بدلاً من حذفه)* transactions.
+entry). Never update or delete postings; correct mistakes with *reversal (عكس القيد بقيد مقابل بدلاً من حذفه)* transactions.
 Balances are derived (or cached) from postings. Code: `M05UnbalancedPostings`.
 
 ## 6. Rate limiter: "refill = elapsed / period, lastRefill = now"

@@ -18,8 +18,8 @@ Every package inside every module is numbered in **dependency order**, so the fi
 
 ## Dependency and cycle analysis
 
-- 200 numbered packages across 19 modules.
-- 13 code-level dependencies between top-level packages; every one points to a lower number.
+- 201 numbered packages across 19 modules.
+- 14 code-level dependencies between top-level packages; every one points to a lower number.
 - **No cycles** (Tarjan strongly-connected components over all package imports, including nested sub-packages). Nothing needed breaking: packages that share types already depend one way, from the dependent to the foundational package (e.g. `module08.p05_circuitbreaker` and `p06_response` depend on `p01_hierarchy`; `module16.p02_bankTransfer` and `p03_payment` depend on `p01_bank`).
 - If a future change introduces a cycle, break it by moving the shared contract (عقد: ما تضمنه الدالة للمستدعي) (interface/record) into the lower-numbered package, or by decoupling through a port or an event, then re-run `check`.
 - Most packages are deliberately self-contained (one topic each), so the order is mostly driven by **concept** prerequisites, which are listed explicitly per package.
@@ -102,7 +102,7 @@ flowchart LR
 | [module02](module02/docs/study_order.md) | `p01_equalshashcode` → `p02_mutablekey` → `p03_valueobjects` → `p04_immutability` → `p05_records` → `p06_defensive` → `p07_sensitive` → `p08_allocation` → `p09_exercise1` → `p10_exercise2` → `p11_exercises` → `p12_practice` → `p13_misconceptions` |
 | [module03](module03/docs/study_order.md) | `p01_lists` → `p02_hashmapinternals` → `p03_maps` → `p04_queues` → `p05_usecases` → `p06_ledgers` → `p07_history` → `p08_reconciliation` → `p09_exercise1` → `p10_exercise2` → `p11_exercise3` → `p12_practice` → `p13_misconceptions` |
 | [module05](module05/docs/study_order.md) | `p01_classes` → `p02_methods` → `p03_bounds` → `p04_wildcards` → `p05_erasure` → `p06_repository` → `p07_result` → `p08_currency` → `p09_events` → `p10_practice` → `p11_misconceptions` |
-| [module06](module06/docs/study_order.md) | `p01_basics` → `p02_collectors` → `p03_lazy` → `p04_pitfalls` → `p05_parallel` → `p06_settlement` → `p07_aml` → `p08_exercise1` → `p09_exercise2` → `p10_exercise3` → `p11_practice` → `p12_misconceptions` |
+| [module06](module06/docs/study_order.md) | `p01_basics` → `p02_collectors` → `p03_lazy` → `p04_pitfalls` → `p05_parallel` → `p06_settlement` → `p07_aml` → `p08_exercise1` → `p09_exercise2` → `p10_exercise3` → `p11_practice` → `p12_misconceptions` → `p13_maps` |
 | [module07](module07/docs/study_order.md) | `p01_java8vs17` → `p02_records` → `p03_textblocks` → `p04_switches` → `p05_patterns` → `p06_sealed` → `p07_messages` → `p08_lifecycle` → `p09_practice` → `p10_misconceptions` |
 | [module08](module08/docs/study_order.md) | `p01_hierarchy` → `p02_resources` → `p03_wrapping` → `p04_validation` → `p05_circuitbreaker` → `p06_response` → `p07_redaction` → `p08_ambiguity` → `p09_practice` → `p10_misconceptions` |
 | [module09](module09/docs/study_order.md) | `p01_threads` → `p02_sync` → `p03_producerconsumer` → `p04_coordination` → `p05_executors` → `p06_scheduling` → `p07_context` → `p08_practice` → `p09_misconceptions` |

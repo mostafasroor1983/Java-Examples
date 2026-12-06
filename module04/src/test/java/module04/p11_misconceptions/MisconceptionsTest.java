@@ -205,6 +205,7 @@ class MisconceptionsTest {
         void bad_transferDuringTheWalk_reportsMoneyThatNeverExisted() {
             var sheet = new M04WeaklyConsistentIteration.BadBalanceSheet(opening);
             List<String> moved = new ArrayList<>();
+
             long total = sheet.total(readKey -> {
                 if (moved.isEmpty()) {                 // after reading the first account...
                     String other = readKey.equals("A") ? "B" : "A";
@@ -212,6 +213,8 @@ class MisconceptionsTest {
                     moved.add(readKey);
                 }
             });
+
+            assertEquals(List.of("A"), moved);
             assertEquals(2_100L, total, "100 counted twice: the real total is always 2,000");
         }
 

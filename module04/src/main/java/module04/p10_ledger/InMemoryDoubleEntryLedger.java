@@ -52,8 +52,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 public final class InMemoryDoubleEntryLedger {
     public enum Side { DEBIT, CREDIT }
 
-    public record Entry(String transferRef, String accountId, Side side, BigDecimal amount) {
-    }
+    public record Entry(String transferRef, String accountId, Side side, BigDecimal amount) { }
 
     public enum Result { POSTED, DUPLICATE, INSUFFICIENT_FUNDS, UNKNOWN_ACCOUNT }
 
@@ -67,6 +66,8 @@ public final class InMemoryDoubleEntryLedger {
         }
     }
 
+
+    //accountId per AccountState
     private final ConcurrentHashMap<String, AccountState> accounts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Boolean> processedRefs = new ConcurrentHashMap<>();
     private final ReentrantReadWriteLock snapshotGate = new ReentrantReadWriteLock();
@@ -85,11 +86,14 @@ public final class InMemoryDoubleEntryLedger {
         AccountState a = accounts.get(from), b = accounts.get(to);
         if (a == null || b == null) return Result.UNKNOWN_ACCOUNT;
 
+        // To maintain idempotency unique keys
         if (processedRefs.putIfAbsent(transferRef, Boolean.TRUE) != null) return Result.DUPLICATE; // atomic claim
 
         AccountState first = from.compareTo(to) < 0 ? a : b;  // global lock order => no deadlock
         AccountState second = first == a ? b : a;
         boolean posted = false;
+
+        // during write operation on the accounts for transfer, will have readLock to prevent inconsistent read snapshot
         snapshotGate.readLock().lock();
         try {
             first.lock.lock();
@@ -111,6 +115,7 @@ public final class InMemoryDoubleEntryLedger {
             }
         } finally {
             snapshotGate.readLock().unlock();
+            // we remove it in case any failure to maintain idempotency.
             if (!posted) processedRefs.remove(transferRef); // business failure: the reference may be retried
         }
     }
@@ -119,6 +124,8 @@ public final class InMemoryDoubleEntryLedger {
     public Map<String, BigDecimal> snapshot() {
         snapshotGate.writeLock().lock();
         try {
+
+            //accountId, totalBalance
             Map<String, BigDecimal> out = new TreeMap<>();
             accounts.forEach((id, st) -> out.put(id, st.balance)); // safe: no transfer holds account locks now
             return Collections.unmodifiableMap(out);
@@ -144,7 +151,8 @@ public final class InMemoryDoubleEntryLedger {
         st.lock.lock();
         try {
             BigDecimal computed = opening;
-            for (Entry e : st.entries) computed = e.side() == Side.CREDIT ? computed.add(e.amount()) : computed.subtract(e.amount());
+            for (Entry e : st.entries)
+                computed = e.side() == Side.CREDIT ? computed.add(e.amount()) : computed.subtract(e.amount());
             return computed.compareTo(st.balance) == 0;
         } finally {
             st.lock.unlock();

@@ -509,7 +509,7 @@ public TransferResult transfer(TransferRequest req) {
     return result;
 }
 ```
-Say: same id + different payload (حمولة الطلب: البيانات المرسلة) should be a conflict; idempotency records need a TTL (مدة الصلاحية قبل الحذف التلقائي); in a DB this is a `UNIQUE` key + transaction.
+Say: same id + different payload (حمولة الطلب: البيانات المرسلة) should be a conflict; idempotency records need a TTL (مدة الصلاحية قبل الحذف التلقائي); in a DB this is a `UNIQUE` key + entry.
 
 ### T3. Idempotent payment with concurrent duplicates (module15 P05)
 ```java
@@ -589,7 +589,7 @@ See `REVOLUT_BUILD_IT_PROBLEMS.md`.
 ### What in-memory code can and cannot promise
 | Guarantee | In one JVM | Across instances / services |
 |---|---|---|
-| Atomic balance update | lock / CAS / CHM `compute` | DB transaction, conditional `UPDATE ... WHERE balance >= ?`, row locks in id order |
+| Atomic balance update | lock / CAS / CHM `compute` | DB entry, conditional `UPDATE ... WHERE balance >= ?`, row locks in id order |
 | Exactly-once effect | `putIfAbsent` claim | `UNIQUE` idempotency key + outbox + idempotent consumers (module15 P16) |
 | Per-account ordering | per-key executor (module15 P17) | partition by account id (single writer) |
 | Consistent snapshot | read-write gate (module04), immutable snapshot (module10) | DB snapshot isolation |
@@ -601,8 +601,8 @@ See `REVOLUT_BUILD_IT_PROBLEMS.md`.
 - **Double-entry ledger:** every movement debits one account and credits another; legs sum to zero per currency; journal is
   append-only (إلحاق فقط: لا تعديل ولا حذف); balances are projections; corrections are reversing entries; reconcile nightly (module17 `Ledger`, module04).
 - **Idempotency:** client-supplied key on every write API; unique constraint (قيد تفرّد يمنع تكرار القيمة في قاعدة البيانات) is the final guard; store the response for replays; reject same key + different payload; TTL.
-- **Transactional outbox:** business row + outbox row in one transaction; relay publishes (at-least-once (مرة واحدة على الأقل، وقد يتكرر)); consumers dedup (إزالة التكرار) by
-  event id **in the same transaction as their effect** -> effectively once.
+- **Transactional outbox:** business row + outbox row in one entry; relay publishes (at-least-once (مرة واحدة على الأقل، وقد يتكرر)); consumers dedup (إزالة التكرار) by
+  event id **in the same entry as their effect** -> effectively once.
 - **Delivery semantics:** at-most-once (مرة واحدة على الأكثر، وقد يضيع) (lossy, not for money) / at-least-once (default) / "exactly-once" = at-least-once + idempotent consumer.
 - **Consistency:** strong per account (single writer, partition by account); cross-account or cross-shard via **saga (سلسلة معاملات محلية مع خطوات تعويض عند الفشل)** (reserve -> credit -> confirm, or compensate) + reconciliation for stuck sagas.
 - **Locking in the DB:** optimistic `version` column for low contention; `SELECT ... FOR UPDATE` in id order for hot accounts; hot merchant (التاجر) accounts -> sub-accounts or batched credits.
@@ -623,7 +623,7 @@ Consistency required between customer debit and merchant credit? Expected TPS an
 audit (التدقيق) retention? Synchronous confirmation or "processing" acceptable?
 
 <details><summary>Self-quiz: why not publish to Kafka directly after the DB commit?</summary>
-Dual write: a crash between commit and publish loses the event; publishing first may announce a payment that rolls back. The outbox puts the event in the same transaction.
+Dual write: a crash between commit and publish loses the event; publishing first may announce a payment that rolls back. The outbox puts the event in the same entry.
 </details>
 <details><summary>Self-quiz: how do you prevent double spending across two service instances?</summary>
 Not with JVM locks. Conditional update in the DB (<code>UPDATE ... SET balance = balance - ? WHERE id = ? AND balance >= ?</code>, check rows affected), or a single writer per account partition, plus a unique idempotency key.
@@ -662,7 +662,7 @@ Not with JVM locks. Conditional update in the DB (<code>UPDATE ... SET balance =
 26. `BigDecimal` compare? -> `compareTo`.
 27. Rounding mode (طريقة التقريب) for banking? -> `HALF_EVEN` unless the policy says otherwise.
 28. `toMap` duplicate key? -> `IllegalStateException`; pass a merge function.
-29. Exactly-once? -> At-least-once delivery + idempotent consumer (dedup in the same transaction).
+29. Exactly-once? -> At-least-once delivery + idempotent consumer (dedup in the same entry).
 30. Ledger correction? -> New reversing entry; never update history.
 
 ### Phrases that score

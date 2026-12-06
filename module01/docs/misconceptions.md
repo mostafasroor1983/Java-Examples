@@ -118,7 +118,7 @@ Code: `M06HiddenDependencies`.
   guarantees, throws no new kinds of failure.
 - **Aggregate (DDD) in one sentence:** *the unit that must be consistent after every operation.* A
   `PaymentInstruction` and its approvals are one aggregate. Change it only through its root, and one
-  transaction changes one aggregate.
+  entry changes one aggregate.
 - **Ports and adapters (المعمارية السداسية: منافذ ومحوّلات):** the domain defines the interface it *needs* (`AccountRepository`), and
   infrastructure implements it. Dependencies point inwards, so the domain compiles without a database.
 

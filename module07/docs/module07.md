@@ -9,7 +9,7 @@ also uses record patterns (نمط السجل: فحص النوع وتفكيك ا�
 ## Overview
 Java 17 is the baseline LTS of most banks today; Java 21 is the next LTS. Java 19 and 20 were short-lived feature releases in
 which several of today's key features were *previews*. This module shows each feature with a payments use case, and
-clearly labels what compiles on 17, what needs 21, and what was preview-only in 19/20. New examples: a **sealed transaction
+clearly labels what compiles on 17, what needs 21, and what was preview-only in 19/20. New examples: a **sealed entry
 lifecycle state machine** written twice (Java 21 record patterns vs Java 17 `instanceof`, proven equivalent), and a
 **text-block ISO 20022 (المعيار الدولي لرسائل المدفوعات المالية) message renderer** that is safe against XML injection.
 
@@ -129,9 +129,9 @@ stateDiagram-v2
     Captured --> Settled: Settle
     Settled --> Settled: Refund(amt) when amt <= refundable
 ```
-**Why it matters.** A card transaction is not "paid or not paid". Holds, partial captures (hotel, fuel), reversals (عكس القيد بقيد مقابل بدلاً من حذفه) and
+**Why it matters.** A card entry is not "paid or not paid". Holds, partial captures (hotel, fuel), reversals (عكس القيد بقيد مقابل بدلاً من حذفه) and
 partial refunds (استرداد المبلغ للعميل) all exist, and over-capture or over-refund is direct financial loss. Each state is a record carrying only
-the fields that are valid in that state, so "a reversed transaction with a capture amount" cannot even be constructed.
+the fields that are valid in that state, so "a reversed entry with a capture amount" cannot even be constructed.
 
 **Java 21 version** (`apply`): one `switch` over a local `record Transition(state, cmd)`, deconstructed with nested
 record patterns. Guards (`when amt.compareTo(auth) <= 0`) keep business limits next to the transition they protect.

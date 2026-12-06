@@ -167,7 +167,7 @@ equal state. ABA matters for CAS on *references* to reused nodes (see `p05_cas.A
 | Single counter, unconditional | `AtomicLong` / `LongAdder` (hot, read rarely) | CAS / striped cells |
 | Conditional single-variable update (limit) | CAS loop (`AtomicLong`, `VarHandle`) | retries (إعادة المحاولة) under contention |
 | Several fields consistent together | immutable snapshot + `AtomicReference` | copy per update |
-| Several mutable objects updated together | lock (module11) or DB transaction | blocking |
+| Several mutable objects updated together | lock (module11) or DB entry | blocking |
 
 ## In-memory vs production
 A CAS on a JVM field is atomic *within that JVM*. Card limits enforced by several authorisation nodes must live in one

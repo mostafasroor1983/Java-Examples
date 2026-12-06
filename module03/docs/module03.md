@@ -2,7 +2,7 @@
 
 > **Study order:** packages are numbered in dependency order (`pNN_<topic>`). See [study_order.md](study_order.md) for prerequisites, what each package introduces, and stage checkpoints.
 
-Package root: `module03`. Domain: transaction lists, settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) queues, fee tiers, FX pairs, account caches, ledgers (دفتر الأستاذ: السجل المحاسبي للقيود).
+Package root: `module03`. Domain: entry lists, settlement (التسوية: التحويل الفعلي للأموال بين الأطراف) queues, fee tiers, FX pairs, account caches, ledgers (دفتر الأستاذ: السجل المحاسبي للقيود).
 
 ## Overview
 Choosing the right collection decides whether an end-of-day (نهاية يوم العمل المصرفي حيث تُغلق الأرصدة وتُجرى التسويات) job finishes in seconds or hours. This module explains
@@ -62,7 +62,7 @@ These are the classic interview patterns; each one beats the naive approach by a
 
 | Collection | Use case 3 (advanced) | Use case 4 (advanced) | Why it is fast / the trick |
 |---|---|---|---|
-| `ArrayList` | first transaction at/after a time: `Collections.binarySearch` + insertion point | merge two time-sorted feeds with two indexes into a pre-sized list | O(log n) lookup (step back over duplicate keys); O(n + m) merge instead of re-sorting |
+| `ArrayList` | first entry at/after a time: `Collections.binarySearch` + insertion point | merge two time-sorted feeds with two indexes into a pre-sized list | O(log n) lookup (step back over duplicate keys); O(n + m) merge instead of re-sorting |
 | `ArrayDeque` | highest price in every window of K ticks (**monotonic deque (طابور ثنائي رتيب)** of indexes) | AML (مكافحة غسل الأموال) fund tracing: accounts reachable within N hops (**BFS** frontier) | each index enters/leaves once, O(n) not O(nK); the visited map stops cycles |
 | `PriorityQueue` | **K-way merge (دمج K قوائم مرتبة)** of K sorted regional feeds | **running median** of payment amounts with two heaps | heap holds one head per feed, O(N log K); max-heap lower half + min-heap upper half, O(log n) per add |
 | `HashMap` | two invoices (فاتورة) that exactly match a payment (**complement lookup**, "two-sum") | group postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) by (account, currency) with a **record key** + `computeIfAbsent` | O(n) instead of O(n^2) pairs; records give correct equals/hashCode for composite keys |
@@ -189,7 +189,7 @@ period, even when the period contains no postings (a classic off-by-one bug in f
 ## In-memory vs production
 Both classes are **read models (نموذج قراءة مشتق من البيانات الأصلية)**: the source of truth is the ledger table. In production, reconciliation reads from
 immutable (غير قابل للتغيير بعد الإنشاء), timestamped snapshots (لقطة متسقة للحالة في لحظة واحدة) so it can be re-run for audit (التدقيق), and `BalanceHistory` is rebuilt from ledger entries or kept as a
-materialised `daily_balance` table updated in the *same* transaction as the posting.
+materialised `daily_balance` table updated in the *same* entry as the posting.
 
 ## Misconceptions (BAD/GOOD, tested)
 

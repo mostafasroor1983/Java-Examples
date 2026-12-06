@@ -45,6 +45,6 @@ than fixing it.
 | **Shared mutable state escaping** | getters (01), `final` lists and records (02), `clone` and `Date` (18) | Copy at the boundary or use immutable types |
 | **A wrapper or default hides the real thing** | `default` on sealed switch (07), `CompletionException` (12), catch-and-log (08), `submit()` (09) | Unwrap, remove the catch-all, make the outcome explicit |
 | **Works in small tests, fails at scale** | boxed `==` (14), HashMap order (03), overflow (14, 17), pool starvation (11) | Test edges: large values, MIN/MAX, many keys, full pools |
-| **Two writes that should be one** | two atomics (10), dual write (15), unbalanced postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) (17), debit (قيد خصم من الحساب) without credit (16) | One transaction / one immutable state / outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل) |
+| **Two writes that should be one** | two atomics (10), dual write (15), unbalanced postings (ترحيل: قيد يُسجَّل على حساب في الدفتر) (17), debit (قيد خصم من الحساب) without credit (16) | One entry / one immutable state / outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل) |
 | **Hidden laziness or eagerness** | `peek`/laziness (06), `orElse` (06), `thenApply` thread (12) | Know when code actually runs |
 | **No back-pressure** | unbounded queues (04, 11), virtual threads without limits (13), retries without jitter (15) | Bound every queue, limit every downstream, jitter every retry |

@@ -67,7 +67,6 @@ public final class FxRateCache {
             boolean condition = existing != null &&
                     now.isBefore(existing.loadedAt().plus(ttl)) &&
                     !existing.rate().isCompletedExceptionally();
-
             return condition ? existing : new Timed(rateFunctionCF, now);
         });
 
@@ -79,6 +78,7 @@ public final class FxRateCache {
                 cache.remove(pair, timedEntry); // don't cache failures; only remove OUR timedEntry
             }
         }
+
         try {
             return timedEntry.rate().join();
         } catch (CompletionException e) {

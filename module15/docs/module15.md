@@ -44,7 +44,7 @@ Nothing here requires Java 20/21. With Java 21 you could implement P17's workers
 | P13 | `P13DelayedTaskScheduler` | `PriorityQueue` by due time, cancel, fixed rate, controllable clock | - |
 | P14 | `P14SlidingWindowStats` | ring of time buckets (خانة في جدول التجزئة), O(1) memory | - |
 | P15 | `P15TransactionHistory` | `TreeMap` (time, seq) key, range, as-of, keyset pagination (تقسيم النتائج إلى صفحات) | - |
-| P16 | `P16TransactionalOutbox` | outbox row in the same transaction, relay, idempotent consumer | failure injection: crash after publish -> duplicate delivery -> deduplicated |
+| P16 | `P16TransactionalOutbox` | outbox row in the same entry, relay, idempotent consumer | failure injection: crash after publish -> duplicate delivery -> deduplicated |
 | P17 | `P17PerKeyOrderedExecutor` | per-key `CompletableFuture` chain via `CHM.compute`, failure isolation, key cleanup | 16 accounts x 500 events, strict per-account order, parallel across accounts |
 
 ## How to talk through a problem (the rubric)
@@ -134,13 +134,13 @@ sequenceDiagram
     C->>C: processed_ids already has 1, so ignore
 ```
 **Why it matters.** "Update the DB and publish an event" is the most common distributed-consistency bug in payment systems.
-Two-phase commit (التثبيت على مرحلتين عبر عدة أنظمة) across DB and broker is rarely available or desirable; the outbox pattern gives atomicity with only a local transaction.
+Two-phase commit (التثبيت على مرحلتين عبر عدة أنظمة) across DB and broker is rarely available or desirable; the outbox pattern gives atomicity with only a local entry.
 **Tests prove:** a crash before commit leaves neither balance change nor event; a crash after publish but before marking
 causes a duplicate delivery, which the consumer ignores; a broker outage loses nothing (the row stays unpublished);
 delivery order follows commit order.
 **What this simulation does NOT give you.** Durability (it is in-memory), multiple relay instances (production needs a
 lease (عقد مؤقت يمنح صاحبه القفل لمدة محددة) or `SELECT ... FOR UPDATE SKIP LOCKED`), and ordering across partitions. Consumers must keep their dedup table in
-the same transaction as their side effect (أثر جانبي: تغيير حالة خارج الدالة). A dedup set in memory is lost on restart.
+the same entry as their side effect (أثر جانبي: تغيير حالة خارج الدالة). A dedup set in memory is lost on restart.
 
 ### P17: per-key ordered executor
 **Why it matters.** Account events must be applied in order ("deposit then withdraw"), yet a bank has millions of accounts
@@ -156,9 +156,9 @@ dead-letter store rather than being silently skipped when ordering semantics req
 ## Delivery and ordering guarantees cheat sheet
 | Guarantee | Where it comes from | Where it breaks |
 |---|---|---|
-| Atomic state + event | outbox row in the same DB transaction | publishing directly to the broker from the service |
+| Atomic state + event | outbox row in the same DB entry | publishing directly to the broker from the service |
 | At-least-once delivery | relay marks published *after* send | marking before send (at-most-once (مرة واحدة على الأكثر، وقد يضيع), loses events) |
-| Effectively-once effect | consumer dedup by event id **in the same transaction as its effect** | in-memory dedup, or dedup committed separately |
+| Effectively-once effect | consumer dedup by event id **in the same entry as its effect** | in-memory dedup, or dedup committed separately |
 | Per-key order | single writer per key (partition / P17) | consumer-side thread pools (مجموعة خيوط يُعاد استخدامها) without key affinity; retries that reorder |
 | Cross-service consistency | sagas (سلسلة معاملات محلية مع خطوات تعويض عند الفشل) with compensations, reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك) | assuming in-memory locks span services |
 
@@ -181,14 +181,14 @@ The intuitive version of each idea below is wrong in a way that compiles and oft
 | 6 | Pool order = processing order | Withdrawal overtakes a deposit | Per-key lanes (partitioning) |
 
 ## Common pitfalls
-- Calling the broker inside the DB transaction (holds locks during network I/O; the event can still be lost on rollback).
+- Calling the broker inside the DB entry (holds locks during network I/O; the event can still be lost on rollback).
 - Relay without ordering, or several relays without coordination, so events go out of order or duplicated beyond what the consumer can handle.
 - Consumers that are "idempotent" only for exact duplicates but not for *reordered* events (use sequence numbers or versions).
 - Retrying a failed event for one key while later events for the same key proceed, which silently breaks ordering.
 - Unbounded per-key queues: one hot merchant (التاجر) account accumulates millions of pending events. Add back-pressure.
 
 ## Production checklist
-- [ ] Every state change that others must know about writes an outbox row in the same transaction.
+- [ ] Every state change that others must know about writes an outbox row in the same entry.
 - [ ] Relay is single-active (lease) or uses `SKIP LOCKED`, publishes in id order, and is monitored for lag.
 - [ ] Consumers deduplicate durably and handle out-of-order (وصول الأحداث بغير ترتيبها الأصلي) delivery (version checks).
 - [ ] Ordering scope (per account, per payment) is explicit and enforced by partitioning or a per-key executor.

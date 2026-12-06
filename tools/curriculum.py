@@ -175,6 +175,9 @@ MODULES = {
             ("Stage 4 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
                 ("misconceptions", "Six stream misconceptions", "peek skipped by count, toMap duplicates, stream reuse, unmodifiable toList, eager orElse, laziness; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["collectors", "lazy", "pitfalls"]),
             ]),
+            ("Stage 5 - Maps with streams", "You can turn a List into any Map shape (toMap with merge/factory, groupingBy, partitioningBy), turn a Map back into a List, and transform, invert, merge and sort maps.", [
+                ("maps", "List <-> Map transformations", "List->Map (toMap, merge, map factories, groupingBy, partitioningBy, flatMap to entries), Map->List (keySet/values/entrySet, sort by value, flatten), Map->Map (filter, transform, invert, merge, sort, in-place)", ["collectors"]),
+            ]),
         ],
     },
     "module07": {
@@ -358,7 +361,7 @@ MODULES = {
                 ("falsesharing", "False sharing", "cache-line padding", ["contention"]),
             ]),
             ("Stage 4 - Practice", "All exercise tests pass without looking at the solutions.", [
-                ("practice", "Practice exercises", "columnar transaction store and lazy logger", ["boxing", "allocation"]),
+                ("practice", "Practice exercises", "columnar entry store and lazy logger", ["boxing", "allocation"]),
             ]),
             ("Stage 5 - Misconceptions and pitfalls", "For each misconception you can state the wrong intuition, show the failing BAD test, and explain the GOOD fix and its design rule.", [
                 ("misconceptions", "Six numeric/JVM misconceptions (+3 explained)", "boxed ==, double for money, mixed boxed keys, Math.abs(MIN_VALUE), silent overflow, string concat in loops; benchmarking, GC and heap myths explained; each a BAD/GOOD pair with a test (docs/misconceptions.md)", ["boxing", "strings", "money", "benchmark"]),

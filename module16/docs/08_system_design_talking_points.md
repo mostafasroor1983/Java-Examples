@@ -1,12 +1,12 @@
 # 08 - System design talking points (payments at Revolut scale)
 
 Ledger (دفتر الأستاذ: السجل المحاسبي للقيود)
-- Double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه): every movement is a debit (قيد خصم من الحساب) and a credit; the sum of a transaction's legs is zero.
+- Double-entry (القيد المزدوج: كل مدين يقابله دائن بالمبلغ نفسه): every movement is a debit (قيد خصم من الحساب) and a credit; the sum of a entry's legs is zero.
 - Append-only (إلحاق فقط: لا تعديل ولا حذف) journal; balances are projections (cached, rebuildable). Reconcile nightly.
 - Idempotency keys (مفتاح عدم التكرار: يضمن تنفيذ الطلب مرة واحدة) on every write API; unique constraint (قيد تفرّد يمنع تكرار القيمة في قاعدة البيانات) in the DB is the final guard.
 
 Exactly-once (مرة واحدة بالضبط) and the outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل)
-- Write the business row and an outbox event in one DB transaction; a relay publishes to Kafka; consumers deduplicate by event id (module15 P06).
+- Write the business row and an outbox event in one DB entry; a relay publishes to Kafka; consumers deduplicate by event id (module15 P06).
 - Retries (إعادة المحاولة) everywhere assume at-least-once (مرة واحدة على الأقل، وقد يتكرر); design handlers to be idempotent (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة).
 
 Consistency choices

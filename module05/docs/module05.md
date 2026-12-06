@@ -195,7 +195,7 @@ errors, and be reusable for subtypes.
 **Stretch.** Return a sealed `Result<T, List<String>>` (module05 `p07_result.Result`) instead of a raw list.
 
 ### Exercise 2 - Keyset pagination (`p10_practice.Exercise2Page`)
-**Scenario.** The transaction history API pages with an opaque cursor (مؤشر يحدد موضع الصفحة التالية) so pages do not shift when new transactions arrive (as they
+**Scenario.** The entry history API pages with an opaque cursor (مؤشر يحدد موضع الصفحة التالية) so pages do not shift when new transactions arrive (as they
 do with OFFSET).
 **Requirements.**
 1. `Page<T>(items, Optional<String> nextCursor)` is immutable (غير قابل للتغيير بعد الإنشاء).

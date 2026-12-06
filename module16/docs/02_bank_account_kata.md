@@ -35,9 +35,9 @@ but in production messages reach logs and APMs, so prefer a code plus the accoun
 **In-memory vs production.**
 | Concern | Kata | Production |
 |---|---|---|
-| Atomicity | `synchronized (lock)` | DB transaction; conditional `UPDATE ... SET balance = balance - ? WHERE id = ? AND balance >= ?` |
+| Atomicity | `synchronized (lock)` | DB entry; conditional `UPDATE ... SET balance = balance - ? WHERE id = ? AND balance >= ?` |
 | Audit trail (سجل تدقيق لا يُعدَّل) | in-memory `List<Transaction>` | append-only ledger table, immutable (غير قابل للتغيير بعد الإنشاء), retained per regulation (often 5-10 years) |
 | Multiple instances | not handled | DB is the single source of truth; or one owner per account partition |
 
 **Common mistakes live.** `double` for money; `equals` on `BigDecimal`; returning the internal list; locking on `this`;
-forgetting to record the transaction inside the same critical section (المقطع الحرج الذي يحميه القفل) as the balance change.
+forgetting to record the entry inside the same critical section (المقطع الحرج الذي يحميه القفل) as the balance change.

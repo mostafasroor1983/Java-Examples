@@ -203,7 +203,7 @@ The intuitive version of each idea below is wrong in a way that compiles and oft
 How to practise: copy the acceptance test, delete the reference solution, implement until green, then compare with
 `module14.p11_practice`.
 
-### Exercise 1 - Columnar transaction store (`p11_practice.Exercise1ColumnarTransactionStore`)
+### Exercise 1 - Columnar entry store (`p11_practice.Exercise1ColumnarTransactionStore`)
 **Scenario.** A risk job loads tens of millions of transactions into memory for range queries. As objects they cost over
 100 bytes each and stress the GC.
 **Requirements.**

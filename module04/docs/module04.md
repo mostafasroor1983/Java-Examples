@@ -16,7 +16,7 @@ a **`DelayQueue` retry scheduler**, a **double-entry (القيد المزدوج:
 - Explain weak consistency of CHM iteration, `size()` and bulk operations, and know when a lock is still needed.
 - Build producer-consumer (نمط المنتج والمستهلك عبر طابور) and delayed-retry workflows with bounded `BlockingQueue`s and `DelayQueue`.
 - Memoize (حفظ نتيجة الحساب لإعادة استخدامها) expensive loads without stampedes, cached failures or long work inside a bin lock.
-- Decide when an in-memory structure is not enough and a database transaction, row lock or partitioned single writer is required.
+- Decide when an in-memory structure is not enough and a database entry, row lock or partitioned single writer is required.
 
 ## Prerequisites
 - Module09 (threads, `synchronized`, executors) and module10 (happens-before (علاقة يحدث-قبل: تضمن أن يرى خيطٌ ما كتبه خيطٌ آخر)). Module03 for single-threaded collections.
@@ -157,8 +157,8 @@ sequenceDiagram
 ```
 **Why it matters.** Downstream (الخدمة التالية التي نستدعيها) rails (card schemes (شبكة البطاقات مثل Visa وMastercard), SEPA (منطقة المدفوعات الموحدة باليورو) gateways, PSPs) have transient outages (انقطاع الخدمة). One worker thread plus a
 `DelayQueue` serves thousands of pending retries without a sleeping thread per payment.
-**Expected behaviour.** Backoff is `base x 2^(attempt-1)` capped at `maxDelay` (no overflow (تجاوز السعة الرقمية) at large attempt numbers). A throwing
-submitter does not kill the worker. Exhausted tasks land in `deadLetters()`. `shutdown()` *returns* pending tasks for persistence.
+**Expected behaviour.** Backoff (التراجع الزمني) is `base x 2^(attempt-1)` capped (مقيداً بحد أقصى) at `maxDelay` (no overflow (تجاوز السعة الرقمية) at large attempt numbers). A throwing
+submitter does not kill the worker. Exhausted tasks (المهام المستنفدة للمحاولات) land in `deadLetters()`. `shutdown()` *returns* pending tasks for persistence.
 **Failure scenarios.**
 - *JVM crash:* every pending retry is lost. Production stores `next_attempt_at` in a DB row (polled with `SKIP LOCKED`) or uses a broker with delayed redelivery.
 - *Non-idempotent downstream:* a timeout (مهلة زمنية قصوى) does not mean failure. The first attempt may have succeeded, so the same idempotency key is sent on every attempt.
@@ -180,7 +180,7 @@ entries explain its balance. A concurrency bug shows up as a broken invariant (�
 no account goes negative, every account's entries explain its balance, and an auditor (التدقيق) thread taking snapshots *during* the
 traffic never sees an inconsistent total. Sixty-four concurrent submissions of the same reference post exactly once.
 **Trade-offs (مفاضلة بين مزايا وعيوب).** The snapshot pauses writers briefly (fine for periodic audits, not for per-request reads). A duplicate that
-arrives while the original is still in flight gets `DUPLICATE` even if the original later fails, so clients should query the status
+arrives while the original is still in flight (الطلب الأصلي قيد التنفيذ (in flight)) gets `DUPLICATE` even if the original later fails, so clients should query the status
 rather than assume success.
 
 ### Example 3: `p07_cache.FxRateCache` (memoizer)
@@ -195,7 +195,7 @@ must carry its own quote id and expiry, so the executed rate equals the quoted r
 | Requirement | In-memory tool | What production needs |
 |---|---|---|
 | Atomic update of one key in one JVM | CHM `compute`/`merge` | same, or a DB conditional `UPDATE ... WHERE balance >= ?` |
-| Atomic update of several keys | ordered locks (this module) | one DB transaction; row locks in a fixed order |
+| Atomic update of several keys | ordered locks (this module) | one DB entry; row locks in a fixed order |
 | Survive a restart | nothing | DB / log / broker persistence |
 | Several service instances | nothing: each JVM has its own map | DB constraints, partitioned single writer (Kafka key = account), or a lease-based distributed lock **with fencing tokens (رمز تسييج متزايد يرفض الكاتب القديم)** |
 | Exactly-once (مرة واحدة بالضبط) effect | `putIfAbsent` claim | unique constraint on the idempotency key + transactional outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل); consumers deduplicate |

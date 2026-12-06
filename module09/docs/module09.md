@@ -166,7 +166,7 @@ OpenTelemetry context wrappers in production.
 |---|---|---|
 | At-most-once (مرة واحدة على الأكثر، وقد يضيع) | may lose messages, never duplicates | fire-and-forget; acceptable for metrics, **not** for payments |
 | At-least-once (مرة واحدة على الأقل، وقد يتكرر) | never loses, may duplicate | retries (إعادة المحاولة) + persistence; the default of brokers |
-| "Exactly-once (مرة واحدة بالضبط)" (effectively once) | each message's *effect* applied once | at-least-once delivery **plus** idempotent consumer (dedup (إزالة التكرار) by key in the same transaction as the effect) |
+| "Exactly-once (مرة واحدة بالضبط)" (effectively once) | each message's *effect* applied once | at-least-once delivery **plus** idempotent consumer (dedup (إزالة التكرار) by key in the same entry as the effect) |
 | Per-key ordering | events for one account applied in order | single writer per key (partition by account id), see module15 `P17` |
 
 ## Misconceptions (BAD/GOOD, tested)

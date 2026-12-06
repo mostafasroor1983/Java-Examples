@@ -54,11 +54,11 @@ Code: `M03FixedWindowBurst`.
 
 ## 4. "Save to the DB, then publish the event"
 
-**Why the intuition fails.** Two systems can't commit atomically without a distributed transaction. A crash
+**Why the intuition fails.** Two systems can't commit atomically without a distributed entry. A crash
 or broker outage (انقطاع الخدمة) between the two lines leaves a payment with no event. That means no ledger (دفتر الأستاذ: السجل المحاسبي للقيود) posting (ترحيل: قيد يُسجَّل على حساب في الدفتر) and
 no notification.
 
-**Fix (transactional outbox).** In one DB transaction, insert the payment *and* an `outbox` row. A relay
+**Fix (transactional outbox).** In one DB entry, insert the payment *and* an `outbox` row. A relay
 (a poller, or CDC (التقاط تغييرات قاعدة البيانات وبثها كأحداث) such as Debezium) publishes outbox rows and deletes or marks them only after the broker
 acks. Delivery is at-least-once (مرة واحدة على الأقل، وقد يتكرر), so **consumers must deduplicate**. Code: `M04DualWrite`.
 

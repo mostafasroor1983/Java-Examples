@@ -43,7 +43,7 @@ sequenceDiagram
 ```
 **New stress test** (`TransferServiceStressTest`, repeated 3x): 8 threads x 1,500 random transfers across 6 accounts, each
 submitted twice (client retry (إعادة المحاولة)). It asserts money is conserved, no overdraft (سحب على المكشوف: رصيد سالب مسموح), each request id completes exactly once, and every
-account's transaction history replays exactly to its balance, with correct running balances.
+account's entry history replays exactly to its balance, with correct running balances.
 
 **Known limitations of the kata implementation (good to raise yourself).**
 - `processed` grows forever. Production keeps idempotency records with a TTL (مدة الصلاحية قبل الحذف التلقائي) (e.g. 24-72 h) in a table with a unique key.

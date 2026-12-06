@@ -6,16 +6,16 @@ this at Revolut scale?"* This guide is the structured answer.
 ## 1. Source of truth moves to the database
 | Kata mechanism | Production replacement | Guarantee it gives |
 |---|---|---|
-| `synchronized` / `ReentrantLock` around balance | conditional `UPDATE` or `SELECT ... FOR UPDATE` in a transaction | atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) across all service instances |
+| `synchronized` / `ReentrantLock` around balance | conditional `UPDATE` or `SELECT ... FOR UPDATE` in a entry | atomicity (الذرّية: تنفيذ العملية كوحدة لا تتجزأ) across all service instances |
 | `ConcurrentHashMap` idempotency (عدم التكرار: إعادة التنفيذ لا تغيّر النتيجة) map | table with `UNIQUE(idempotency_key)` + TTL (مدة الصلاحية قبل الحذف التلقائي) cleanup | exactly-once (مرة واحدة بالضبط) effect per key, survives restarts |
-| Lock ordering by account id | lock rows in id order inside the transaction | no DB deadlocks (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر) between opposite transfers |
-| In-memory transaction list | append-only (إلحاق فقط: لا تعديل ولا حذف) `ledger_entry` table (double entry) | audit trail (سجل تدقيق لا يُعدَّل), reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك), regulatory retention |
+| Lock ordering by account id | lock rows in id order inside the entry | no DB deadlocks (جمود متبادل: كل خيط ينتظر قفلاً يملكه الآخر) between opposite transfers |
+| In-memory entry list | append-only (إلحاق فقط: لا تعديل ولا حذف) `ledger_entry` table (double entry) | audit trail (سجل تدقيق لا يُعدَّل), reconciliation (المطابقة: مقارنة سجلاتنا بكشف البنك), regulatory retention |
 
 > In-memory locks never protect you across processes. Two pods running the kata code would both approve a withdrawal.
 
 ## 2. Events and integration
-- Write domain events (حدث مجال: شيء مهم حدث في العمل) to an **outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل)** table in the same transaction (module15 P16), and relay them to the broker.
-- Consumers are **idempotent** (dedup (إزالة التكرار) table in their own transaction) and tolerate **reordering** (version or sequence checks).
+- Write domain events (حدث مجال: شيء مهم حدث في العمل) to an **outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل)** table in the same entry (module15 P16), and relay them to the broker.
+- Consumers are **idempotent** (dedup (إزالة التكرار) table in their own entry) and tolerate **reordering** (version or sequence checks).
 - Per-account ordering comes from partitioning by account id (module15 P17 is the in-process equivalent).
 
 ## 3. Resilience

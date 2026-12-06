@@ -87,7 +87,7 @@ processed.putIfAbsent(requestId, placeholder);
 ### New tests
 | Test | Proves |
 |---|---|
-| `p02_bankTransfer.TransferServiceStressTest` (`@RepeatedTest(3)`) | 8 threads x 1,500 random transfers over 6 accounts, each request sent twice: no deadlock, money conserved, no overdraft, each request completes once, transaction history replays to the balance |
+| `p02_bankTransfer.TransferServiceStressTest` (`@RepeatedTest(3)`) | 8 threads x 1,500 random transfers over 6 accounts, each request sent twice: no deadlock, money conserved, no overdraft, each request completes once, entry history replays to the balance |
 | `p03_payment.PaymentServiceConcurrencyTest` | 16 concurrent captures (and refunds) of one payment: exactly one wins. 50 parallel authorisations against limited funds: exactly `floor(100/7) = 14` succeed |
 
 ### Kata limitations worth raising yourself (APIs intentionally unchanged)
@@ -154,7 +154,7 @@ customer goes overdrawn."
 **Prompt.** "Return the newest transactions first, 20 at a time, so that scrolling never shows duplicates even while new
 transactions arrive."
 **Requirements.**
-1. A monotonically increasing sequence per transaction; thread-safe appends (8 x 250 gives 2,000 unique sequences).
+1. A monotonically increasing sequence per entry; thread-safe appends (8 x 250 gives 2,000 unique sequences).
 2. `page(cursor, size)` returns items older than the cursor (مؤشر يحدد موضع الصفحة التالية), newest first; `olderCursor` is empty on the last page.
 3. The cursor is opaque (versioned Base64); malformed or tampered cursors are rejected; size must be 1..100.
 **Hints.** Encode `"v1:" + seq`; never trust the client to send a raw offset.

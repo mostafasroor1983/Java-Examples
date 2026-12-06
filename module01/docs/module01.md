@@ -158,8 +158,8 @@ payment. If the rule lives in a controller, a batch job or a new API endpoint ca
 **Edge cases (حالة حدّية نادرة) and failure scenarios.**
 - *Boundary amounts:* limits are inclusive (`1000.00` needs 0 approvals, `1000.01` needs 1), and tests pin this down.
 - *Mixed currencies:* `ApprovalPolicy` rejects limits in different currencies. In production you would hold one policy per currency, or convert with an explicitly dated FX rate (سعر صرف العملة).
-- *Two checkers approving concurrently:* the aggregate is not thread-safe on purpose. Each approval is a separate transaction, and the repository's version check rejects the loser, who reloads and retries.
-- *Lost events:* if you save the aggregate and then publish events in a separate step, a crash in between loses or duplicates them. Persist events in the same DB transaction (transactional outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل), module15 `P16`).
+- *Two checkers approving concurrently:* the aggregate is not thread-safe on purpose. Each approval is a separate entry, and the repository's version check rejects the loser, who reloads and retries.
+- *Lost events:* if you save the aggregate and then publish events in a separate step, a crash in between loses or duplicates them. Persist events in the same DB entry (transactional outbox (صندوق صادر: تُحفظ الرسالة مع البيانات في المعاملة نفسها ثم تُرسل), module15 `P16`).
 
 **Trade-offs (مفاضلة بين مزايا وعيوب).** A richer aggregate means more logic in the domain and fewer "anaemic" services, but the aggregate must stay
 small: one payment, not "all payments of a customer". Otherwise every write contends on one version number.
@@ -196,10 +196,10 @@ than spun on forever.
 | Long transactions | Many conflicts | Lock held for the whole duration |
 
 ## In-memory vs production guarantees
-`InMemoryAccountRepository` uses one `synchronized` monitor to *simulate* a DB transaction. That is correct **inside one JVM
+`InMemoryAccountRepository` uses one `synchronized` monitor to *simulate* a DB entry. That is correct **inside one JVM
 only**: it gives no durability, no isolation across service instances, and no protection if two pods run the same code.
 In production the same contract is implemented by:
-- one relational transaction containing both `UPDATE ... WHERE version = ?` statements and the idempotency-key `INSERT`;
+- one relational entry containing both `UPDATE ... WHERE version = ?` statements and the idempotency-key `INSERT`;
 - a `UNIQUE` constraint on the idempotency key, which is the real "exactly once" guard;
 - a transactional outbox for the domain events, so state changes and published events never diverge.
 

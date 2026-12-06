@@ -220,7 +220,7 @@ How to practise: copy the acceptance test, delete the reference solution, implem
 **Acceptance tests.** `PracticeTest#exercise1_builderFactoryAndValidation`, `#exercise1_equalityByBusinessKeyAndNaturalOrder`.
 **Stretch.** Turn it into a record and discuss what you lose (equality by business key versus all components).
 
-### Exercise 2 - Refactor a legacy transaction class (`practice.Exercise2LegacyRefactor`) - items 17, 23, 34, 37, 61
+### Exercise 2 - Refactor a legacy entry class (`practice.Exercise2LegacyRefactor`) - items 17, 23, 34, 37, 61
 **Scenario.** A legacy `LegacyCardTxn` has public mutable fields, int type constants, type-dependent fields (tagged class), a
 nullable `Integer`, and totals in an array indexed by type. Refactor it without changing results.
 **Requirements.**
